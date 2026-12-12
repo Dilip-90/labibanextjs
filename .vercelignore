@@ -1,0 +1,7 @@
+# Nothing here needs uploading: Vercel installs and builds on its servers.
+node_modules
+.next
+out
+*.tsbuildinfo
+AGENTS.md
+.vercel
