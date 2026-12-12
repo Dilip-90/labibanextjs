@@ -1,0 +1,201 @@
+import type { Localized, Locale } from "@/i18n/config";
+import type { CurrencyCode } from "@/i18n/currency";
+import type { Dictionary } from "@/i18n/types";
+
+/* ---------- Catalogue ---------- */
+
+export type Size = "XS" | "S" | "M" | "L" | "XL" | "2XL" | "3XL";
+
+export type ColorFamily = "jewel" | "pastel" | "neutral" | "dark";
+
+export type ProductColor = {
+  slug: string;
+  name: Localized;
+  hex: string;
+  shadeHex: string;
+  family: ColorFamily;
+  /** Index into the product's image list shown when this colour is picked. */
+  imageIndex: number;
+};
+
+export type ProductVariant = {
+  sku: string;
+  size: Size;
+  colorSlug: string;
+  stock: number;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  sku: string;
+  name: Localized;
+  shortDescription: Localized;
+  description: Localized;
+  categorySlug: string;
+  subcategorySlug: string;
+  images: string[];
+  /** Amounts are held in the base currency and converted for display. */
+  price: number;
+  salePrice?: number;
+  sizes: Size[];
+  colors: ProductColor[];
+  variants: ProductVariant[];
+  fabric: Localized;
+  fit: Localized;
+  care: Localized;
+  rating: number;
+  reviewCount: number;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  isBestSeller: boolean;
+  createdAt: string;
+};
+
+export type SubCategory = {
+  slug: string;
+  name: Localized;
+  description: Localized;
+};
+
+export type Category = {
+  slug: string;
+  name: Localized;
+  description: Localized;
+  image: string;
+  subcategories: SubCategory[];
+};
+
+/* ---------- Cart & wishlist ---------- */
+
+export type CartItem = {
+  /** `${productId}:${size}:${colorSlug}` — keeps each variant its own line. */
+  key: string;
+  productId: string;
+  slug: string;
+  name: Localized;
+  image: string;
+  sku: string;
+  size: Size;
+  colorSlug: string;
+  colorName: Localized;
+  colorHex: string;
+  /** Unit price actually charged, in the base currency. */
+  price: number;
+  /** List price when the item is reduced, in the base currency. */
+  compareAtPrice?: number;
+  quantity: number;
+  maxStock: number;
+};
+
+export type WishlistItem = {
+  productId: string;
+  slug: string;
+  addedAt: string;
+};
+
+/* ---------- Checkout & orders ---------- */
+
+export type Customer = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+};
+
+export type Address = {
+  address: string;
+  apartment?: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+};
+
+export type DeliveryMethodId = "standard" | "express";
+
+export type PaymentMethodId = "cod" | "online";
+
+export type DeliveryMethod = {
+  id: DeliveryMethodId;
+  name: Localized;
+  description: Localized;
+  /** Flat fee in the base currency. */
+  fee: number;
+};
+
+export type PaymentMethod = {
+  id: PaymentMethodId;
+  name: Localized;
+  description: Localized;
+};
+
+export type OrderTotals = {
+  subtotal: number;
+  productDiscount: number;
+  couponDiscount: number;
+  shipping: number;
+  total: number;
+};
+
+export type Order = {
+  id: string;
+  orderNumber: string;
+  placedAt: string;
+  items: CartItem[];
+  customer: Customer;
+  address: Address;
+  deliveryMethod: DeliveryMethodId;
+  paymentMethod: PaymentMethodId;
+  couponCode?: string;
+  totals: OrderTotals;
+  /** The currency and language the order was placed in. */
+  currency: CurrencyCode;
+  locale: Locale;
+};
+
+export type Coupon = {
+  code: string;
+  type: "percent" | "fixed" | "shipping";
+  /** Percentage for `percent`, base-currency amount for `fixed`. */
+  value: number;
+  /** Minimum subtotal in the base currency. */
+  minSubtotal?: number;
+  /** Cap on the discount in the base currency. */
+  maxDiscount?: number;
+  description: Localized;
+};
+
+/* ---------- Navigation ---------- */
+
+/** Key into the `nav` section of the dictionary. */
+export type NavLabelKey = keyof Dictionary["nav"];
+
+export type NavItem = {
+  labelKey: NavLabelKey;
+  path: string;
+  /** Category slug whose subcategories build the dropdown, when it has one. */
+  categorySlug?: string;
+};
+
+/* ---------- Catalogue browsing ---------- */
+
+export type SortKey =
+  | "featured"
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "best-selling";
+
+export type ProductFilterState = {
+  query: string;
+  categories: string[];
+  subcategories: string[];
+  sizes: Size[];
+  colors: string[];
+  minPrice: number;
+  maxPrice: number;
+  inStockOnly: boolean;
+  onSaleOnly: boolean;
+  sort: SortKey;
+};

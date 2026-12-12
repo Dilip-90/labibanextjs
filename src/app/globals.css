@@ -1,0 +1,335 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Labiba Fashion — design tokens and shared component classes.
+   Palette: gold / ink / ivory, taken from the brand logo. */
+
+@layer base {
+  :root {
+    /* — Brand colour —————————————————————————— */
+    --gold-50: 251 247 236;
+    --gold-100: 246 237 214;
+    --gold-200: 235 218 172;
+    --gold-300: 222 194 123;
+    --gold-400: 208 169 79;
+    --gold-500: 194 148 51;
+    --gold-600: 167 123 40;
+    --gold-700: 133 95 31;
+    --gold-800: 99 71 26;
+    --gold-900: 66 48 19;
+
+    --ink-900: 20 17 14;
+    --ink-700: 54 48 41;
+    --ink-500: 95 87 76;
+    --ink-300: 173 164 152;
+    --ink-100: 232 229 224;
+
+    --ivory: 252 250 246;
+    --champagne: 242 231 210;
+
+    /* — Semantic — */
+    --surface: var(--ivory);
+    --surface-raised: 255 255 255;
+    --surface-inverse: var(--ink-900);
+    --text-primary: var(--ink-900);
+    --text-secondary: var(--ink-500);
+    --text-muted: var(--ink-300);
+    --border-subtle: 232 229 224;
+    --border-gold: 235 218 172;
+    --brand: var(--gold-500);
+
+    /* — Layout — */
+    --container-max: 1360px;
+    --header-h: 88px;
+    --header-h-sm: 68px;
+
+    /* — Radius — */
+    --radius-xs: 2px;
+    --radius-sm: 3px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+
+    /* — Motion — */
+    --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 180ms;
+    --dur-base: 280ms;
+    --dur-slow: 520ms;
+    --dur-image: 900ms;
+  }
+
+  * {
+    @apply border-ink-100;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ivory text-ink-900 font-sans antialiased;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    /* A long word must never widen the page on a narrow screen. */
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background-color: rgb(var(--gold-200));
+    color: rgb(var(--ink-900));
+  }
+
+  /* — Typography scale —————————————————————— */
+  h1, h2, h3, h4, h5 {
+    @apply font-display font-light text-ink-900;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p { text-wrap: pretty; }
+
+  /* — Focus ring — */
+  :focus-visible {
+    outline: 2px solid rgb(var(--gold-500));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* — Scrollbar — */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: rgb(var(--ivory)); }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--gold-300));
+    border: 3px solid rgb(var(--ivory));
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--gold-500)); }
+
+  /* Arabic and Bengali are not uppercased and must not be letter-spaced:
+     spacing breaks Arabic joining and Bengali conjuncts. */
+  html:lang(ar) .eyebrow,
+  html:lang(ar) .btn,
+  html:lang(ar) .nav-link,
+  html:lang(ar) .badge,
+  html:lang(bn) .eyebrow,
+  html:lang(bn) .btn,
+  html:lang(bn) .nav-link,
+  html:lang(bn) .badge {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  html:lang(ar) .eyebrow,
+  html:lang(bn) .eyebrow {
+    font-size: 0.75rem;
+  }
+
+  /* Arabic reads comfortably a touch larger than Latin at the same size. */
+  html:lang(ar) body {
+    font-size: 1.02em;
+    line-height: 1.85;
+  }
+
+  html:lang(bn) body {
+    line-height: 1.8;
+  }
+
+  [dir="rtl"] .mask-fade-r {
+    -webkit-mask-image: linear-gradient(270deg, #000 72%, transparent 100%);
+    mask-image: linear-gradient(270deg, #000 72%, transparent 100%);
+  }
+
+  /* Mirror icons that point along the reading direction. */
+  [dir="rtl"] .flip-rtl {
+    transform: scaleX(-1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ===== Containers ===================================== */
+  .container-lx {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) { .container-lx { padding-inline: 2rem; } }
+  @media (min-width: 1280px) { .container-lx { padding-inline: 2.5rem; } }
+
+  .container-narrow {
+    width: 100%;
+    max-width: 820px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  /* ===== Typography helpers ============================= */
+  .eyebrow {
+    @apply font-label text-2xs uppercase tracking-label text-gold-600 font-medium;
+  }
+
+  .heading-xl { @apply font-display font-light text-[clamp(2.1rem,6vw,4.75rem)] leading-[1.02] tracking-[-0.02em]; }
+  .heading-lg { @apply font-display font-light text-[clamp(1.75rem,4.2vw,3.5rem)] leading-[1.06] tracking-[-0.015em]; }
+  .heading-md { @apply font-display font-light text-[clamp(1.45rem,2.8vw,2.5rem)] leading-[1.12] tracking-[-0.01em]; }
+  .heading-sm { @apply font-display font-normal text-[clamp(1.25rem,2vw,1.6rem)] leading-[1.2]; }
+
+  .body-lg { @apply text-[1.0625rem] leading-[1.75] text-ink-500; }
+  .body-base { @apply text-[0.9375rem] leading-[1.7] text-ink-500; }
+  .body-sm { @apply text-[0.8125rem] leading-[1.6] text-ink-500; }
+
+  .gold-text {
+    background-image: linear-gradient(135deg, #855F1F 0%, #C29433 25%, #EFD79B 50%, #C29433 75%, #855F1F 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ===== Rules & dividers =============================== */
+  .rule-gold { height: 1px; @apply bg-gold-line; }
+
+  .ornament {
+    @apply flex items-center justify-center gap-3 text-gold-400;
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    height: 1px;
+    width: clamp(28px, 7vw, 64px);
+    background: linear-gradient(90deg, transparent, rgba(194,148,51,0.7));
+  }
+  .ornament::after { background: linear-gradient(270deg, transparent, rgba(194,148,51,0.7)); }
+
+  /* ===== Buttons ======================================== */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 select-none
+           font-label text-[0.75rem] uppercase tracking-wider2 font-medium
+           rounded-xs transition-all duration-250 ease-premium
+           disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap;
+  }
+
+  .btn-sm { @apply h-10 px-4 text-[0.6875rem] sm:h-9; }
+  .btn-md { @apply h-11 px-7; }
+  .btn-lg { @apply h-[54px] px-9 text-[0.8125rem]; }
+
+  /* Primary — ink field, gold on hover */
+  .btn-primary {
+    @apply bg-ink-900 text-ivory shadow-subtle;
+  }
+  .btn-primary:hover { @apply bg-gold-500 text-ink-900 shadow-gold -translate-y-[1px]; }
+  .btn-primary:active { @apply translate-y-0 shadow-subtle; }
+
+  /* Gold — the hero CTA */
+  .btn-gold {
+    @apply text-ink-900 shadow-gold bg-gold-gradient bg-[length:200%_100%] bg-left;
+  }
+  .btn-gold:hover { @apply bg-right -translate-y-[1px]; }
+  .btn-gold:active { @apply translate-y-0; }
+
+  /* Outline */
+  .btn-outline {
+    @apply border border-ink-900/25 text-ink-900 bg-transparent;
+  }
+  .btn-outline:hover { @apply border-gold-500 bg-gold-500 text-ink-900; }
+
+  /* Outline on dark */
+  .btn-outline-light {
+    @apply border border-ivory/40 text-ivory bg-transparent backdrop-blur-sm;
+  }
+  .btn-outline-light:hover { @apply bg-ivory text-ink-900 border-ivory; }
+
+  /* Ghost */
+  .btn-ghost { @apply text-ink-700; }
+  .btn-ghost:hover { @apply text-gold-600; }
+
+  /* Danger — destructive confirmations only */
+  .btn-danger { @apply border border-berry-500 text-berry-500 bg-transparent; }
+  .btn-danger:hover { @apply bg-berry-500 text-white; }
+
+  /* ===== Links ========================================== */
+  .link-underline {
+    @apply relative inline-block;
+  }
+  .link-underline::after {
+    content: "";
+    @apply absolute start-0 -bottom-[2px] h-px w-full origin-right scale-x-0 bg-current;
+    transition: transform var(--dur-base) var(--ease-premium);
+  }
+  .link-underline:hover::after { @apply origin-left scale-x-100; }
+
+  .nav-link {
+    @apply relative font-label text-[0.74rem] uppercase tracking-wider2 text-ink-700
+           transition-colors duration-250 ease-premium;
+  }
+  .nav-link:hover { @apply text-gold-600; }
+  .nav-link::after {
+    content: "";
+    @apply absolute start-0 -bottom-[6px] h-px w-full origin-right scale-x-0 bg-gold-500;
+    transition: transform var(--dur-base) var(--ease-premium);
+  }
+  .nav-link:hover::after, .nav-link[data-active="true"]::after { @apply origin-left scale-x-100; }
+  .nav-link[data-active="true"] { @apply text-gold-600; }
+
+  /* ===== Surfaces ======================================= */
+  .card {
+    @apply bg-white border border-ink-100/80 rounded-xs transition-all duration-400 ease-premium;
+  }
+  .card-hover:hover { @apply shadow-lift border-gold-200 -translate-y-1; }
+
+  .panel-ink { @apply bg-ink-900 text-ivory; }
+  .panel-champagne { @apply bg-gold-50; }
+
+  /* ===== Badges ========================================= */
+  .badge {
+    @apply inline-flex items-center gap-1 font-label text-[0.625rem] uppercase
+           tracking-wider2 font-semibold px-2.5 py-1 rounded-xs;
+  }
+  .badge-gold { @apply bg-gold-500 text-ink-900; }
+  .badge-ink { @apply bg-ink-900 text-ivory; }
+  .badge-berry { @apply bg-berry-500 text-white; }
+  .badge-outline { @apply border border-gold-300 text-gold-700 bg-gold-50; }
+
+  /* ===== Form controls ================================== */
+  /* 16px on phones: anything smaller makes iOS Safari zoom in on focus. */
+  .field {
+    @apply w-full h-12 px-4 bg-white border border-ink-100 rounded-xs
+           text-base sm:text-[0.9375rem] text-ink-900 placeholder:text-ink-300
+           transition-all duration-250 ease-premium;
+  }
+  .field:focus { @apply border-gold-400 outline-none ring-2 ring-gold-200/60; }
+  .field-dark {
+    @apply bg-transparent border-ivory/25 text-ivory placeholder:text-ivory/40;
+  }
+  .field-dark:focus { @apply border-gold-400 ring-gold-500/25; }
+
+  /* ===== Media ========================================== */
+  .img-zoom { transition: transform var(--dur-image) var(--ease-premium); }
+  .group:hover .img-zoom { transform: scale(1.06); }
+
+  .shimmer {
+    background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.55) 50%, transparent 80%);
+    background-size: 200% 100%;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .mask-fade-r {
+    -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 72%, transparent 100%);
+  }
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  }
+}

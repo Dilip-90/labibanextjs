@@ -1,0 +1,462 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { useEffect } from "react";
+import { ColorSwatch } from "@/components/product/Selectors";
+import { useI18n } from "@/i18n/LocaleProvider";
+import { allColors, getCategories } from "@/lib/services/products";
+import { ALL_SIZES } from "@/data/products";
+import type { ProductFilterState, Size } from "@/types";
+import { EASE_PREMIUM, cn } from "@/lib/utils";
+
+const categories = getCategories();
+
+export type FilterPatch = Partial<ProductFilterState>;
+
+type PanelProps = {
+  filters: ProductFilterState;
+  onChange: (patch: FilterPatch) => void;
+  onClear: () => void;
+  bounds: { min: number; max: number };
+  facets: {
+    sizes: Map<string, number>;
+    colors: Map<string, number>;
+    subcategories: Map<string, number>;
+  };
+  /** Set on category pages, where the category itself is not a filter. */
+  lockedCategory?: string;
+  lockedSubcategory?: string;
+};
+
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-b border-ink-100 py-5 first:pt-0 last:border-0">
+      <h3 className="eyebrow mb-4">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function CheckRow({
+  label,
+  count,
+  checked,
+  onToggle,
+}: {
+  label: string;
+  count?: number;
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-3 py-1.5 text-[0.875rem] text-ink-700">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onToggle}
+        className="h-4 w-4 shrink-0 rounded-xs border-ink-200 text-gold-500 focus:ring-gold-300"
+      />
+      <span className="flex-1">{label}</span>
+      {typeof count === "number" && (
+        <span className="font-label text-[0.7rem] tabular-nums text-ink-300">
+          {count}
+        </span>
+      )}
+    </label>
+  );
+}
+
+export function ProductFilterPanel({
+  filters,
+  onChange,
+  onClear,
+  bounds,
+  facets,
+  lockedCategory,
+  lockedSubcategory,
+}: PanelProps) {
+  const { t, locale, money } = useI18n();
+
+  const toggleIn = <T,>(list: T[], value: T): T[] =>
+    list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+
+  const visibleSubcategories = categories
+    .filter((c) => !lockedCategory || c.slug === lockedCategory)
+    .flatMap((c) => c.subcategories.map((s) => ({ ...s, category: c.slug })));
+
+  const colourOptions = allColors.filter((c) => facets.colors.has(c.slug));
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 pb-4">
+        <h2 className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+          {t.shop.filters}
+        </h2>
+        <button
+          type="button"
+          onClick={onClear}
+          className="font-label text-[0.7rem] uppercase tracking-wider2 text-gold-700 link-underline"
+        >
+          {t.shop.clearAll}
+        </button>
+      </div>
+
+      {!lockedCategory && (
+        <Group title={t.shop.category}>
+          {categories.map((category) => (
+            <CheckRow
+              key={category.slug}
+              label={category.name[locale]}
+              checked={filters.categories.includes(category.slug)}
+              onToggle={() =>
+                onChange({
+                  categories: toggleIn(filters.categories, category.slug),
+                })
+              }
+            />
+          ))}
+        </Group>
+      )}
+
+      {!lockedSubcategory && visibleSubcategories.length > 0 && (
+        <Group title={t.shop.subcategory}>
+          {visibleSubcategories.map((sub) => (
+            <CheckRow
+              key={`${sub.category}-${sub.slug}`}
+              label={sub.name[locale]}
+              count={facets.subcategories.get(sub.slug)}
+              checked={filters.subcategories.includes(sub.slug)}
+              onToggle={() =>
+                onChange({
+                  subcategories: toggleIn(filters.subcategories, sub.slug),
+                })
+              }
+            />
+          ))}
+        </Group>
+      )}
+
+      <Group title={t.shop.price}>
+        <div className="flex items-center gap-3">
+          <label className="flex-1">
+            <span className="sr-only">{t.shop.minPrice}</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              value={filters.minPrice}
+              min={bounds.min}
+              max={filters.maxPrice}
+              onChange={(event) =>
+                onChange({
+                  minPrice: Math.min(
+                    Math.max(bounds.min, Number(event.target.value) || 0),
+                    filters.maxPrice,
+                  ),
+                })
+              }
+              className="field h-10 text-[0.85rem]"
+              aria-label={t.shop.minPrice}
+            />
+          </label>
+          <span aria-hidden className="text-ink-300">
+            –
+          </span>
+          <label className="flex-1">
+            <span className="sr-only">{t.shop.maxPrice}</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              value={filters.maxPrice}
+              min={filters.minPrice}
+              max={bounds.max}
+              onChange={(event) =>
+                onChange({
+                  maxPrice: Math.max(
+                    Math.min(bounds.max, Number(event.target.value) || 0),
+                    filters.minPrice,
+                  ),
+                })
+              }
+              className="field h-10 text-[0.85rem]"
+              aria-label={t.shop.maxPrice}
+            />
+          </label>
+        </div>
+        <p className="body-sm mt-2 text-[0.72rem]">
+          {money(filters.minPrice)} – {money(filters.maxPrice)}
+        </p>
+      </Group>
+
+      <Group title={t.shop.size}>
+        <div className="flex flex-wrap gap-2">
+          {ALL_SIZES.filter((size) => facets.sizes.has(size)).map((size) => {
+            const active = filters.sizes.includes(size);
+            return (
+              <button
+                key={size}
+                type="button"
+                onClick={() =>
+                  onChange({ sizes: toggleIn(filters.sizes, size as Size) })
+                }
+                aria-pressed={active}
+                className={cn(
+                  "h-9 min-w-[2.5rem] border px-2.5 font-label text-[0.72rem] transition-colors",
+                  active
+                    ? "border-ink-900 bg-ink-900 text-ivory"
+                    : "border-ink-100 bg-white text-ink-700 hover:border-gold-400",
+                )}
+              >
+                {size}
+              </button>
+            );
+          })}
+        </div>
+      </Group>
+
+      <Group title={t.shop.colour}>
+        <div className="flex flex-wrap gap-2.5">
+          {colourOptions.map((color) => (
+            <ColorSwatch
+              key={color.slug}
+              color={color}
+              size="sm"
+              selected={filters.colors.includes(color.slug)}
+              onSelect={() =>
+                onChange({ colors: toggleIn(filters.colors, color.slug) })
+              }
+            />
+          ))}
+        </div>
+      </Group>
+
+      <Group title={t.shop.availability}>
+        <CheckRow
+          label={t.shop.inStockOnly}
+          checked={filters.inStockOnly}
+          onToggle={() => onChange({ inStockOnly: !filters.inStockOnly })}
+        />
+        <CheckRow
+          label={t.shop.onSaleOnly}
+          checked={filters.onSaleOnly}
+          onToggle={() => onChange({ onSaleOnly: !filters.onSaleOnly })}
+        />
+      </Group>
+    </div>
+  );
+}
+
+/* ---------- Active filter chips ---------- */
+
+export function ActiveFilterChips({
+  filters,
+  onChange,
+  onClear,
+  bounds,
+}: {
+  filters: ProductFilterState;
+  onChange: (patch: FilterPatch) => void;
+  onClear: () => void;
+  bounds: { min: number; max: number };
+}) {
+  const { t, locale, money } = useI18n();
+
+  const chips: { key: string; label: string; clear: () => void }[] = [];
+
+  filters.categories.forEach((slug) => {
+    const category = categories.find((c) => c.slug === slug);
+    if (!category) return;
+    chips.push({
+      key: `cat-${slug}`,
+      label: category.name[locale],
+      clear: () =>
+        onChange({ categories: filters.categories.filter((c) => c !== slug) }),
+    });
+  });
+
+  filters.subcategories.forEach((slug) => {
+    const sub = categories
+      .flatMap((c) => c.subcategories)
+      .find((s) => s.slug === slug);
+    if (!sub) return;
+    chips.push({
+      key: `sub-${slug}`,
+      label: sub.name[locale],
+      clear: () =>
+        onChange({
+          subcategories: filters.subcategories.filter((s) => s !== slug),
+        }),
+    });
+  });
+
+  filters.sizes.forEach((size) => {
+    chips.push({
+      key: `size-${size}`,
+      label: `${t.shop.size}: ${size}`,
+      clear: () => onChange({ sizes: filters.sizes.filter((s) => s !== size) }),
+    });
+  });
+
+  filters.colors.forEach((slug) => {
+    const color = allColors.find((c) => c.slug === slug);
+    if (!color) return;
+    chips.push({
+      key: `colour-${slug}`,
+      label: color.name[locale],
+      clear: () => onChange({ colors: filters.colors.filter((c) => c !== slug) }),
+    });
+  });
+
+  if (filters.inStockOnly) {
+    chips.push({
+      key: "in-stock",
+      label: t.shop.inStockOnly,
+      clear: () => onChange({ inStockOnly: false }),
+    });
+  }
+
+  if (filters.onSaleOnly) {
+    chips.push({
+      key: "on-sale",
+      label: t.shop.onSaleOnly,
+      clear: () => onChange({ onSaleOnly: false }),
+    });
+  }
+
+  if (filters.minPrice > bounds.min || filters.maxPrice < bounds.max) {
+    chips.push({
+      key: "price",
+      label: `${money(filters.minPrice)} – ${money(filters.maxPrice)}`,
+      clear: () => onChange({ minPrice: bounds.min, maxPrice: bounds.max }),
+    });
+  }
+
+  if (filters.query) {
+    chips.push({
+      key: "query",
+      label: `“${filters.query}”`,
+      clear: () => onChange({ query: "" }),
+    });
+  }
+
+  if (chips.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="sr-only">{t.shop.activeFilters}</span>
+      {chips.map((chip) => (
+        <button
+          key={chip.key}
+          type="button"
+          onClick={chip.clear}
+          className="inline-flex items-center gap-1.5 border border-ink-100 bg-white px-3 py-1.5 text-[0.78rem] text-ink-700 transition-colors hover:border-berry-500 hover:text-berry-600"
+        >
+          {chip.label}
+          <X className="h-3 w-3" aria-hidden />
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={onClear}
+        className="ms-1 font-label text-[0.7rem] uppercase tracking-wider2 text-gold-700 link-underline"
+      >
+        {t.shop.clearAll}
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Mobile drawer ---------- */
+
+export function FilterToggleButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" onClick={onClick} className="btn btn-outline btn-sm lg:hidden">
+      <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+      {t.shop.filters}
+    </button>
+  );
+}
+
+export function FilterDrawer({
+  open,
+  onClose,
+  ...panel
+}: PanelProps & { open: boolean; onClose: () => void }) {
+  const { t, dir } = useI18n();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+
+  const offScreen = dir === "rtl" ? "100%" : "-100%";
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[82] lg:hidden">
+          <motion.div
+            className="absolute inset-0 bg-ink-900/55"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+          />
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.shop.filters}
+            className="absolute inset-y-0 start-0 flex w-[min(88vw,22rem)] flex-col bg-ivory shadow-lift"
+            initial={{ x: offScreen }}
+            animate={{ x: 0 }}
+            exit={{ x: offScreen }}
+            transition={{ duration: 0.38, ease: EASE_PREMIUM }}
+          >
+            <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
+              <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+                {t.shop.filters}
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t.nav.close}
+                className="grid h-11 w-11 place-items-center text-ink-500 hover:text-gold-600 sm:h-9 sm:w-9"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <ProductFilterPanel {...panel} />
+            </div>
+
+            <div className="border-t border-ink-100 px-5 py-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="btn btn-primary btn-md w-full"
+              >
+                {t.shop.hideFilters}
+              </button>
+            </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}

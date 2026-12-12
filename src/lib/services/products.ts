@@ -1,0 +1,272 @@
+import { products, allColors, priceBounds } from "@/data/products";
+import { categories } from "@/data/categories";
+import { locales } from "@/i18n/config";
+import type { Localized } from "@/i18n/config";
+import type {
+  Category,
+  Product,
+  ProductFilterState,
+  SortKey,
+  SubCategory,
+} from "@/types";
+
+/*
+ * Every catalogue read the UI performs goes through this module. The bodies
+ * read the bundled catalogue; swapping in a real API means replacing them and
+ * leaving the signatures alone.
+ */
+
+export function getProducts(): Product[] {
+  return products;
+}
+
+export function getProductBySlug(slug: string): Product | undefined {
+  return products.find((p) => p.slug === slug);
+}
+
+export function getProductById(id: string): Product | undefined {
+  return products.find((p) => p.id === id);
+}
+
+export function getProductsByIds(ids: string[]): Product[] {
+  return ids
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+}
+
+export function getCategories(): Category[] {
+  return categories;
+}
+
+export function getCategoryBySlug(slug: string): Category | undefined {
+  return categories.find((c) => c.slug === slug);
+}
+
+export function getSubcategory(
+  categorySlug: string,
+  subSlug: string,
+): SubCategory | undefined {
+  return getCategoryBySlug(categorySlug)?.subcategories.find(
+    (s) => s.slug === subSlug,
+  );
+}
+
+export function getProductsByCategory(
+  categorySlug: string,
+  subcategorySlug?: string,
+): Product[] {
+  return products.filter(
+    (p) =>
+      p.categorySlug === categorySlug &&
+      (!subcategorySlug || p.subcategorySlug === subcategorySlug),
+  );
+}
+
+/* ---------- Search ---------- */
+
+const allValues = (value: Localized) => locales.map((l) => value[l]).join(" ");
+
+/** Every searchable string for a product, in all three languages. */
+const searchIndex = new Map<string, string>(
+  products.map((p) => [
+    p.id,
+    [
+      allValues(p.name),
+      allValues(p.shortDescription),
+      allValues(p.fabric),
+      allValues(p.fit),
+      p.sku,
+      p.slug,
+      p.categorySlug,
+      p.subcategorySlug,
+      ...p.colors.map((c) => allValues(c.name)),
+      ...p.colors.map((c) => c.slug),
+    ]
+      .join(" ")
+      .toLowerCase(),
+  ]),
+);
+
+export function searchProducts(query: string): Product[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return products.filter((p) => (searchIndex.get(p.id) ?? "").includes(q));
+}
+
+/* ---------- Curated lists ---------- */
+
+export function getFeaturedProducts(limit = 8): Product[] {
+  return products.filter((p) => p.isFeatured).slice(0, limit);
+}
+
+/** Flagged new arrivals first, then the newest remaining styles. */
+export function getNewArrivals(limit = 8): Product[] {
+  const byDate = (a: Product, b: Product) =>
+    Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  const flagged = products.filter((p) => p.isNewArrival).sort(byDate);
+  const rest = products.filter((p) => !p.isNewArrival).sort(byDate);
+  return [...flagged, ...rest].slice(0, limit);
+}
+
+export function getBestSellers(limit = 8): Product[] {
+  return products
+    .filter((p) => p.isBestSeller)
+    .sort((a, b) => b.reviewCount - a.reviewCount)
+    .slice(0, limit);
+}
+
+export function getOnSaleProducts(limit = 8): Product[] {
+  return products
+    .filter((p) => p.salePrice)
+    .sort((a, b) => (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0))
+    .slice(0, limit);
+}
+
+export function getRelatedProducts(product: Product, limit = 4): Product[] {
+  const sameSub = products.filter(
+    (p) => p.id !== product.id && p.subcategorySlug === product.subcategorySlug,
+  );
+  const sameCat = products.filter(
+    (p) =>
+      p.id !== product.id &&
+      p.categorySlug === product.categorySlug &&
+      p.subcategorySlug !== product.subcategorySlug,
+  );
+  return [...sameSub, ...sameCat].slice(0, limit);
+}
+
+/* ---------- Pricing and stock ---------- */
+
+/** The price actually charged, in the base currency. */
+export const effectivePrice = (p: Product) => p.salePrice ?? p.price;
+
+export const discountPercent = (p: Product) =>
+  p.salePrice && p.salePrice < p.price
+    ? Math.round(((p.price - p.salePrice) / p.price) * 100)
+    : null;
+
+export const totalStock = (p: Product) =>
+  p.variants.reduce((sum, v) => sum + v.stock, 0);
+
+export const isInStock = (p: Product) => totalStock(p) > 0;
+
+export function getVariant(p: Product, size: string, colorSlug: string) {
+  return p.variants.find((v) => v.size === size && v.colorSlug === colorSlug);
+}
+
+export function variantStock(p: Product, size: string, colorSlug: string) {
+  return getVariant(p, size, colorSlug)?.stock ?? 0;
+}
+
+/** Sizes with stock, optionally narrowed to one colour. */
+export function availableSizes(p: Product, colorSlug?: string) {
+  return p.sizes.filter((size) =>
+    p.variants.some(
+      (v) =>
+        v.size === size && v.stock > 0 && (!colorSlug || v.colorSlug === colorSlug),
+    ),
+  );
+}
+
+/** Colours with stock, optionally narrowed to one size. */
+export function availableColors(p: Product, size?: string) {
+  return p.colors.filter((color) =>
+    p.variants.some(
+      (v) => v.colorSlug === color.slug && v.stock > 0 && (!size || v.size === size),
+    ),
+  );
+}
+
+/* ---------- Filtering and sorting ---------- */
+
+export const defaultFilterState = (): ProductFilterState => {
+  const { min, max } = priceBounds();
+  return {
+    query: "",
+    categories: [],
+    subcategories: [],
+    sizes: [],
+    colors: [],
+    minPrice: min,
+    maxPrice: max,
+    inStockOnly: false,
+    onSaleOnly: false,
+    sort: "featured",
+  };
+};
+
+export function sortProducts(list: Product[], sort: SortKey): Product[] {
+  const out = [...list];
+  switch (sort) {
+    case "newest":
+      return out.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    case "price-asc":
+      return out.sort((a, b) => effectivePrice(a) - effectivePrice(b));
+    case "price-desc":
+      return out.sort((a, b) => effectivePrice(b) - effectivePrice(a));
+    case "best-selling":
+      return out.sort((a, b) => b.reviewCount - a.reviewCount);
+    default:
+      return out.sort(
+        (a, b) =>
+          Number(b.isFeatured) - Number(a.isFeatured) ||
+          Number(b.isBestSeller) - Number(a.isBestSeller) ||
+          b.rating - a.rating,
+      );
+  }
+}
+
+export function filterProducts(
+  source: Product[],
+  filters: ProductFilterState,
+): Product[] {
+  let out = source;
+
+  const q = filters.query.trim().toLowerCase();
+  if (q) out = out.filter((p) => (searchIndex.get(p.id) ?? "").includes(q));
+
+  if (filters.categories.length)
+    out = out.filter((p) => filters.categories.includes(p.categorySlug));
+
+  if (filters.subcategories.length)
+    out = out.filter((p) => filters.subcategories.includes(p.subcategorySlug));
+
+  if (filters.sizes.length)
+    out = out.filter((p) =>
+      filters.sizes.some((s) =>
+        p.variants.some((v) => v.size === s && v.stock > 0),
+      ),
+    );
+
+  if (filters.colors.length)
+    out = out.filter((p) => p.colors.some((c) => filters.colors.includes(c.slug)));
+
+  out = out.filter((p) => {
+    const price = effectivePrice(p);
+    return price >= filters.minPrice && price <= filters.maxPrice;
+  });
+
+  if (filters.inStockOnly) out = out.filter((p) => isInStock(p));
+  if (filters.onSaleOnly) out = out.filter((p) => Boolean(p.salePrice));
+
+  return sortProducts(out, filters.sort);
+}
+
+/** Facet counts so the filter rail can show how many products match. */
+export function buildFacets(source: Product[]) {
+  const sizes = new Map<string, number>();
+  const colors = new Map<string, number>();
+  const subcategories = new Map<string, number>();
+
+  for (const p of source) {
+    for (const s of p.sizes) sizes.set(s, (sizes.get(s) ?? 0) + 1);
+    for (const c of p.colors) colors.set(c.slug, (colors.get(c.slug) ?? 0) + 1);
+    subcategories.set(
+      p.subcategorySlug,
+      (subcategories.get(p.subcategorySlug) ?? 0) + 1,
+    );
+  }
+  return { sizes, colors, subcategories };
+}
+
+export { allColors, priceBounds };

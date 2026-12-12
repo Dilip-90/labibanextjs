@@ -1,0 +1,7 @@
+# Normalise line endings so Windows checkouts and Linux builds match.
+* text=auto eol=lf
+
+*.png binary
+*.jpeg binary
+*.jpg binary
+*.ico binary
