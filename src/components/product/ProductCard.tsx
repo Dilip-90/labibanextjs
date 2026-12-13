@@ -1,16 +1,20 @@
 "use client";
 
-import { motion } from "motion/react";
-import { Eye, Heart } from "lucide-react";
+import { Check, Eye, Heart, Link2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { PriceDisplay, ProductRating } from "@/components/ui/Primitives";
+import { useRef, useState } from "react";
+import { PriceDisplay } from "@/components/ui/Primitives";
 import { ColorSwatch } from "@/components/product/Selectors";
 import QuickViewModal from "@/components/product/QuickViewModal";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
-import { discountPercent, isInStock } from "@/lib/services/products";
+import {
+  availableColors,
+  availableSizes,
+  discountPercent,
+  isInStock,
+} from "@/lib/services/products";
 import type { Product } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -24,9 +28,11 @@ export default function ProductCard({
   sizes?: string;
 }) {
   const { t, locale, path } = useI18n();
-  const { isWished, toggleWishlist, hydrated } = useStore();
+  const { isWished, toggleWishlist, addToCart, hydrated } = useStore();
   const [activeColor, setActiveColor] = useState(0);
   const [quickView, setQuickView] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const inStock = isInStock(product);
   const discount = discountPercent(product);
@@ -39,17 +45,48 @@ export default function ProductCard({
       ? product.images[(colorIndex + 1) % product.images.length]
       : null;
 
+  const href = path(`/product/${product.slug}`);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${href}`,
+      );
+      setCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* Clipboard access can be refused; the product link stays reachable
+         through the card itself, so there is nothing to recover from. */
+    }
+  };
+
+  /*
+   * Every style is sold in several sizes and colours, so adding straight from
+   * the card would be guessing at the order. Where exactly one of each is in
+   * stock there is nothing to guess and the piece goes into the bag; otherwise
+   * the quick view opens on the choice. The bar never does nothing.
+   */
+  const onlySize = availableSizes(product);
+  const onlyColor = availableColors(product);
+  const oneChoice = onlySize.length === 1 && onlyColor.length === 1;
+
+  const addOrChoose = () => {
+    if (!inStock) return;
+    if (oneChoice) {
+      addToCart(product, onlySize[0], onlyColor[0].slug);
+      return;
+    }
+    setQuickView(true);
+  };
+
   return (
     <>
-      {/* `card-hover` lifts the card, but only where a real pointer can leave
-          it again; see globals.css. */}
+      {/* `card-hover` lifts the card, and the overlays below only appear where
+          a real pointer can leave them again; see globals.css. */}
       <article className="card card-hover group relative flex flex-col p-2.5 sm:p-3">
         <div className="media-frame">
-          <Link
-            href={path(`/product/${product.slug}`)}
-            className="block"
-            aria-label={product.name[locale]}
-          >
+          <Link href={href} className="block" aria-label={product.name[locale]}>
             <span className="relative block aspect-[4/5] w-full">
               <Image
                 src={image}
@@ -93,66 +130,56 @@ export default function ProductCard({
             )}
           </div>
 
-          {/* Actions */}
-          <div className="absolute end-3 top-3 flex flex-col gap-2">
-            <button
-              type="button"
+          {/* Actions. On a touch screen they stay put, because there is no
+              hover to reveal them with. */}
+          <div className="card-actions absolute end-3 top-3 flex flex-col gap-2">
+            <CardAction
+              label={wished ? t.product.removeFromWishlist : t.product.addToWishlist}
+              pressed={wished}
               onClick={() => toggleWishlist(product.id)}
-              aria-label={
-                wished ? t.product.removeFromWishlist : t.product.addToWishlist
-              }
-              aria-pressed={wished}
-              className={cn(
-                "grid h-11 w-11 place-items-center rounded-full bg-ivory/95 shadow-subtle sm:h-9 sm:w-9 transition-all duration-250 hover:bg-ivory",
-                wished ? "text-berry-500" : "text-ink-600 hover:text-berry-500",
-              )}
+              className={wished ? "text-berry-500" : "hover:text-berry-500"}
             >
-              <Heart
-                className={cn("h-4 w-4", wished && "fill-current")}
-                aria-hidden
-              />
-            </button>
+              <Heart className={cn("h-4 w-4", wished && "fill-current")} aria-hidden />
+            </CardAction>
 
-            <button
-              type="button"
+            <CardAction
+              label={t.product.quickView}
               onClick={() => setQuickView(true)}
-              aria-label={t.product.quickView}
-              className="hidden h-9 w-9 place-items-center rounded-full bg-ivory/95 text-ink-600 shadow-subtle transition-all duration-250 hover:bg-ivory hover:text-gold-600 sm:grid"
             >
               <Eye className="h-4 w-4" aria-hidden />
-            </button>
+            </CardAction>
+
+            <CardAction
+              label={copied ? t.product.linkCopied : t.product.copyLink}
+              onClick={copyLink}
+              className={copied ? "text-emerald-500" : undefined}
+            >
+              {copied ? (
+                <Check className="h-4 w-4" aria-hidden />
+              ) : (
+                <Link2 className="h-4 w-4" aria-hidden />
+              )}
+            </CardAction>
           </div>
 
-          {/* Quick view bar on larger screens */}
-          <motion.div
-            initial={false}
-            className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-ink-900/90 py-3.5 text-center transition-transform duration-400 ease-premium group-hover:translate-y-0 lg:block"
+          {/* Add to bag, across the foot of the picture */}
+          <button
+            type="button"
+            onClick={addOrChoose}
+            disabled={!inStock}
+            className="card-cta absolute inset-x-0 bottom-0 bg-ink-900 py-3.5 text-center font-label text-[0.8125rem] font-semibold uppercase tracking-wider2 text-ivory transition-colors duration-250 hover:bg-gold-500 hover:text-ink-900 disabled:cursor-not-allowed disabled:bg-ink-600"
           >
-            <button
-              type="button"
-              onClick={() => setQuickView(true)}
-              className="font-label text-[0.8125rem] font-semibold uppercase tracking-wider2 text-ivory transition-colors hover:text-gold-300"
-            >
-              {t.product.quickView}
-            </button>
-          </motion.div>
+            {inStock ? t.product.addToCart : t.product.outOfStock}
+          </button>
         </div>
 
         <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
           <Link
-            href={path(`/product/${product.slug}`)}
+            href={href}
             className="font-display text-[1.2rem] font-medium leading-snug text-ink-900 transition-colors hover:text-gold-700"
           >
             {product.name[locale]}
           </Link>
-
-          <div className="mt-2">
-            <ProductRating
-              rating={product.rating}
-              count={product.reviewCount}
-              showCount={false}
-            />
-          </div>
 
           <PriceDisplay
             price={product.price}
@@ -187,5 +214,36 @@ export default function ProductCard({
         onClose={() => setQuickView(false)}
       />
     </>
+  );
+}
+
+/** One of the square buttons stacked on the picture. */
+function CardAction({
+  label,
+  pressed,
+  onClick,
+  className,
+  children,
+}: {
+  label: string;
+  pressed?: boolean;
+  onClick: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      className={cn(
+        "grid h-11 w-11 place-items-center rounded-xs bg-ivory/95 text-ink-700 shadow-subtle transition-colors duration-250 hover:bg-ivory sm:h-10 sm:w-10",
+        className,
+      )}
+    >
+      {children}
+    </button>
   );
 }

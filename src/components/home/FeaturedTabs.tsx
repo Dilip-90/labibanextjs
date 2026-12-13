@@ -66,14 +66,16 @@ export default function FeaturedTabs({ products }: { products: Product[] }) {
         <div
           role="tablist"
           aria-label={t.home.featuredTabsText}
-          className="mt-9 flex flex-wrap justify-center gap-2.5"
+          /* The rule runs the width of the strip; the active tab draws its own
+             heavier line and dot on top of it. */
+          className="mt-9 flex flex-wrap justify-center gap-x-7 gap-y-1 border-b border-ink-100 sm:gap-x-10"
         >
           <button
             type="button"
             role="tab"
             aria-selected={active === null}
             onClick={() => setActive(null)}
-            className="tab tab-pill"
+            className="tab tab-dot"
           >
             {t.nav.allProducts}
           </button>
@@ -84,7 +86,7 @@ export default function FeaturedTabs({ products }: { products: Product[] }) {
               role="tab"
               aria-selected={active === tab.slug}
               onClick={() => setActive(tab.slug)}
-              className="tab tab-pill"
+              className="tab tab-dot"
             >
               {tab.name[locale]}
             </button>

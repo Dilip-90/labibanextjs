@@ -9,8 +9,8 @@ import { useI18n } from "@/i18n/LocaleProvider";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /*
- * Sits directly above the footer and carries the footer's cream field, so the
- * two read as one closing block.
+ * The top band of the footer, inside its cream field, so the two read as one
+ * closing block rather than two stacked sections.
  *
  * One line from `lg` up — mark and wording on the leading edge, the form on
  * the trailing edge — and a stacked column below it, where a single row would
@@ -37,8 +37,8 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <section className="border-t border-gold-200/60 bg-cream">
-      <div className="container-lx py-10 lg:py-12">
+    <div className="border-b border-gold-200/70">
+      <div className="py-10 lg:py-12">
         <div className="flex flex-col items-center gap-7 text-center lg:flex-row lg:items-center lg:justify-between lg:gap-14 lg:text-start">
           {/* Mark and wording */}
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-5 lg:min-w-0">
@@ -111,6 +111,6 @@ export default function NewsletterSignup() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

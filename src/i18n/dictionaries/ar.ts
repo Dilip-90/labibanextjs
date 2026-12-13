@@ -24,6 +24,8 @@ const ar: Dictionary = {
     currency: "العملة",
     skipToContent: "الانتقال إلى المحتوى",
     viewAll: "عرض الكل",
+    viewMore: "عرض المزيد",
+    browseRanges: "تسوق حسب الفئة",
     shopWomen: "تسوق النسائي",
     shopMen: "تسوق الرجالي",
     newIn: "وصل حديثاً",
@@ -156,6 +158,8 @@ const ar: Dictionary = {
     inWishlist: "محفوظ في المفضلة",
     removeFromWishlist: "إزالة من المفضلة",
     quickView: "عرض سريع",
+    copyLink: "نسخ الرابط",
+    linkCopied: "تم نسخ الرابط",
     viewDetails: "عرض التفاصيل",
     description: "الوصف",
     information: "معلومات المنتج",
@@ -338,6 +342,8 @@ const ar: Dictionary = {
   },
 
   footer: {
+    getInTouch: "تواصل معنا",
+    quickLinks: "روابط سريعة",
     shop: "المتجر",
     categories: "الفئات",
     help: "المساعدة",

@@ -265,14 +265,25 @@ is the one thing the old full-screen search overlay did that the bar would
 otherwise have lost; the overlay has been removed.
 
 The footer is two fields as well: a warm cream one (`#FFF8F0`, the `cream`
-token) carrying the brand block and four link columns, and a dark bar beneath it
-for the centred copyright. Keeping the body light means footer copy is read at
-the same contrast as the rest of the page rather than as pale text on black.
+token) and a dark bar beneath it for the centred copyright. Keeping the body
+light means footer copy is read at the same contrast as the rest of the page
+rather than as pale text on black.
 
-The link columns stack on a phone, pair up from `sm`, run as a row of four
-beneath the brand block from `lg`, and join it on one line at `xl`. The
-separating rules only appear at `xl`, where the row is guaranteed to be a single
-line; at narrower widths they would cut across a wrapped row.
+The newsletter is the footer's own top band rather than a section above it, so
+the cream field reads as one closing block.
+
+Beneath it are four columns — the brand, two link lists and the contact
+details. **No list shows more than six rows**; the rest sit behind "View more",
+which opens them in place rather than sending the visitor to a page that may
+not hold them, and renders nothing until asked for, so a collapsed column costs
+a screen reader nothing. The shop column drops the category rows for Women and
+Men, which its own links already name.
+
+The brand blurb is capped at two and a half lines by `.clamp-2-5`, with the
+half line faded out rather than cut, so the cap does not read as a bug.
+
+WhatsApp is not among the social links: it is a way of reaching the shop, not
+of following it, so it sits with the other contact routes under "Get in touch".
 
 Social links are brand marks rather than text. lucide-react dropped its brand
 icons, so the three paths are drawn in
@@ -303,6 +314,58 @@ inside `calc()`. Tailwind inserts it around a `+` on its own, but never around a
 had. The spaces have to be written as underscores: `w-[calc(25%_-_1rem)]`. The
 logic suite scans for the unspaced form, for the same reason it scans for
 off-scale opacity: the build succeeds either way.
+
+## Full-width layout
+
+`.container-lx` is a gutter, not a centred column: every section runs the full
+width of the window. Prose is still held to a readable measure by the
+`max-w-*` caps on the blocks that carry it — the legal pages, the hero copy,
+the about page — rather than by the container, so removing the old 1360px cap
+widened the layouts without stretching any body copy.
+
+## Banner
+
+The banner is a two-column grid from `lg`: the category column, then the
+artwork.
+
+A row in that column carries a plus and opens a mega menu **only when it
+actually has subcategories**, which is why the list is built from the
+catalogue rather than written out — Women and Men get a panel, New In, On Sale,
+Best Sellers and All Products are plain links. The panel opens on hover, on
+keyboard focus, and on a tap of the plus, because a touch screen has no hover
+and the ranges would otherwise be unreachable from here.
+
+### The artwork
+
+The banner images are built from the project's own photography rather than
+stock pictures, by `scripts/build-banners.js`. Each one is a heavily blurred
+cover crop of a product photograph — its colour, none of its detail, so
+headline type stays readable over it — with the unmirrored garment composited
+to one side behind a feathered edge.
+
+Two things shaped the crop. The source photographs carry a retail tag block
+down their left side (brand board, style number, "Premium Collection"
+rosette), which reads as a marketplace listing at banner scale, so only the
+right of each frame is taken. And the garment is never mirrored, because that
+would reverse the text baked into the photograph. Since the headline sits on
+the opposite side to the garment, and that side swaps between LTR and RTL,
+each slide is built twice: `banner-1-ltr.jpg` and `banner-1-rtl.jpg`.
+
+The veil over the artwork was set by measurement, not by eye. The first
+version ran at 11.4:1 under the headline — far darker than it needed to be,
+and dark enough to hide the garment. It now measures 7.8:1 at its worst point
+in English and 10.4:1 in Arabic, still above AAA.
+
+## Product cards
+
+No star ratings. On hover — or on keyboard focus, or always on a touch screen,
+where there is no hover to reveal anything with — three buttons appear on the
+picture and an add-to-bag bar rises across its foot.
+
+Every style is sold in several sizes and colours, so adding straight from the
+card would be guessing at the order. Where exactly one of each is in stock the
+piece goes into the bag; otherwise the quick view opens on the choice. The bar
+never does nothing.
 
 ## Home page
 

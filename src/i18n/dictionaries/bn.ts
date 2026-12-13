@@ -24,6 +24,8 @@ const bn: Dictionary = {
     currency: "মুদ্রা",
     skipToContent: "মূল অংশে যান",
     viewAll: "সব দেখুন",
+    viewMore: "আরও দেখুন",
+    browseRanges: "ক্যাটাগরি অনুযায়ী কিনুন",
     shopWomen: "মহিলাদের পণ্য",
     shopMen: "পুরুষদের পণ্য",
     newIn: "নতুন এসেছে",
@@ -156,6 +158,8 @@ const bn: Dictionary = {
     inWishlist: "পছন্দের তালিকায় আছে",
     removeFromWishlist: "পছন্দের তালিকা থেকে সরান",
     quickView: "দ্রুত দেখুন",
+    copyLink: "লিংক কপি করুন",
+    linkCopied: "লিংক কপি হয়েছে",
     viewDetails: "বিস্তারিত দেখুন",
     description: "বিবরণ",
     information: "পণ্যের তথ্য",
@@ -338,6 +342,8 @@ const bn: Dictionary = {
   },
 
   footer: {
+    getInTouch: "যোগাযোগ করুন",
+    quickLinks: "দ্রুত লিংক",
     shop: "শপ",
     categories: "ক্যাটাগরি",
     help: "সহায়তা",

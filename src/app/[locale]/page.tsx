@@ -1,7 +1,6 @@
 import Hero from "@/components/home/Hero";
 import CategoryShowcase from "@/components/home/CategoryShowcase";
 import FeaturedTabs from "@/components/home/FeaturedTabs";
-import NewsletterSignup from "@/components/home/NewsletterSignup";
 import ProductRail from "@/components/home/ProductRail";
 import PromotionalBanner from "@/components/home/PromotionalBanner";
 import SpecialOffers from "@/components/home/SpecialOffers";
@@ -55,7 +54,6 @@ export default async function HomePage({
         viewAllTo="/shop?sort=best-selling"
         tone="tint"
       />
-      <NewsletterSignup />
     </>
   );
 }

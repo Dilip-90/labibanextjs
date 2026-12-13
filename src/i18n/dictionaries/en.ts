@@ -22,6 +22,8 @@ const en = {
     currency: "Currency",
     skipToContent: "Skip to content",
     viewAll: "View all",
+    viewMore: "View more",
+    browseRanges: "Shop by category",
     shopWomen: "Shop Women",
     shopMen: "Shop Men",
     newIn: "New In",
@@ -154,6 +156,8 @@ const en = {
     inWishlist: "Saved to wishlist",
     removeFromWishlist: "Remove from wishlist",
     quickView: "Quick view",
+    copyLink: "Copy link",
+    linkCopied: "Link copied",
     viewDetails: "View details",
     description: "Description",
     information: "Product information",
@@ -336,6 +340,8 @@ const en = {
   },
 
   footer: {
+    getInTouch: "Get in touch",
+    quickLinks: "Quick links",
     shop: "Shop",
     categories: "Categories",
     help: "Help",

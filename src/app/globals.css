@@ -41,7 +41,6 @@
     --brand: var(--gold-500);
 
     /* — Layout — */
-    --container-max: 1360px;
 
     /* — Radius. Nothing is square-cornered: cards sit at 6px. — */
     --radius-xs: 4px;
@@ -180,14 +179,18 @@
 
 @layer components {
   /* ===== Containers ===================================== */
+  /* Full width: sections run edge to edge rather than sitting in a centred
+     column. Only the gutter is kept, so content never touches the screen edge.
+     Prose is still held to a readable measure by the `max-w-*` caps on the
+     blocks that carry it, not by this. */
   .container-lx {
     width: 100%;
-    max-width: var(--container-max);
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
   @media (min-width: 640px) { .container-lx { padding-inline: 2rem; } }
-  @media (min-width: 1280px) { .container-lx { padding-inline: 2.5rem; } }
+  @media (min-width: 1280px) { .container-lx { padding-inline: 3rem; } }
+  @media (min-width: 1536px) { .container-lx { padding-inline: 4rem; } }
 
   .container-narrow {
     width: 100%;
@@ -332,6 +335,26 @@
   .tab-underline[aria-selected="true"],
   .tab-underline[data-active="true"] { @apply border-gold-500; }
 
+  /* Underline with a dot centred on it, for the featured strip. The dot is
+     drawn on the element rather than added to the markup, so the tab stays one
+     button for a screen reader. */
+  .tab-dot { @apply relative h-12 px-1 sm:h-[52px]; }
+  .tab-dot::before {
+    content: "";
+    @apply absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-transparent
+           transition-colors duration-250 ease-premium;
+  }
+  .tab-dot::after {
+    content: "";
+    @apply absolute bottom-0 left-1/2 h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2
+           rounded-full bg-gold-600 opacity-0
+           transition-opacity duration-250 ease-premium;
+  }
+  .tab-dot[aria-selected="true"]::before,
+  .tab-dot[data-active="true"]::before { @apply bg-gold-600; }
+  .tab-dot[aria-selected="true"]::after,
+  .tab-dot[data-active="true"]::after { @apply opacity-100; }
+
   /* Pill tabs, used where a strip would wrap awkwardly */
   .tab-pill {
     @apply h-11 rounded-xs border border-ink-100 bg-white px-4;
@@ -354,6 +377,35 @@
   /* Rounded media well shared by product cards and tiles. */
   .media-frame {
     @apply relative overflow-hidden rounded-card bg-ink-50;
+  }
+
+  /* The overlays on a product picture: the stack of round-cornered buttons and
+     the add-to-bag bar. On a touch screen they stay put, because there is no
+     hover to bring them out with and a tapped card would otherwise have to be
+     tapped twice. Where there is a real pointer they are revealed by hover, or
+     by keyboard focus landing anywhere inside the card. */
+  .card-actions,
+  .card-cta {
+    @apply transition-[opacity,transform] duration-400 ease-premium;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-actions { @apply -translate-y-1 opacity-0; }
+    .card-cta { @apply translate-y-full; }
+
+    .group:hover .card-actions,
+    .group:focus-within .card-actions { @apply translate-y-0 opacity-100; }
+
+    .group:hover .card-cta,
+    .group:focus-within .card-cta { @apply translate-y-0; }
+  }
+
+  /* Reduced motion keeps the reveal but drops the travel. */
+  @media (prefers-reduced-motion: reduce) {
+    .card-actions { @apply translate-y-0; }
+    .card-cta { @apply translate-y-0 opacity-0; }
+    .group:hover .card-cta,
+    .group:focus-within .card-cta { @apply opacity-100; }
   }
 
   .panel-ink { @apply bg-ink-900 text-ivory; }
@@ -388,6 +440,15 @@
   .field-label {
     @apply block font-label text-[0.8rem] uppercase tracking-wider2 font-semibold text-ink-700;
   }
+  /* Exactly two and a half lines, the half faded rather than cut, so a blurb
+     is capped without the hard edge reading as a bug. */
+  .clamp-2-5 {
+    max-height: calc(2.5 * 1.7em);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  }
+
   .field-hint { @apply text-[0.85rem] leading-[1.55] text-ink-500; }
   .field-error { @apply text-[0.85rem] font-medium leading-[1.55] text-berry-600; }
 
@@ -418,9 +479,9 @@
   .veil-reading {
     background-image: linear-gradient(
       to right,
-      rgba(20, 17, 14, 0.75) 0%,
-      rgba(20, 17, 14, 0.25) 45%,
-      transparent 72%
+      rgba(20, 17, 14, 0.72) 0%,
+      rgba(20, 17, 14, 0.22) 48%,
+      transparent 70%
     );
   }
   [dir="rtl"] .veil-reading {
