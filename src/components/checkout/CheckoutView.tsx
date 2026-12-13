@@ -202,7 +202,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
         >
           {/* Contact */}
           <fieldset>
-            <legend className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+            <legend className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.checkout.contactInfo}
             </legend>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -247,7 +247,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
 
           {/* Address */}
           <fieldset className="mt-10">
-            <legend className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+            <legend className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.checkout.deliveryAddress}
             </legend>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -308,7 +308,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
 
           {/* Delivery */}
           <fieldset className="mt-10">
-            <legend className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+            <legend className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.checkout.deliveryMethod}
             </legend>
             <div className="mt-5 grid gap-3">
@@ -332,7 +332,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
 
           {/* Payment */}
           <fieldset className="mt-10">
-            <legend className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+            <legend className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.checkout.paymentMethod}
             </legend>
             <div className="mt-5 grid gap-3">
@@ -348,14 +348,14 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
               ))}
             </div>
 
-            <p className="mt-4 flex items-start gap-2.5 bg-gold-50 px-4 py-3 text-[0.8rem] text-gold-700">
+            <p className="mt-4 flex items-start gap-2.5 bg-gold-50 px-4 py-3 text-[0.86rem] text-gold-700">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {t.checkout.demoNotice}
             </p>
           </fieldset>
 
           {summaryError && (
-            <p role="alert" className="mt-6 text-[0.85rem] text-berry-600">
+            <p role="alert" className="mt-6 text-[0.9rem] text-berry-600">
               {summaryError}
             </p>
           )}
@@ -378,15 +378,15 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
 
         {/* Summary */}
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="border border-ink-100 bg-white p-6">
-            <h2 className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+          <div className="card p-6">
+            <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.checkout.orderSummary}
             </h2>
 
             <ul className="mt-5 divide-y divide-ink-100">
               {items.map((item) => (
                 <li key={item.key} className="flex gap-3 py-3">
-                  <span className="relative h-20 w-16 shrink-0 overflow-hidden bg-ink-50">
+                  <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-card bg-ink-50">
                     <Image
                       src={item.image}
                       alt=""
@@ -396,21 +396,21 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
                     />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.9rem] text-ink-900">
+                    <span className="block truncate text-[0.95rem] text-ink-900">
                       {item.name[locale]}
                     </span>
-                    <span className="mt-1 block font-label text-[0.68rem] uppercase tracking-wider2 text-ink-400">
+                    <span className="mt-1 block font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                       {item.size} · {item.colorName[locale]} × {item.quantity}
                     </span>
                   </span>
-                  <span className="shrink-0 font-label text-[0.85rem] text-ink-900">
+                  <span className="shrink-0 font-label text-[0.9rem] text-ink-900">
                     {money(item.price * item.quantity)}
                   </span>
                 </li>
               ))}
             </ul>
 
-            <dl className="mt-5 space-y-3 border-t border-ink-100 pt-5 text-[0.9rem]">
+            <dl className="mt-5 space-y-3 border-t border-ink-100 pt-5 text-[0.95rem]">
               <div className="flex justify-between gap-4">
                 <dt className="text-ink-500">{t.cart.subtotal}</dt>
                 <dd className="text-ink-900">{money(totals.subtotal)}</dd>
@@ -442,7 +442,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
             </dl>
 
             <div className="mt-5 flex items-baseline justify-between border-t border-ink-100 pt-5">
-              <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+              <span className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
                 {t.cart.total}
               </span>
               <span className="font-label text-[1.3rem] text-ink-900">

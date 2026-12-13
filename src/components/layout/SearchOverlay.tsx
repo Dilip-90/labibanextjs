@@ -78,13 +78,13 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t.nav.searchPlaceholder}
               aria-label={t.nav.search}
-              className="w-full bg-transparent py-2 font-display text-[1.35rem] text-ink-900 placeholder:text-ink-300 focus:outline-none sm:text-[1.75rem]"
+              className="w-full bg-transparent py-2 font-display text-[1.35rem] text-ink-900 placeholder:text-ink-400 focus:outline-none sm:text-[1.75rem]"
             />
             <button
               type="button"
               onClick={onClose}
               aria-label={t.nav.close}
-              className="grid h-10 w-10 shrink-0 place-items-center text-ink-500 transition-colors hover:text-gold-600"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xs text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
             >
               <X className="h-5 w-5" aria-hidden />
             </button>
@@ -104,7 +104,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                       onClick={onClose}
                       className="flex items-center gap-4 p-2 transition-colors hover:bg-gold-50"
                     >
-                      <span className="relative h-16 w-14 shrink-0 overflow-hidden bg-ink-50">
+                      <span className="relative h-16 w-14 shrink-0 overflow-hidden rounded-card bg-ink-50">
                         <Image
                           src={product.images[0]}
                           alt=""
@@ -117,7 +117,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                         <span className="block truncate font-display text-[1rem] text-ink-900">
                           {product.name[locale]}
                         </span>
-                        <span className="mt-1 block font-label text-[0.75rem] text-ink-500">
+                        <span className="mt-1 block font-label text-[0.8125rem] text-ink-500">
                           {money(effectivePrice(product))}
                         </span>
                       </span>
@@ -129,7 +129,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
               <Link
                 href={`${path("/shop")}?q=${encodeURIComponent(trimmed)}`}
                 onClick={onClose}
-                className="link-underline mt-5 inline-block font-label text-[0.72rem] uppercase tracking-wider2 text-gold-700"
+                className="link-underline mt-5 inline-block font-label text-[0.81rem] uppercase tracking-wider2 text-gold-700"
               >
                 {t.nav.viewAll}
               </Link>

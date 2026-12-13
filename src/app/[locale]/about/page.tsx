@@ -50,7 +50,7 @@ export default async function AboutPage({
             <div className="rule-gold mt-5 w-24" />
             <p className="body-lg mt-6">{t.about.introText}</p>
           </div>
-          <div className="relative aspect-[4/5] w-full overflow-hidden bg-ink-50">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-card bg-ink-50">
             <Image
               src="/images/product_1.jpeg"
               alt=""
@@ -77,7 +77,7 @@ export default async function AboutPage({
 
       {/* Call to action */}
       <section className="container-lx py-section-sm">
-        <div className="flex flex-col items-center gap-5 border border-gold-200 bg-white px-6 py-12 text-center">
+        <div className="rounded-xs flex flex-col items-center gap-5 border border-gold-200 bg-white px-6 py-12 text-center">
           <h2 className="heading-md">{t.about.ctaTitle}</h2>
           <p className="body-base max-w-xl">{t.about.ctaText}</p>
           <Link

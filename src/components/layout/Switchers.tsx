@@ -50,9 +50,9 @@ function Dropdown({
         aria-haspopup="menu"
         aria-label={label}
         className={cn(
-          "flex items-center gap-1.5 font-label text-[0.7rem] uppercase tracking-wider2 transition-colors",
+          "flex items-center gap-1.5 font-label text-[0.8rem] uppercase tracking-wider2 transition-colors",
           onDark
-            ? "text-ivory/80 hover:text-gold-300"
+            ? "text-ivory/90 hover:text-gold-300"
             : "text-ink-600 hover:text-gold-600",
         )}
       >
@@ -75,7 +75,7 @@ function Dropdown({
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
             className={cn(
-              "absolute top-[calc(100%+0.65rem)] z-50 min-w-[11rem] border border-ink-100 bg-white py-1.5 shadow-lift",
+              "absolute top-[calc(100%+0.65rem)] z-50 min-w-[12rem] overflow-hidden rounded-card border border-ink-100 bg-white py-1.5 shadow-lift",
               align === "end" ? "end-0" : "start-0",
             )}
           >
@@ -103,7 +103,7 @@ function MenuRow({
       aria-checked={active}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[0.875rem] transition-colors",
+        "flex w-full items-center justify-between gap-3 px-4 py-2.5 text-start text-[0.92rem] transition-colors",
         active ? "text-gold-700" : "text-ink-700 hover:bg-gold-50",
       )}
     >

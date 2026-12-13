@@ -77,7 +77,7 @@ export default async function CategoryPage({
             <Link
               key={sub.slug}
               href={href(locale, `/category/${category.slug}/${sub.slug}`)}
-              className="shrink-0 border border-ink-100 bg-white px-4 py-2 font-label text-[0.72rem] text-ink-700 transition-colors hover:border-gold-400 hover:text-gold-700"
+              className="tab tab-pill shrink-0 hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
             >
               {sub.name[locale]}
             </Link>

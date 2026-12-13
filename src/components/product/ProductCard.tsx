@@ -41,8 +41,10 @@ export default function ProductCard({
 
   return (
     <>
-      <article className="group relative flex flex-col">
-        <div className="relative overflow-hidden bg-ink-50">
+      {/* `card-hover` lifts the card, but only where a real pointer can leave
+          it again; see globals.css. */}
+      <article className="card card-hover group relative flex flex-col p-2.5 sm:p-3">
+        <div className="media-frame">
           <Link
             href={path(`/product/${product.slug}`)}
             className="block"
@@ -124,22 +126,22 @@ export default function ProductCard({
           {/* Quick view bar on larger screens */}
           <motion.div
             initial={false}
-            className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-ink-900/90 py-3 text-center transition-transform duration-400 ease-premium group-hover:translate-y-0 lg:block"
+            className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-ink-900/92 py-3.5 text-center transition-transform duration-400 ease-premium group-hover:translate-y-0 lg:block"
           >
             <button
               type="button"
               onClick={() => setQuickView(true)}
-              className="font-label text-[0.7rem] uppercase tracking-wider2 text-ivory transition-colors hover:text-gold-300"
+              className="font-label text-[0.8125rem] font-semibold uppercase tracking-wider2 text-ivory transition-colors hover:text-gold-300"
             >
               {t.product.quickView}
             </button>
           </motion.div>
         </div>
 
-        <div className="flex flex-1 flex-col pt-4">
+        <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
           <Link
             href={path(`/product/${product.slug}`)}
-            className="font-display text-[1.08rem] leading-snug text-ink-900 transition-colors hover:text-gold-700"
+            className="font-display text-[1.2rem] font-medium leading-snug text-ink-900 transition-colors hover:text-gold-700"
           >
             {product.name[locale]}
           </Link>
@@ -170,7 +172,7 @@ export default function ProductCard({
                 />
               ))}
               {product.colors.length > 5 && (
-                <span className="font-label text-[0.68rem] text-ink-400">
+                <span className="font-label text-[0.82rem] text-ink-600">
                   +{product.colors.length - 5}
                 </span>
               )}

@@ -100,7 +100,7 @@ export default function CatalogueBrowser({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-100 pb-4">
             <div className="flex items-center gap-3">
               <FilterToggleButton onClick={() => setDrawerOpen(true)} />
-              <p className="font-label text-[0.75rem] uppercase tracking-wider2 text-ink-500">
+              <p className="font-label text-[0.8125rem] uppercase tracking-wider2 text-ink-500">
                 {countLabel}
               </p>
             </div>
@@ -115,7 +115,7 @@ export default function CatalogueBrowser({
             <label className="relative block max-w-sm">
               <span className="sr-only">{t.nav.search}</span>
               <Search
-                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300"
+                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
                 aria-hidden
               />
               <input
@@ -161,7 +161,7 @@ export default function CatalogueBrowser({
               {mode === "load-more" ? (
                 shown < results.length && (
                   <div className="mt-12 flex flex-col items-center gap-3">
-                    <p className="font-label text-[0.72rem] text-ink-400">
+                    <p className="font-label text-[0.81rem] text-ink-500">
                       {f(t.shop.showing, {
                         from: 1,
                         to: visible.length,
@@ -178,7 +178,7 @@ export default function CatalogueBrowser({
                 )
               ) : (
                 <>
-                  <p className="mt-10 text-center font-label text-[0.72rem] text-ink-400">
+                  <p className="mt-10 text-center font-label text-[0.81rem] text-ink-500">
                     {f(t.shop.showing, {
                       from: (paged.page - 1) * PRODUCTS_PER_PAGE + 1,
                       to: (paged.page - 1) * PRODUCTS_PER_PAGE + visible.length,

@@ -67,7 +67,7 @@ export default function MobileMenu({
                 type="button"
                 onClick={onClose}
                 aria-label={t.nav.closeMenu}
-                className="grid h-10 w-10 place-items-center text-ink-600 transition-colors hover:text-gold-600"
+                className="grid h-11 w-11 place-items-center rounded-xs text-ink-800 transition-colors hover:bg-gold-50 hover:text-gold-700"
               >
                 <X className="h-5 w-5" aria-hidden />
               </button>
@@ -85,7 +85,7 @@ export default function MobileMenu({
                       key={item.path}
                       href={path(item.path)}
                       onClick={onClose}
-                      className="block px-4 py-3.5 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800 transition-colors hover:text-gold-600"
+                      className="block px-4 py-3.5 font-label text-[0.9rem] font-semibold uppercase tracking-wider2 text-ink-900 transition-colors hover:text-gold-600"
                     >
                       {t.nav[item.labelKey]}
                     </Link>
@@ -99,7 +99,7 @@ export default function MobileMenu({
                       <Link
                         href={path(item.path)}
                         onClick={onClose}
-                        className="flex-1 px-4 py-3.5 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800"
+                        className="flex-1 px-4 py-3.5 font-label text-[0.9rem] font-semibold uppercase tracking-wider2 text-ink-900"
                       >
                         {t.nav[item.labelKey]}
                       </Link>
@@ -108,7 +108,7 @@ export default function MobileMenu({
                         onClick={() => setExpanded(isOpen ? null : category.slug)}
                         aria-expanded={isOpen}
                         aria-label={category.name[locale]}
-                        className="grid h-11 w-11 place-items-center text-ink-500"
+                        className="grid h-11 w-11 place-items-center rounded-xs text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                       >
                         <ChevronDown
                           className={cn(
@@ -135,7 +135,7 @@ export default function MobileMenu({
                                 key={sub.slug}
                                 href={path(`/category/${category.slug}/${sub.slug}`)}
                                 onClick={onClose}
-                                className="block px-4 py-2.5 text-[0.9rem] text-ink-600 transition-colors hover:text-gold-600"
+                                className="block rounded-xs px-4 py-3 text-[1rem] text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                               >
                                 {sub.name[locale]}
                               </Link>
@@ -155,21 +155,21 @@ export default function MobileMenu({
                     <Link
                       href={path("/account")}
                       onClick={onClose}
-                      className="block px-4 py-3 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800"
+                      className="block px-4 py-3 font-label text-[0.9rem] font-semibold uppercase tracking-wider2 text-ink-900"
                     >
                       {t.nav.account}
                     </Link>
                     <Link
                       href={path("/account/orders")}
                       onClick={onClose}
-                      className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                      className="block rounded-xs px-4 py-3 text-[1rem] text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                     >
                       {t.nav.myOrders}
                     </Link>
                     <Link
                       href={path("/account/profile")}
                       onClick={onClose}
-                      className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                      className="block rounded-xs px-4 py-3 text-[1rem] text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                     >
                       {t.nav.profileAddresses}
                     </Link>
@@ -179,7 +179,7 @@ export default function MobileMenu({
                         signOut();
                         onClose();
                       }}
-                      className="block w-full px-4 py-2.5 text-start text-[0.9rem] text-ink-500"
+                      className="block w-full rounded-xs px-4 py-3 text-start text-[1rem] text-ink-600 transition-colors hover:text-berry-600"
                     >
                       {t.nav.signOut}
                     </button>
@@ -188,7 +188,7 @@ export default function MobileMenu({
                   <Link
                     href={path("/login")}
                     onClick={onClose}
-                    className="block px-4 py-3 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800"
+                    className="block px-4 py-3 font-label text-[0.9rem] font-semibold uppercase tracking-wider2 text-ink-900"
                   >
                     {t.nav.login}
                   </Link>
@@ -200,7 +200,7 @@ export default function MobileMenu({
                 <Link
                   href={path("/faq")}
                   onClick={onClose}
-                  className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                  className="block rounded-xs px-4 py-3 text-[1rem] text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                 >
                   {t.nav.faq}
                 </Link>
@@ -209,7 +209,7 @@ export default function MobileMenu({
                     key={item.path}
                     href={path(item.path)}
                     onClick={onClose}
-                    className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                    className="block rounded-xs px-4 py-3 text-[1rem] text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                   >
                     {t.nav[item.labelKey]}
                   </Link>

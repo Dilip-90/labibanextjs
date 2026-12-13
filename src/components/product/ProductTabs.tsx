@@ -5,7 +5,6 @@ import { useI18n } from "@/i18n/LocaleProvider";
 import { FREE_SHIPPING_THRESHOLD, deliveryMethods } from "@/lib/services/orders";
 import { getCategoryBySlug, getSubcategory } from "@/lib/services/products";
 import type { Product } from "@/types";
-import { cn } from "@/lib/utils";
 
 type TabKey = "description" | "information" | "shipping";
 
@@ -48,7 +47,7 @@ export default function ProductTabs({ product }: { product: Product }) {
       <div
         role="tablist"
         aria-label={t.product.information}
-        className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink-100"
+        className="no-scrollbar flex gap-2 overflow-x-auto border-b border-ink-100"
       >
         {tabs.map((item) => (
           <button
@@ -59,12 +58,7 @@ export default function ProductTabs({ product }: { product: Product }) {
             aria-selected={tab === item.key}
             aria-controls={`panel-${item.key}`}
             onClick={() => setTab(item.key)}
-            className={cn(
-              "-mb-px shrink-0 border-b-2 px-4 py-3 font-label text-[0.75rem] uppercase tracking-wider2 transition-colors",
-              tab === item.key
-                ? "border-gold-500 text-ink-900"
-                : "border-transparent text-ink-400 hover:text-gold-600",
-            )}
+            className="tab tab-underline -mb-px shrink-0 px-5"
           >
             {item.label}
           </button>
@@ -96,10 +90,10 @@ export default function ProductTabs({ product }: { product: Product }) {
                   key={row.label}
                   className="grid gap-1 py-3 sm:grid-cols-[14rem_1fr] sm:gap-4"
                 >
-                  <dt className="font-label text-[0.72rem] uppercase tracking-wider2 text-ink-500">
+                  <dt className="font-label text-[0.81rem] uppercase tracking-wider2 text-ink-500">
                     {row.label}
                   </dt>
-                  <dd className="text-[0.9rem] text-ink-800">{row.value}</dd>
+                  <dd className="text-[0.95rem] text-ink-800">{row.value}</dd>
                 </div>
               ))}
             </dl>
@@ -122,7 +116,7 @@ export default function ProductTabs({ product }: { product: Product }) {
               {deliveryMethods.map((method) => (
                 <li
                   key={method.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-100 pb-2 text-[0.9rem]"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-100 pb-2 text-[0.95rem]"
                 >
                   <span className="text-ink-800">{method.name[locale]}</span>
                   <span className="text-ink-500">

@@ -68,7 +68,7 @@ export default async function ContactPage({
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           {/* Details */}
           <div>
-            <h2 className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+            <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.contact.details}
             </h2>
 
@@ -79,19 +79,19 @@ export default async function ContactPage({
                     {detail.icon}
                   </span>
                   <span>
-                    <span className="block font-label text-[0.68rem] uppercase tracking-wider2 text-ink-400">
+                    <span className="block font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                       {detail.label}
                     </span>
                     {detail.href ? (
                       <a
                         href={detail.href}
                         dir={detail.ltr ? "ltr" : undefined}
-                        className="mt-1 block text-[0.95rem] text-ink-800 transition-colors hover:text-gold-700"
+                        className="mt-1 block text-[1rem] text-ink-800 transition-colors hover:text-gold-700"
                       >
                         {detail.value}
                       </a>
                     ) : (
-                      <span className="mt-1 block text-[0.95rem] text-ink-800">
+                      <span className="mt-1 block text-[1rem] text-ink-800">
                         {detail.value}
                       </span>
                     )}
@@ -100,7 +100,7 @@ export default async function ContactPage({
               ))}
             </ul>
 
-            <h2 className="mt-10 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+            <h2 className="mt-10 font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
               {t.contact.followUs}
             </h2>
             <ul className="mt-4 flex flex-wrap gap-3">
@@ -110,7 +110,7 @@ export default async function ContactPage({
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="border border-ink-100 bg-white px-4 py-2 font-label text-[0.72rem] text-ink-700 transition-colors hover:border-gold-400 hover:text-gold-700"
+                    className="tab tab-pill hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
                   >
                     {social.label}
                   </a>

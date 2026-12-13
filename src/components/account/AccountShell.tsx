@@ -72,13 +72,13 @@ export function AccountShell({
                       href={path(link.to)}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 whitespace-nowrap px-4 py-3 font-label text-[0.72rem] uppercase tracking-wider2 transition-colors lg:w-full",
+                        "tab h-12 justify-start gap-3 rounded-xs px-4 lg:w-full",
                         current
-                          ? "bg-ink-900 text-ivory"
-                          : "text-ink-600 hover:bg-gold-50 hover:text-gold-700",
+                          ? "bg-ink-900 text-ivory hover:text-ivory"
+                          : "text-ink-700 hover:bg-gold-50 hover:text-gold-700",
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                      <Icon className="h-[1.05rem] w-[1.05rem] shrink-0" aria-hidden />
                       {link.label}
                     </Link>
                   </li>
@@ -88,9 +88,9 @@ export function AccountShell({
               <li className="shrink-0 lg:shrink">
                 <Link
                   href={path("/wishlist")}
-                  className="flex items-center gap-3 whitespace-nowrap px-4 py-3 font-label text-[0.72rem] uppercase tracking-wider2 text-ink-600 transition-colors hover:bg-gold-50 hover:text-gold-700 lg:w-full"
+                  className="tab h-12 justify-start gap-3 rounded-xs px-4 text-ink-700 hover:bg-gold-50 hover:text-gold-700 lg:w-full"
                 >
-                  <Heart className="h-4 w-4 shrink-0" aria-hidden />
+                  <Heart className="h-[1.05rem] w-[1.05rem] shrink-0" aria-hidden />
                   {t.account.menuWishlist}
                 </Link>
               </li>
@@ -99,9 +99,9 @@ export function AccountShell({
                 <button
                   type="button"
                   onClick={signOut}
-                  className="flex w-full items-center gap-3 whitespace-nowrap px-4 py-3 font-label text-[0.72rem] uppercase tracking-wider2 text-ink-500 transition-colors hover:text-berry-500"
+                  className="tab h-12 w-full justify-start gap-3 rounded-xs px-4 hover:text-berry-600"
                 >
-                  <LogOut className="flip-rtl h-4 w-4 shrink-0" aria-hidden />
+                  <LogOut className="flip-rtl h-[1.05rem] w-[1.05rem] shrink-0" aria-hidden />
                   {t.nav.signOut}
                 </button>
               </li>

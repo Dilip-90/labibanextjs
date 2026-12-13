@@ -67,7 +67,7 @@ export default function Hero() {
             >
               <p className="eyebrow text-gold-300">{slide.eyebrow}</p>
               <h1 className="heading-xl mt-4 text-ivory">{slide.title}</h1>
-              <p className="body-lg mt-5 text-ivory/75">{slide.text}</p>
+              <p className="body-lg mt-5 text-ivory/88">{slide.text}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href={path(art.to)} variant="gold" size="lg">
                   {slide.cta}
@@ -99,10 +99,10 @@ export default function Hero() {
             <span
               aria-hidden
               className={cn(
-                "block h-[3px] transition-all duration-400 ease-premium",
+                "block h-[4px] rounded-full transition-all duration-400 ease-premium",
                 position === index
                   ? "w-10 bg-gold-400"
-                  : "w-5 bg-ivory/35 group-hover:bg-ivory/60",
+                  : "w-5 bg-ivory/55 group-hover:bg-ivory/80",
               )}
             />
           </button>

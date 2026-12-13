@@ -77,7 +77,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
           </div>
           <div>
             <dt className="eyebrow mb-1.5">{t.confirmation.orderDate}</dt>
-            <dd className="text-[0.95rem] text-ink-900">
+            <dd className="text-[1rem] text-ink-900">
               {formatDate(order.placedAt, locale)}
             </dd>
           </div>
@@ -87,7 +87,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           <section>
             <h2 className="eyebrow mb-3">{t.confirmation.customer}</h2>
-            <p className="text-[0.95rem] text-ink-800">
+            <p className="text-[1rem] text-ink-800">
               {order.customer.firstName} {order.customer.lastName}
             </p>
             <p className="body-sm mt-1" dir="ltr">
@@ -112,7 +112,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
 
           <section>
             <h2 className="eyebrow mb-3">{t.confirmation.deliveryMethod}</h2>
-            <p className="text-[0.95rem] text-ink-800">
+            <p className="text-[1rem] text-ink-800">
               {deliveryMethod.name[locale]}
             </p>
             <p className="body-sm mt-1">{deliveryMethod.description[locale]}</p>
@@ -120,7 +120,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
 
           <section>
             <h2 className="eyebrow mb-3">{t.confirmation.paymentMethod}</h2>
-            <p className="text-[0.95rem] text-ink-800">
+            <p className="text-[1rem] text-ink-800">
               {paymentMethod.name[locale]}
             </p>
             <p className="body-sm mt-1">{paymentMethod.description[locale]}</p>
@@ -133,7 +133,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
           <ul className="divide-y divide-ink-100 border-y border-ink-100">
             {order.items.map((item) => (
               <li key={item.key} className="flex gap-4 py-4">
-                <span className="relative h-24 w-20 shrink-0 overflow-hidden bg-ink-50">
+                <span className="relative h-24 w-20 shrink-0 overflow-hidden rounded-card bg-ink-50">
                   <Image
                     src={item.image}
                     alt=""
@@ -146,15 +146,15 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
                   <span className="block font-display text-[1.05rem] text-ink-900">
                     {item.name[locale]}
                   </span>
-                  <span className="mt-1 block font-label text-[0.68rem] uppercase tracking-wider2 text-ink-400">
+                  <span className="mt-1 block font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                     {t.product.sku}: {item.sku}
                   </span>
-                  <span className="mt-1 block text-[0.85rem] text-ink-600">
+                  <span className="mt-1 block text-[0.9rem] text-ink-600">
                     {t.product.size} {item.size} · {item.colorName[locale]} ·{" "}
                     {t.product.quantity} {item.quantity}
                   </span>
                 </span>
-                <span className="shrink-0 text-end font-label text-[0.95rem] text-ink-900">
+                <span className="shrink-0 text-end font-label text-[1rem] text-ink-900">
                   {money(item.price * item.quantity)}
                 </span>
               </li>
@@ -165,7 +165,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
         {/* Totals */}
         <section className="mt-8">
           <h2 className="eyebrow mb-4">{t.confirmation.summary}</h2>
-          <dl className="space-y-3 text-[0.95rem]">
+          <dl className="space-y-3 text-[1rem]">
             <div className="flex justify-between gap-4">
               <dt className="text-ink-500">{t.cart.subtotal}</dt>
               <dd className="text-ink-900">{money(order.totals.subtotal)}</dd>
@@ -198,7 +198,7 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
               </dd>
             </div>
             <div className="flex justify-between gap-4 border-t border-ink-100 pt-3">
-              <dt className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+              <dt className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
                 {t.cart.total}
               </dt>
               <dd className="font-label text-[1.25rem] text-ink-900">

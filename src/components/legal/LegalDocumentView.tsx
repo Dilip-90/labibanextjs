@@ -52,7 +52,7 @@ export function LegalDocumentView({
               <li key={other.slug}>
                 <Link
                   href={href(locale, `/${other.slug}`)}
-                  className="block py-3 text-[0.9rem] text-ink-600 transition-colors hover:text-gold-700"
+                  className="block py-3 text-[0.95rem] text-ink-600 transition-colors hover:text-gold-700"
                 >
                   {other.title[locale]}
                 </Link>
@@ -61,7 +61,7 @@ export function LegalDocumentView({
             <li>
               <Link
                 href={href(locale, "/faq")}
-                className="block py-3 text-[0.9rem] text-ink-600 transition-colors hover:text-gold-700"
+                className="block py-3 text-[0.95rem] text-ink-600 transition-colors hover:text-gold-700"
               >
                 {t.nav.faq}
               </Link>

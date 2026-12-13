@@ -23,7 +23,7 @@ export default function PromotionalBanner() {
         <Reveal className="max-w-xl">
           <p className="eyebrow text-gold-300">{t.home.promoEyebrow}</p>
           <h2 className="heading-lg mt-4 text-ivory">{t.home.promoTitle}</h2>
-          <p className="body-lg mt-4 text-ivory/70">{t.home.promoText}</p>
+          <p className="body-lg mt-4 text-ivory/85">{t.home.promoText}</p>
           <ButtonLink
             href={`${path("/shop")}?availability=on-sale`}
             variant="gold"

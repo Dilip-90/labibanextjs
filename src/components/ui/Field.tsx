@@ -30,26 +30,31 @@ function FieldShell({
       {label && (
         <label
           htmlFor={id}
-          className={cn(
-            "mb-2 block font-label text-2xs uppercase tracking-wider2",
-            dark ? "text-ivory/60" : "text-ink-500",
-          )}
+          className={cn("field-label mb-2", dark && "text-ivory/90")}
         >
           {label}
-          {required && <span className="ms-1 text-berry-500">*</span>}
+          {required && <span className="ms-1 text-berry-600">*</span>}
         </label>
       )}
       {children}
       {error ? (
+        /* Sentence case rather than spaced capitals: an error has to be read,
+           not scanned. The id is the one the control points at. */
         <p
+          id={`${id}-error`}
           role="alert"
-          className="mt-2 flex items-center gap-1.5 font-label text-2xs uppercase tracking-wider2 text-berry-500"
+          className="field-error mt-2 flex items-start gap-1.5"
         >
-          <AlertCircle className="h-3.5 w-3.5" />
+          <AlertCircle className="mt-[0.15rem] h-4 w-4 shrink-0" aria-hidden />
           {error}
         </p>
       ) : hint ? (
-        <p className={cn("mt-2 body-sm", dark && "text-ivory/40")}>{hint}</p>
+        <p
+          id={`${id}-hint`}
+          className={cn("field-hint mt-2", dark && "text-ivory/78")}
+        >
+          {hint}
+        </p>
       ) : null}
     </div>
   );
@@ -88,7 +93,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         id={fieldId}
         required={required}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fieldId}-error` : undefined}
+        aria-describedby={
+          error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined
+        }
         className={cn(
           "field",
           dark && "field-dark",
@@ -127,6 +134,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         id={fieldId}
         required={required}
         aria-invalid={error ? true : undefined}
+        aria-describedby={
+          error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined
+        }
         className={cn(
           "field h-auto resize-none py-3.5",
           dark && "field-dark",
@@ -168,6 +178,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           id={fieldId}
           required={required}
           aria-invalid={error ? true : undefined}
+          aria-describedby={
+            error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined
+          }
           className={cn(
             "field appearance-none pe-10",
             dark && "field-dark",
@@ -190,7 +203,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         <ChevronDown
           className={cn(
             "pointer-events-none absolute end-3.5 top-1/2 h-4 w-4 -translate-y-1/2",
-            dark ? "text-ivory/50" : "text-gold-600",
+            dark ? "text-ivory/70" : "text-gold-600",
           )}
         />
       </div>
@@ -234,7 +247,7 @@ export function Checkbox({
       )}
       <span className="body-sm flex-1 text-current">{label}</span>
       {count !== undefined && (
-        <span className="font-label text-2xs text-ink-300">{count}</span>
+        <span className="font-label text-[0.8rem] text-ink-500">{count}</span>
       )}
     </label>
   );
@@ -281,7 +294,7 @@ export function RadioCard({
       </span>
       <span className="flex-1">
         <span className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="font-label text-[0.6875rem] uppercase tracking-wider2 text-ink-900">
+          <span className="font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-900">
             {title}
           </span>
           {meta && (

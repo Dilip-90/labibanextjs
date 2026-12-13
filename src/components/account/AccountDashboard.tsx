@@ -49,7 +49,7 @@ export default function AccountDashboard() {
             <Link
               key={stat.label}
               href={path(stat.to)}
-              className="border border-ink-100 bg-white p-5 transition-colors hover:border-gold-300 hover:bg-gold-50/40"
+              className="card p-5 hover:border-gold-300 hover:bg-gold-50/40"
             >
               <span className="grid h-10 w-10 place-items-center rounded-full bg-gold-50 text-gold-600">
                 <Icon className="h-4 w-4" aria-hidden />
@@ -57,7 +57,7 @@ export default function AccountDashboard() {
               <p className="mt-4 font-display text-[1.75rem] font-light leading-none text-ink-900 tabular-nums">
                 {stat.value}
               </p>
-              <p className="mt-2 font-label text-[0.68rem] uppercase tracking-wider2 text-ink-500">
+              <p className="mt-2 font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                 {stat.label}
               </p>
             </Link>
@@ -66,11 +66,11 @@ export default function AccountDashboard() {
       </div>
 
       {/* Default address */}
-      <div className="mt-10 border border-ink-100 bg-white p-5 sm:p-6">
+      <div className="card mt-10 p-5 sm:p-6">
         <p className="eyebrow mb-4">{t.account.defaultAddressTitle}</p>
         {address ? (
-          <address className="not-italic text-[0.9rem] leading-relaxed text-ink-700">
-            <span className="block font-label text-[0.8rem] text-ink-900">{address.fullName}</span>
+          <address className="not-italic text-[0.95rem] leading-relaxed text-ink-700">
+            <span className="block font-label text-[0.86rem] text-ink-900">{address.fullName}</span>
             <span className="block">{address.address}</span>
             {address.apartment && <span className="block">{address.apartment}</span>}
             <span className="block">
@@ -100,7 +100,7 @@ export default function AccountDashboard() {
           {orders.length > 0 && (
             <Link
               href={path("/account/orders")}
-              className="link-underline font-label text-[0.72rem] uppercase tracking-wider2 text-gold-700"
+              className="link-underline font-label text-[0.81rem] uppercase tracking-wider2 text-gold-700"
             >
               {t.account.viewAllOrders}
             </Link>
@@ -114,7 +114,7 @@ export default function AccountDashboard() {
             ))}
           </div>
         ) : (
-          <div className="border border-ink-100 bg-white p-6">
+          <div className="card p-6">
             <p className="body-sm">{t.account.noOrdersYet}</p>
             <div className="mt-4">
               <ButtonLink href={path("/shop")} variant="primary" size="sm">

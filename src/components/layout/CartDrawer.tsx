@@ -61,7 +61,7 @@ export default function CartDrawer() {
             transition={{ duration: 0.4, ease: EASE_PREMIUM }}
           >
             <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
-              <h2 className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+              <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
                 {t.cart.title}
                 {itemCount > 0 && (
                   <span className="ms-2 text-gold-600">({itemCount})</span>
@@ -71,7 +71,7 @@ export default function CartDrawer() {
                 type="button"
                 onClick={() => setCartOpen(false)}
                 aria-label={t.nav.close}
-                className="grid h-11 w-11 place-items-center text-ink-500 transition-colors hover:text-gold-600 sm:h-9 sm:w-9"
+                className="grid h-11 w-11 place-items-center rounded-xs text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700 sm:h-10 sm:w-10"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
@@ -94,7 +94,7 @@ export default function CartDrawer() {
               <>
                 <div className="flex-1 overflow-y-auto px-5 py-4">
                   {remaining > 0 && (
-                    <p className="mb-4 bg-gold-50 px-3 py-2.5 text-center font-label text-[0.7rem] text-gold-700">
+                    <p className="mb-4 bg-gold-50 px-3 py-2.5 text-center font-label text-[0.8rem] text-gold-700">
                       {f(t.cart.freeShippingNote, {
                         amount: money(FREE_SHIPPING_THRESHOLD),
                       })}
@@ -107,7 +107,7 @@ export default function CartDrawer() {
                         <Link
                           href={path(`/product/${item.slug}`)}
                           onClick={() => setCartOpen(false)}
-                          className="relative h-24 w-20 shrink-0 overflow-hidden bg-ink-50"
+                          className="relative h-24 w-20 shrink-0 overflow-hidden rounded-card bg-ink-50"
                         >
                           <Image
                             src={item.image}
@@ -126,7 +126,7 @@ export default function CartDrawer() {
                           >
                             {item.name[locale]}
                           </Link>
-                          <p className="mt-1 font-label text-[0.68rem] uppercase tracking-wider2 text-ink-400">
+                          <p className="mt-1 font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                             {item.size} · {item.colorName[locale]}
                           </p>
 
@@ -138,13 +138,13 @@ export default function CartDrawer() {
                               size="sm"
                             />
                             <div className="text-end">
-                              <p className="font-label text-[0.85rem] text-ink-900">
+                              <p className="font-label text-[0.9rem] text-ink-900">
                                 {money(item.price * item.quantity)}
                               </p>
                               <button
                                 type="button"
                                 onClick={() => removeItem(item.key)}
-                                className="mt-1 inline-flex items-center gap-1 text-[0.7rem] text-ink-400 transition-colors hover:text-berry-500"
+                                className="mt-1 inline-flex items-center gap-1 text-[0.8rem] text-ink-500 transition-colors hover:text-berry-500"
                               >
                                 <Trash2 className="h-3 w-3" aria-hidden />
                                 {t.cart.remove}
@@ -159,14 +159,14 @@ export default function CartDrawer() {
 
                 <div className="border-t border-ink-100 px-5 py-5">
                   <div className="flex items-baseline justify-between">
-                    <span className="font-label text-[0.75rem] uppercase tracking-wider2 text-ink-600">
+                    <span className="font-label text-[0.8125rem] uppercase tracking-wider2 text-ink-600">
                       {t.cart.subtotal}
                     </span>
                     <span className="font-label text-[1.05rem] text-ink-900">
                       {money(cartSubtotal)}
                     </span>
                   </div>
-                  <p className="body-sm mt-1 text-[0.72rem]">
+                  <p className="body-sm mt-1 text-[0.81rem]">
                     {t.cart.calculatedAtCheckout}
                   </p>
 

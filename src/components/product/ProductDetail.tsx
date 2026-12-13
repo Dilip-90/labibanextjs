@@ -153,7 +153,7 @@ export default function ProductDetail({ product }: { product: Product }) {
 
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
             <ProductRating rating={product.rating} count={product.reviewCount} />
-            <span className="font-label text-[0.7rem] uppercase tracking-wider2 text-ink-400">
+            <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-500">
               {t.product.sku}: {product.sku}
             </span>
           </div>
@@ -176,7 +176,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               stock > 0 ? (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1.5 font-label text-[0.75rem]",
+                    "inline-flex items-center gap-1.5 font-label text-[0.8125rem]",
                     stock <= 5 ? "text-berry-600" : "text-emerald-500",
                   )}
                 >
@@ -186,12 +186,12 @@ export default function ProductDetail({ product }: { product: Product }) {
                     : t.product.inStock}
                 </span>
               ) : (
-                <span className="font-label text-[0.75rem] text-berry-600">
+                <span className="font-label text-[0.8125rem] text-berry-600">
                   {t.product.variantOutOfStock}
                 </span>
               )
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-label text-[0.75rem] text-emerald-500">
+              <span className="inline-flex items-center gap-1.5 font-label text-[0.8125rem] text-emerald-500">
                 <Check className="h-3.5 w-3.5" aria-hidden />
                 {t.product.inStock}
               </span>
@@ -221,7 +221,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             />
 
             <div className="flex flex-wrap items-center gap-4">
-              <span className="font-label text-[0.7rem] uppercase tracking-wider2 text-ink-600">
+              <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-600">
                 {t.product.quantity}
               </span>
               <QuantitySelector
@@ -233,13 +233,13 @@ export default function ProductDetail({ product }: { product: Product }) {
           </div>
 
           {message && (
-            <p role="alert" className="mt-5 text-[0.85rem] text-berry-600">
+            <p role="alert" className="mt-5 text-[0.9rem] text-berry-600">
               {message}
             </p>
           )}
 
           {added && (
-            <p role="status" className="mt-5 text-[0.85rem] text-emerald-500">
+            <p role="status" className="mt-5 text-[0.9rem] text-emerald-500">
               {t.product.added}
             </p>
           )}
@@ -287,7 +287,7 @@ export default function ProductDetail({ product }: { product: Product }) {
 
           {/* Service notes */}
           <ul className="mt-8 space-y-3 border-t border-ink-100 pt-6">
-            <li className="flex items-start gap-3 text-[0.85rem] text-ink-600">
+            <li className="flex items-start gap-3 text-[0.9rem] text-ink-600">
               <Truck className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden />
               <span>
                 {deliveryMethods[0].description[locale]} ·{" "}
@@ -296,7 +296,7 @@ export default function ProductDetail({ product }: { product: Product }) {
                 })}
               </span>
             </li>
-            <li className="flex items-start gap-3 text-[0.85rem] text-ink-600">
+            <li className="flex items-start gap-3 text-[0.9rem] text-ink-600">
               <ShieldCheck
                 className="mt-0.5 h-4 w-4 shrink-0 text-gold-500"
                 aria-hidden
@@ -306,7 +306,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           </ul>
 
           {discount && (
-            <p className="mt-4 font-label text-[0.72rem] text-berry-600">
+            <p className="mt-4 font-label text-[0.81rem] text-berry-600">
               {f(t.product.save, { percent: discount })}
             </p>
           )}

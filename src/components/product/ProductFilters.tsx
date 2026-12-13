@@ -56,7 +56,7 @@ function CheckRow({
   onToggle: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 py-1.5 text-[0.875rem] text-ink-700">
+    <label className="flex cursor-pointer items-center gap-3 py-1.5 text-[0.92rem] text-ink-700">
       <input
         type="checkbox"
         checked={checked}
@@ -65,7 +65,7 @@ function CheckRow({
       />
       <span className="flex-1">{label}</span>
       {typeof count === "number" && (
-        <span className="font-label text-[0.7rem] tabular-nums text-ink-300">
+        <span className="font-label text-[0.8rem] tabular-nums text-ink-400">
           {count}
         </span>
       )}
@@ -96,13 +96,13 @@ export function ProductFilterPanel({
   return (
     <div>
       <div className="flex items-center justify-between gap-3 pb-4">
-        <h2 className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+        <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
           {t.shop.filters}
         </h2>
         <button
           type="button"
           onClick={onClear}
-          className="font-label text-[0.7rem] uppercase tracking-wider2 text-gold-700 link-underline"
+          className="font-label text-[0.8rem] uppercase tracking-wider2 text-gold-700 link-underline"
         >
           {t.shop.clearAll}
         </button>
@@ -161,11 +161,11 @@ export function ProductFilterPanel({
                   ),
                 })
               }
-              className="field h-10 text-[0.85rem]"
+              className="field h-12"
               aria-label={t.shop.minPrice}
             />
           </label>
-          <span aria-hidden className="text-ink-300">
+          <span aria-hidden className="text-ink-400">
             –
           </span>
           <label className="flex-1">
@@ -184,12 +184,12 @@ export function ProductFilterPanel({
                   ),
                 })
               }
-              className="field h-10 text-[0.85rem]"
+              className="field h-12"
               aria-label={t.shop.maxPrice}
             />
           </label>
         </div>
-        <p className="body-sm mt-2 text-[0.72rem]">
+        <p className="body-sm mt-2 text-[0.81rem]">
           {money(filters.minPrice)} – {money(filters.maxPrice)}
         </p>
       </Group>
@@ -207,7 +207,7 @@ export function ProductFilterPanel({
                 }
                 aria-pressed={active}
                 className={cn(
-                  "h-9 min-w-[2.5rem] border px-2.5 font-label text-[0.72rem] transition-colors",
+                  "h-11 min-w-[2.75rem] rounded-xs border px-3 font-label text-[0.8125rem] font-semibold transition-colors sm:h-10",
                   active
                     ? "border-ink-900 bg-ink-900 text-ivory"
                     : "border-ink-100 bg-white text-ink-700 hover:border-gold-400",
@@ -355,16 +355,16 @@ export function ActiveFilterChips({
           key={chip.key}
           type="button"
           onClick={chip.clear}
-          className="inline-flex items-center gap-1.5 border border-ink-100 bg-white px-3 py-1.5 text-[0.78rem] text-ink-700 transition-colors hover:border-berry-500 hover:text-berry-600"
+          className="inline-flex h-11 items-center gap-1.5 rounded-xs border border-ink-100 bg-white px-3.5 text-[0.9rem] text-ink-700 transition-colors hover:border-berry-500 hover:text-berry-600 sm:h-9"
         >
           {chip.label}
-          <X className="h-3 w-3" aria-hidden />
+          <X className="h-3.5 w-3.5" aria-hidden />
         </button>
       ))}
       <button
         type="button"
         onClick={onClear}
-        className="ms-1 font-label text-[0.7rem] uppercase tracking-wider2 text-gold-700 link-underline"
+        className="ms-1 font-label text-[0.8rem] uppercase tracking-wider2 text-gold-700 link-underline"
       >
         {t.shop.clearAll}
       </button>
@@ -428,14 +428,14 @@ export function FilterDrawer({
             transition={{ duration: 0.38, ease: EASE_PREMIUM }}
           >
             <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
-              <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+              <span className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
                 {t.shop.filters}
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t.nav.close}
-                className="grid h-11 w-11 place-items-center text-ink-500 hover:text-gold-600 sm:h-9 sm:w-9"
+                className="grid h-11 w-11 place-items-center rounded-xs text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700 sm:h-10 sm:w-10"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>

@@ -90,7 +90,7 @@ export default function ForgotPasswordView() {
 
         <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
           {errors.form && (
-            <p role="alert" className="border border-berry-500/30 bg-berry-500/5 px-4 py-3 text-[0.85rem] text-berry-500">
+            <p role="alert" className="rounded-xs border border-berry-500/35 bg-berry-50 px-4 py-3 text-[0.95rem] font-medium text-berry-700">
               {errors.form}
             </p>
           )}

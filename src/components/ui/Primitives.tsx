@@ -25,8 +25,8 @@ export function Breadcrumb({
     <nav aria-label="Breadcrumb">
       <ol
         className={cn(
-          "flex flex-wrap items-center gap-x-2 gap-y-1 font-label text-[0.6875rem] uppercase tracking-wider2",
-          light ? "text-ivory/70" : "text-ink-400",
+          "flex flex-wrap items-center gap-x-2 gap-y-1 font-label text-[0.85rem] font-medium",
+          light ? "text-ivory/85" : "text-ink-600",
         )}
       >
         {items.map((item, index) => {
@@ -44,13 +44,13 @@ export function Breadcrumb({
                   {item.label}
                 </LocaleLink>
               ) : (
-                <span className={light ? "text-ivory" : "text-ink-700"}>
+                <span className={cn("font-semibold", light ? "text-ivory" : "text-ink-900")}>
                   {item.label}
                 </span>
               )}
               {!last && (
                 <ChevronRight
-                  className="flip-rtl h-3 w-3 shrink-0 opacity-50"
+                  className="flip-rtl h-3.5 w-3.5 shrink-0 opacity-60"
                   aria-hidden
                 />
               )}
@@ -82,22 +82,22 @@ export function PriceDisplay({
   const percent = reduced ? Math.round(((price - salePrice) / price) * 100) : 0;
 
   const scale = {
-    sm: "text-[0.8125rem]",
-    md: "text-[0.9375rem]",
-    lg: "text-[1.25rem]",
+    sm: "text-[0.95rem]",
+    md: "text-[1.075rem]",
+    lg: "text-[1.4rem]",
   }[size];
 
   return (
     <div className={cn("flex flex-wrap items-baseline gap-2", className)}>
-      <span className={cn("font-label font-medium text-ink-900", scale)}>
+      <span className={cn("font-label font-semibold text-ink-900", scale)}>
         {money(reduced ? salePrice : price)}
       </span>
       {reduced && (
         <>
           <span
             className={cn(
-              "font-label text-ink-300 line-through",
-              size === "lg" ? "text-[0.9375rem]" : "text-[0.75rem]",
+              "font-label text-ink-500 line-through",
+              size === "lg" ? "text-[1.05rem]" : "text-[0.875rem]",
             )}
           >
             {money(price)}
@@ -150,7 +150,7 @@ export function ProductRating({
         ))}
       </div>
       {showCount && typeof count === "number" && (
-        <span className="font-label text-[0.6875rem] text-ink-400">
+        <span className="font-label text-[0.85rem] text-ink-600">
           {count === 1 ? t.product.oneReview : f(t.product.reviews, { count })}
         </span>
       )}
@@ -174,10 +174,10 @@ export function QuantitySelector({
   size?: "sm" | "md";
 }) {
   const { t } = useI18n();
-  const box = size === "sm" ? "h-10 w-10 sm:h-8 sm:w-8" : "h-11 w-11 sm:h-10 sm:w-10";
+  const box = size === "sm" ? "h-11 w-11 sm:h-9 sm:w-9" : "h-12 w-12 sm:h-11 sm:w-11";
 
   return (
-    <div className="inline-flex items-center border border-ink-100 bg-white">
+    <div className="rounded-xs inline-flex items-center border border-ink-100 bg-white">
       <button
         type="button"
         className={cn(
@@ -188,12 +188,12 @@ export function QuantitySelector({
         disabled={value <= min}
         aria-label={t.product.decreaseQuantity}
       >
-        <Minus className="h-3.5 w-3.5" aria-hidden />
+        <Minus className="h-4 w-4" aria-hidden />
       </button>
       <span
         className={cn(
-          "min-w-9 text-center font-label text-[0.875rem] tabular-nums text-ink-900",
-          size === "sm" && "min-w-7 text-[0.8125rem]",
+          "min-w-10 text-center font-label text-[1rem] font-semibold tabular-nums text-ink-900",
+          size === "sm" && "min-w-8 text-[0.92rem]",
         )}
         aria-live="polite"
       >
@@ -209,7 +209,7 @@ export function QuantitySelector({
         disabled={value >= max}
         aria-label={t.product.increaseQuantity}
       >
-        <Plus className="h-3.5 w-3.5" aria-hidden />
+        <Plus className="h-4 w-4" aria-hidden />
       </button>
     </div>
   );
@@ -247,9 +247,9 @@ export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
     <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className="animate-pulse">
-          <div className="aspect-[4/5] w-full bg-ink-50" />
-          <div className="mt-4 h-3 w-3/4 bg-ink-50" />
-          <div className="mt-2 h-3 w-1/3 bg-ink-50" />
+          <div className="aspect-[4/5] w-full rounded-card bg-ink-50" />
+          <div className="mt-4 h-3.5 w-3/4 rounded-xs bg-ink-50" />
+          <div className="mt-2 h-3.5 w-1/3 rounded-xs bg-ink-50" />
         </div>
       ))}
     </div>
@@ -259,12 +259,12 @@ export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
 export function LoadingState({ label }: { label?: string }) {
   const { t } = useI18n();
   return (
-    <div className="flex items-center justify-center gap-3 py-16 text-ink-400">
+    <div className="flex items-center justify-center gap-3 py-16 text-ink-600">
       <span
         className="h-4 w-4 animate-spin rounded-full border-2 border-gold-300 border-t-transparent"
         aria-hidden
       />
-      <span className="font-label text-[0.75rem] uppercase tracking-wider2">
+      <span className="font-label text-[0.875rem] font-semibold uppercase tracking-wider2">
         {label ?? t.common.loading}
       </span>
     </div>
@@ -313,7 +313,7 @@ export function Pagination({
 
       {pages.map((entry, index) =>
         entry === "gap" ? (
-          <span key={`gap-${index}`} className="px-1 text-ink-300" aria-hidden>
+          <span key={`gap-${index}`} className="px-1 text-ink-500" aria-hidden>
             …
           </span>
         ) : (
@@ -323,10 +323,10 @@ export function Pagination({
             onClick={() => onChange(entry)}
             aria-current={entry === page ? "page" : undefined}
             className={cn(
-              "h-10 min-w-10 px-2 font-label text-[0.75rem] tabular-nums transition-colors sm:h-9 sm:min-w-9",
+              "h-11 min-w-11 rounded-xs px-2 font-label text-[0.9rem] font-semibold tabular-nums transition-colors sm:h-10 sm:min-w-10",
               entry === page
                 ? "bg-ink-900 text-ivory"
-                : "border border-ink-100 text-ink-700 hover:border-gold-400 hover:text-gold-700",
+                : "border border-ink-100 bg-white text-ink-700 hover:border-gold-400 hover:text-gold-700",
             )}
           >
             {entry}

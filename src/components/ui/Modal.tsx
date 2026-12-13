@@ -58,7 +58,7 @@ export function Modal({
             aria-modal="true"
             aria-label={title}
             className={cn(
-              "relative max-h-[92dvh] w-full overflow-y-auto bg-ivory shadow-lift sm:rounded-sm",
+              "relative max-h-[92dvh] w-full overflow-y-auto rounded-t-xl bg-ivory shadow-lift sm:rounded-card",
               width,
             )}
             initial={{ opacity: 0, y: 32, scale: 0.99 }}
@@ -67,14 +67,14 @@ export function Modal({
             transition={{ duration: 0.35, ease: EASE_PREMIUM }}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-ink-100 bg-ivory/95 px-5 py-4 backdrop-blur sm:px-7">
-              <h2 className="heading-sm text-[1.05rem]">{title}</h2>
+              <h2 className="heading-sm text-[1.15rem]">{title}</h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t.nav.close}
-                className="grid h-11 w-11 place-items-center text-ink-500 transition-colors hover:text-gold-600 sm:h-9 sm:w-9"
+                className="grid h-11 w-11 place-items-center rounded-xs text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700 sm:h-10 sm:w-10"
               >
-                <X className="h-4 w-4" aria-hidden />
+                <X className="h-[1.15rem] w-[1.15rem]" aria-hidden />
               </button>
             </div>
             <div className="px-5 py-6 sm:px-7">{children}</div>

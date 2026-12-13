@@ -68,16 +68,16 @@ export default function ChangePasswordView() {
       <form
         onSubmit={onSubmit}
         noValidate
-        className="mt-8 max-w-md space-y-5 border border-ink-100 bg-white p-5 sm:p-6"
+        className="card mt-8 max-w-md space-y-5 p-5 sm:p-6"
       >
         {errors.form && (
-          <p role="alert" className="border border-berry-500/30 bg-berry-500/5 px-4 py-3 text-[0.85rem] text-berry-500">
+          <p role="alert" className="rounded-xs border border-berry-500/35 bg-berry-50 px-4 py-3 text-[0.95rem] font-medium text-berry-700">
             {errors.form}
           </p>
         )}
 
         {done && (
-          <p role="status" className="flex items-center gap-2 text-[0.85rem] text-emerald-500">
+          <p role="status" className="flex items-center gap-2 text-[0.9rem] text-emerald-500">
             <CheckCircle2 className="h-4 w-4" aria-hidden />
             {t.password.changed}
           </p>

@@ -17,7 +17,7 @@ export function CategoryHero({
   productCount?: string;
 }) {
   return (
-    <header className="relative isolate overflow-hidden bg-ink-900">
+    <header className="relative isolate overflow-hidden rounded-card bg-ink-900">
       <Image
         src={image}
         alt=""
@@ -36,9 +36,9 @@ export function CategoryHero({
         )}
         {eyebrow && <p className="eyebrow mb-3 text-gold-300">{eyebrow}</p>}
         <h1 className="heading-lg text-ivory">{title}</h1>
-        {text && <p className="body-lg mt-4 max-w-2xl text-ivory/70">{text}</p>}
+        {text && <p className="body-lg mt-4 max-w-2xl text-ivory/85">{text}</p>}
         {productCount && (
-          <p className="mt-6 font-label text-[0.6875rem] uppercase tracking-wider2 text-gold-300">
+          <p className="mt-6 font-label text-[0.84rem] font-semibold uppercase tracking-wider2 text-gold-300">
             {productCount}
           </p>
         )}

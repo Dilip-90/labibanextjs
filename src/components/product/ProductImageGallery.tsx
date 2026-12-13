@@ -42,7 +42,7 @@ export default function ProductImageGallery({
     <div className="flex flex-col gap-4">
       <div
         ref={frame}
-        className="group relative aspect-[4/5] w-full overflow-hidden bg-ink-50"
+        className="group relative aspect-[4/5] w-full overflow-hidden rounded-card bg-ink-50"
         onMouseEnter={() => setZoom(canHover())}
         onMouseLeave={() => setZoom(false)}
         onMouseMove={onMove}
@@ -82,7 +82,7 @@ export default function ProductImageGallery({
           </>
         )}
 
-        <p className="pointer-events-none absolute bottom-3 end-3 hidden bg-ink-900/70 px-2.5 py-1 font-label text-[0.65rem] uppercase tracking-wider2 text-ivory/90 lg:block">
+        <p className="pointer-events-none absolute bottom-3 end-3 hidden rounded-xs bg-ink-900/80 px-3 py-1.5 font-label text-[0.8rem] font-semibold uppercase tracking-wider2 text-ivory lg:block">
           {t.product.zoomHint}
         </p>
       </div>
@@ -105,7 +105,7 @@ export default function ProductImageGallery({
               })}
               onClick={() => onIndexChange(position)}
               className={cn(
-                "relative h-24 w-[4.5rem] shrink-0 overflow-hidden bg-ink-50 transition-all duration-250 sm:w-20",
+                "relative h-24 w-[4.5rem] shrink-0 overflow-hidden rounded-xs bg-ink-50 transition-all duration-250 sm:w-20",
                 position === index
                   ? "ring-1 ring-gold-500 ring-offset-2 ring-offset-ivory"
                   : "opacity-70 hover:opacity-100",

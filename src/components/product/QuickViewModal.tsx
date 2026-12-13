@@ -92,7 +92,7 @@ function QuickViewBody({
     <div className="grid gap-7 sm:grid-cols-2">
       <Link
         href={path(`/product/${product.slug}`)}
-        className="relative block aspect-[4/5] w-full overflow-hidden bg-ink-50"
+        className="relative block aspect-[4/5] w-full overflow-hidden rounded-card bg-ink-50"
       >
         <Image
           src={image}
@@ -149,7 +149,7 @@ function QuickViewBody({
                 onChange={setQuantity}
               />
               {stock <= 5 && (
-                <span className="font-label text-[0.7rem] text-berry-500">
+                <span className="font-label text-[0.8rem] text-berry-500">
                   {f(t.product.lowStock, { count: stock })}
                 </span>
               )}
@@ -158,7 +158,7 @@ function QuickViewBody({
         </div>
 
         {message && (
-          <p role="alert" className="mt-4 text-[0.82rem] text-berry-600">
+          <p role="alert" className="mt-4 text-[0.88rem] text-berry-600">
             {message}
           </p>
         )}

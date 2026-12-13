@@ -59,7 +59,7 @@ export default function WishlistView() {
   return (
     <div className="container-lx py-section-sm">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="font-label text-[0.75rem] uppercase tracking-wider2 text-ink-500">
+        <p className="font-label text-[0.8125rem] uppercase tracking-wider2 text-ink-500">
           {products.length === 1
             ? t.wishlist.itemsOne
             : f(t.wishlist.itemsMany, { count: products.length })}
@@ -86,7 +86,7 @@ export default function WishlistView() {
             >
               <Link
                 href={path(`/product/${product.slug}`)}
-                className="relative h-40 w-32 shrink-0 overflow-hidden bg-ink-50"
+                className="relative h-40 w-32 shrink-0 overflow-hidden rounded-card bg-ink-50"
               >
                 <Image
                   src={product.images[0]}
@@ -104,7 +104,7 @@ export default function WishlistView() {
                 >
                   {product.name[locale]}
                 </Link>
-                <p className="mt-1 font-label text-[0.68rem] uppercase tracking-wider2 text-ink-400">
+                <p className="mt-1 font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                   {t.product.sku}: {product.sku}
                 </p>
                 <PriceDisplay
@@ -236,7 +236,7 @@ function MoveToCartModal({
       </div>
 
       {message && (
-        <p role="alert" className="mt-4 text-[0.82rem] text-berry-600">
+        <p role="alert" className="mt-4 text-[0.88rem] text-berry-600">
           {message}
         </p>
       )}

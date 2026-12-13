@@ -28,7 +28,7 @@ export default function CategoryShowcase() {
             <Reveal key={category.slug} delay={index * 0.08}>
               <Link
                 href={path(`/category/${category.slug}`)}
-                className="group relative block aspect-[16/10] overflow-hidden bg-ink-900"
+                className="group relative block aspect-[16/10] overflow-hidden rounded-card bg-ink-900"
               >
                 <Image
                   src={category.image}
@@ -40,16 +40,16 @@ export default function CategoryShowcase() {
                 <span className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/35 to-transparent" />
 
                 <span className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                  <span className="block font-label text-[0.68rem] uppercase tracking-wider2 text-gold-300">
+                  <span className="block font-label text-[0.84rem] font-semibold uppercase tracking-wider2 text-gold-300">
                     {f(t.shop.resultsMany, { count })}
                   </span>
                   <span className="mt-2 block font-display text-[1.75rem] font-light leading-tight text-ivory sm:text-[2.1rem]">
                     {category.name[locale]}
                   </span>
-                  <span className="mt-2 block max-w-md text-[0.9rem] text-ivory/70">
+                  <span className="mt-2 block max-w-md text-[0.95rem] text-ivory/85">
                     {category.description[locale]}
                   </span>
-                  <span className="mt-4 inline-flex items-center gap-2 font-label text-[0.7rem] uppercase tracking-wider2 text-gold-300">
+                  <span className="mt-4 inline-flex items-center gap-2 font-label text-[0.8rem] uppercase tracking-wider2 text-gold-300">
                     {t.nav.viewAll}
                     <ArrowRight
                       className="flip-rtl h-3.5 w-3.5 transition-transform duration-400 group-hover:translate-x-1"
@@ -70,7 +70,7 @@ export default function CategoryShowcase() {
             <Link
               key={`${category.slug}-${sub.slug}`}
               href={path(`/category/${category.slug}/${sub.slug}`)}
-              className="border border-ink-100 bg-white px-4 py-2 font-label text-[0.72rem] text-ink-700 transition-colors hover:border-gold-400 hover:text-gold-700"
+              className="tab tab-pill hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
             >
               {sub.name[locale]}
             </Link>

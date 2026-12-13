@@ -103,8 +103,8 @@ function StatusTrack({ status }: { status: OrderStatus }) {
             </div>
             <span
               className={cn(
-                "text-center text-[0.62rem] leading-tight sm:text-[0.68rem]",
-                done ? "text-ink-700" : "text-ink-300",
+                "text-center text-[0.78rem] font-medium leading-tight sm:text-[0.82rem]",
+                done ? "text-ink-700" : "text-ink-400",
               )}
             >
               {label[stage]}
@@ -122,13 +122,13 @@ export function OrderCard({ order, compact = false }: { order: Order; compact?: 
   const money = (amount: number) => formatMoney(amount, order.currency, locale);
 
   return (
-    <article className="border border-ink-100 bg-white p-5 sm:p-6">
+    <article className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-label text-[0.68rem] uppercase tracking-wider2 text-ink-400">
+          <p className="font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
             {t.orders.orderNumber}
           </p>
-          <p className="mt-1 font-label text-[0.95rem] text-ink-900" dir="ltr">
+          <p className="mt-1 font-label text-[1rem] text-ink-900" dir="ltr">
             {order.orderNumber}
           </p>
           <p className="body-sm mt-1">
@@ -148,14 +148,14 @@ export function OrderCard({ order, compact = false }: { order: Order; compact?: 
         {order.items.slice(0, compact ? 4 : 8).map((item) => (
           <li
             key={item.key}
-            className="relative h-16 w-[3.25rem] shrink-0 overflow-hidden bg-ink-50"
+            className="relative h-16 w-[3.25rem] shrink-0 overflow-hidden rounded-card bg-ink-50"
             title={item.name[locale]}
           >
             <Image src={item.image} alt={item.name[locale]} fill sizes="52px" className="object-cover" />
           </li>
         ))}
         {order.items.length > (compact ? 4 : 8) && (
-          <li className="grid h-16 w-[3.25rem] shrink-0 place-items-center bg-ink-50 font-label text-[0.72rem] text-ink-500">
+          <li className="grid h-16 w-[3.25rem] shrink-0 place-items-center bg-ink-50 font-label text-[0.81rem] text-ink-500">
             +{order.items.length - (compact ? 4 : 8)}
           </li>
         )}
@@ -164,13 +164,13 @@ export function OrderCard({ order, compact = false }: { order: Order; compact?: 
       {!compact && <StatusTrack status={status} />}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-ink-100 pt-4">
-        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[0.8rem]">
+        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[0.86rem]">
           <div className="flex gap-2">
-            <dt className="text-ink-400">{t.orders.deliveryMethod}:</dt>
+            <dt className="text-ink-500">{t.orders.deliveryMethod}:</dt>
             <dd className="text-ink-700">{getDeliveryMethod(order.deliveryMethod).name[locale]}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="text-ink-400">{t.orders.paymentMethod}:</dt>
+            <dt className="text-ink-500">{t.orders.paymentMethod}:</dt>
             <dd className="text-ink-700">{getPaymentMethod(order.paymentMethod).name[locale]}</dd>
           </div>
         </dl>

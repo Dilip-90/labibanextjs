@@ -84,8 +84,8 @@ export default function ContactForm() {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="border border-ink-100 bg-white p-6 sm:p-8">
-      <h2 className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800">
+    <form noValidate onSubmit={submit} className="card p-6 sm:p-8">
+      <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
         {t.contact.formTitle}
       </h2>
 
@@ -135,7 +135,7 @@ export default function ContactForm() {
         />
       </div>
 
-      <p className="mt-5 flex items-start gap-2.5 bg-gold-50 px-4 py-3 text-[0.8rem] text-gold-700">
+      <p className="mt-5 flex items-start gap-2.5 bg-gold-50 px-4 py-3 text-[0.86rem] text-gold-700">
         <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         {t.contact.demoNotice}
       </p>

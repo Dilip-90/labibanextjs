@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { faqEntries, faqGroups } from "@/data/faq";
 import { useI18n } from "@/i18n/LocaleProvider";
-import { cn } from "@/lib/utils";
 import type { FaqGroup } from "@/types";
 
 /* Grouped accordion. One answer open at a time keeps the page easy to scan. */
@@ -82,7 +81,7 @@ export default function FaqView() {
                 <li key={group.id}>
                   <a
                     href={`#${group.id}`}
-                    className="block py-3 text-[0.9rem] text-ink-600 transition-colors hover:text-gold-700"
+                    className="block py-3 text-[0.95rem] text-ink-600 transition-colors hover:text-gold-700"
                   >
                     {group.label[locale]}
                   </a>
@@ -91,7 +90,7 @@ export default function FaqView() {
             </ul>
           </nav>
 
-          <div className={cn("mt-8 border border-ink-100 bg-gold-50/50 p-5")}>
+          <div className="card mt-8 border-gold-200 bg-gold-50/60 p-5">
             <p className="font-display text-[1.05rem] text-ink-900">{t.faq.stillNeedHelp}</p>
             <p className="body-sm mt-2">{t.faq.stillNeedHelpText}</p>
             <div className="mt-4">

@@ -63,28 +63,35 @@ const config: Config = {
         label: ["var(--font-label)", "system-ui", "sans-serif"],
       },
       fontSize: {
-        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        /* Smallest type in the interface. Kept at 12px so labels and badges
+           stay legible rather than decorative. */
+        "2xs": ["0.75rem", { lineHeight: "1.15rem" }],
         "display-sm": ["2rem", { lineHeight: "1.15", letterSpacing: "-0.01em" }],
         "display-md": ["2.75rem", { lineHeight: "1.1", letterSpacing: "-0.015em" }],
         "display-lg": ["3.75rem", { lineHeight: "1.05", letterSpacing: "-0.02em" }],
         "display-xl": ["4.75rem", { lineHeight: "1", letterSpacing: "-0.025em" }],
       },
       letterSpacing: {
-        label: "0.22em",
-        wider2: "0.14em",
+        /* Tightened from 0.22em / 0.14em: wide tracking at small sizes is what
+           made labels hard to read. */
+        label: "0.16em",
+        wider2: "0.1em",
       },
       borderRadius: {
-        xs: "2px",
-        sm: "3px",
-        DEFAULT: "4px",
-        md: "6px",
-        lg: "10px",
-        xl: "16px",
+        /* Nothing is square-cornered any more. `xs` is the softened edge on
+           buttons, fields and badges; `card` is the 6px used by every card. */
+        xs: "4px",
+        sm: "5px",
+        DEFAULT: "6px",
+        card: "6px",
+        md: "8px",
+        lg: "12px",
+        xl: "18px",
       },
       boxShadow: {
-        subtle: "0 1px 2px rgba(20,17,14,0.04), 0 1px 3px rgba(20,17,14,0.03)",
-        card: "0 2px 6px rgba(20,17,14,0.04), 0 10px 30px -12px rgba(20,17,14,0.10)",
-        lift: "0 8px 18px rgba(20,17,14,0.07), 0 26px 50px -20px rgba(20,17,14,0.22)",
+        subtle: "0 1px 2px rgba(20,17,14,0.05), 0 1px 3px rgba(20,17,14,0.04)",
+        card: "0 2px 6px rgba(20,17,14,0.05), 0 10px 30px -12px rgba(20,17,14,0.11)",
+        lift: "0 8px 18px rgba(20,17,14,0.08), 0 26px 50px -20px rgba(20,17,14,0.22)",
         gold: "0 10px 30px -12px rgba(194,148,51,0.45)",
         inset: "inset 0 0 0 1px rgba(194,148,51,0.28)",
       },

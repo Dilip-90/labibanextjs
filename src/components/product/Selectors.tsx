@@ -81,10 +81,10 @@ export function ColorSelector({
     <div>
       {showLabel && (
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <span className="font-label text-[0.7rem] uppercase tracking-wider2 text-ink-600">
+          <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-600">
             {t.product.colour}
           </span>
-          <span className="text-[0.85rem] text-ink-500">
+          <span className="text-[0.9rem] text-ink-500">
             {selected ? selected.name[locale] : t.product.selectColour}
           </span>
         </div>
@@ -124,10 +124,10 @@ export function SizeSelector({
     <div>
       {showLabel && (
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <span className="font-label text-[0.7rem] uppercase tracking-wider2 text-ink-600">
+          <span className="font-label text-[0.8rem] uppercase tracking-wider2 text-ink-600">
             {t.product.size}
           </span>
-          <span className="text-[0.85rem] text-ink-500">
+          <span className="text-[0.9rem] text-ink-500">
             {value ?? t.product.selectSize}
           </span>
         </div>
@@ -144,12 +144,12 @@ export function SizeSelector({
               disabled={disabled}
               aria-pressed={selected}
               className={cn(
-                "h-11 min-w-[2.75rem] border px-3 font-label text-[0.75rem] sm:h-10 transition-all duration-250 ease-premium",
+                "h-11 min-w-[2.75rem] border px-3 font-label text-[0.8125rem] sm:h-10 transition-all duration-250 ease-premium",
                 selected
                   ? "border-ink-900 bg-ink-900 text-ivory"
                   : "border-ink-100 bg-white text-ink-700 hover:border-gold-400 hover:text-gold-700",
                 disabled &&
-                  "cursor-not-allowed border-ink-100 bg-ink-50 text-ink-300 line-through hover:border-ink-100 hover:text-ink-300",
+                  "cursor-not-allowed border-ink-100 bg-ink-50 text-ink-400 line-through hover:border-ink-100 hover:text-ink-400",
               )}
             >
               {size}

@@ -24,9 +24,13 @@ function RevealToggle({ shown, onToggle }: { shown: boolean; onToggle: () => voi
       onClick={onToggle}
       aria-label={shown ? t.common.hide : t.common.show}
       aria-pressed={shown}
-      className="absolute end-2 top-[2.35rem] grid h-11 w-11 place-items-center text-ink-400 transition-colors hover:text-gold-600 sm:h-9 sm:w-9"
+      className="absolute end-1.5 top-[2.4rem] grid h-11 w-11 place-items-center rounded-xs text-ink-600 transition-colors hover:bg-gold-50 hover:text-gold-700 sm:h-10 sm:w-10"
     >
-      {shown ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+      {shown ? (
+        <EyeOff className="h-[1.1rem] w-[1.1rem]" aria-hidden />
+      ) : (
+        <Eye className="h-[1.1rem] w-[1.1rem]" aria-hidden />
+      )}
     </button>
   );
 }
@@ -45,7 +49,7 @@ export default function AuthView() {
         <div
           role="tablist"
           aria-label={t.nav.account}
-          className="mb-8 grid grid-cols-2 border border-ink-100"
+          className="mb-8 grid grid-cols-2 overflow-hidden rounded-card border border-ink-100 bg-white"
         >
           {(["signIn", "register"] as Mode[]).map((value) => (
             <button
@@ -55,10 +59,10 @@ export default function AuthView() {
               aria-selected={mode === value}
               onClick={() => setMode(value)}
               className={cn(
-                "px-4 py-3.5 font-label text-[0.72rem] uppercase tracking-wider2 transition-colors",
+                "tab h-14 px-4",
                 mode === value
-                  ? "bg-ink-900 text-ivory"
-                  : "text-ink-600 hover:bg-gold-50 hover:text-gold-700",
+                  ? "bg-ink-900 text-ivory hover:text-ivory"
+                  : "text-ink-700 hover:bg-gold-50 hover:text-gold-700",
               )}
             >
               {value === "signIn" ? t.auth.tabSignIn : t.auth.tabRegister}
@@ -140,7 +144,7 @@ function SignInForm({
 
       <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
         {errors.form && (
-          <p role="alert" className="border border-berry-500/30 bg-berry-500/5 px-4 py-3 text-[0.85rem] text-berry-500">
+          <p role="alert" className="rounded-xs border border-berry-500/35 bg-berry-50 px-4 py-3 text-[0.95rem] font-medium text-berry-700">
             {errors.form}
           </p>
         )}
@@ -185,7 +189,7 @@ function SignInForm({
         <button
           type="button"
           onClick={onSwitch}
-          className="link-underline font-label text-[0.78rem] text-gold-700"
+          className="link-underline font-label text-[0.85rem] text-gold-700"
         >
           {t.auth.createOne}
         </button>
@@ -275,7 +279,7 @@ function RegisterForm({
 
       <form onSubmit={onSubmit} noValidate className="mt-8 space-y-5">
         {errors.form && (
-          <p role="alert" className="border border-berry-500/30 bg-berry-500/5 px-4 py-3 text-[0.85rem] text-berry-500">
+          <p role="alert" className="rounded-xs border border-berry-500/35 bg-berry-50 px-4 py-3 text-[0.95rem] font-medium text-berry-700">
             {errors.form}
           </p>
         )}
@@ -355,7 +359,7 @@ function RegisterForm({
         <button
           type="button"
           onClick={onSwitch}
-          className="link-underline font-label text-[0.78rem] text-gold-700"
+          className="link-underline font-label text-[0.85rem] text-gold-700"
         >
           {t.auth.signInInstead}
         </button>

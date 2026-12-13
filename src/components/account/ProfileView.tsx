@@ -67,7 +67,7 @@ function PersonalDetails() {
   }
 
   return (
-    <div className="mt-10 border border-ink-100 bg-white p-5 sm:p-6">
+    <div className="card mt-10 p-5 sm:p-6">
       <p className="eyebrow mb-1">{t.profile.personalTitle}</p>
       <p className="body-sm mb-6">{t.profile.personalText}</p>
 
@@ -119,7 +119,7 @@ function PersonalDetails() {
           {saved && (
             <span
               role="status"
-              className="flex items-center gap-2 text-[0.85rem] text-emerald-500"
+              className="flex items-center gap-2 text-[0.9rem] text-emerald-500"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden />
               {t.profile.saved}
@@ -169,14 +169,14 @@ function AddressBook() {
       </div>
 
       {notice && (
-        <p role="status" className="mb-5 flex items-center gap-2 text-[0.85rem] text-emerald-500">
+        <p role="status" className="mb-5 flex items-center gap-2 text-[0.9rem] text-emerald-500">
           <CheckCircle2 className="h-4 w-4" aria-hidden />
           {notice}
         </p>
       )}
 
       {account.addresses.length === 0 ? (
-        <div className="border border-dashed border-ink-200 bg-white px-6 py-10 text-center">
+        <div className="rounded-xs border border-dashed border-ink-200 bg-white px-6 py-10 text-center">
           <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-gold-50 text-gold-500">
             <MapPin className="h-5 w-5" aria-hidden />
           </span>
@@ -189,18 +189,18 @@ function AddressBook() {
             <li
               key={entry.id}
               className={cn(
-                "flex flex-col border bg-white p-5",
+                "rounded-card flex flex-col border bg-white p-5",
                 entry.isDefault ? "border-gold-300" : "border-ink-100",
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="font-label text-[0.78rem] uppercase tracking-wider2 text-ink-900">
+                <p className="font-label text-[0.85rem] uppercase tracking-wider2 text-ink-900">
                   {entry.label}
                 </p>
                 {entry.isDefault && <span className="badge badge-outline">{t.addresses.defaultBadge}</span>}
               </div>
 
-              <address className="mt-3 not-italic text-[0.875rem] leading-relaxed text-ink-600">
+              <address className="mt-3 not-italic text-[0.92rem] leading-relaxed text-ink-600">
                 <span className="block text-ink-900">{entry.fullName}</span>
                 <span className="block">{entry.address}</span>
                 {entry.apartment && <span className="block">{entry.apartment}</span>}
@@ -220,7 +220,7 @@ function AddressBook() {
                     setNotice(null);
                     setEditing(entry);
                   }}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.78rem] text-ink-600 transition-colors hover:text-gold-700 sm:min-h-0 sm:py-1"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.85rem] text-ink-600 transition-colors hover:text-gold-700 sm:min-h-0 sm:py-1"
                 >
                   <Pencil className="h-3.5 w-3.5" aria-hidden />
                   {t.common.edit}
@@ -233,7 +233,7 @@ function AddressBook() {
                       setDefaultAddress(entry.id);
                       setNotice(t.addresses.saved);
                     }}
-                    className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.78rem] text-ink-600 transition-colors hover:text-gold-700 sm:min-h-0 sm:py-1"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.85rem] text-ink-600 transition-colors hover:text-gold-700 sm:min-h-0 sm:py-1"
                   >
                     <Star className="h-3.5 w-3.5" aria-hidden />
                     {t.addresses.makeDefault}
@@ -248,7 +248,7 @@ function AddressBook() {
                       setNotice(t.addresses.removed);
                     }
                   }}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.78rem] text-ink-400 transition-colors hover:text-berry-500 sm:min-h-0 sm:py-1"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.85rem] text-ink-500 transition-colors hover:text-berry-500 sm:min-h-0 sm:py-1"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden />
                   {t.common.delete}
@@ -435,7 +435,7 @@ function AddressForm({
         />
       </div>
 
-      <label className="flex cursor-pointer items-center gap-3 py-1 text-[0.875rem] text-ink-700">
+      <label className="flex cursor-pointer items-center gap-3 py-1 text-[0.92rem] text-ink-700">
         <input
           type="checkbox"
           checked={form.isDefault}

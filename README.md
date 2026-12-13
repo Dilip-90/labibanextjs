@@ -199,13 +199,50 @@ confirmation page and, for a signed-in customer, under **My Orders**.
 Card payment is listed as a demonstration option and is labelled as such in
 all three languages. No card details are requested.
 
+## Type, colour and shape
+
+The scale is set in [tailwind.config.ts](tailwind.config.ts) and the shared
+component classes in [src/app/globals.css](src/app/globals.css). Nothing in a
+page should re-specify them.
+
+- Body copy is 16px at ink-600; the smallest text in the interface is 12px, and
+  only labels and badges use it
+- Buttons, navigation links and tabs are semibold at 13–13.5px, on 44–58px
+  controls, and letter-spacing was tightened from 0.22em to 0.16em — wide
+  tracking at small sizes was the main thing making labels hard to read
+- Every text and background pairing clears WCAG AA (4.5:1). The two that did not
+  were the gold eyebrow on ivory (3.66:1, now gold-700 at 5.51:1) and muted
+  ink-300 captions on white (2.46:1, now ink-400 at 4.21:1 for decorative use
+  and ink-500 at 7.11:1 for anything that has to be read)
+- Cards, panels, media wells, dropdowns and dialogs all sit at a 6px radius
+  (`rounded-card`); buttons, fields, badges and chips at 4px. Full-bleed bands
+  such as the hero stay square, since a radius there reads as a mistake
+- Hover lift and image zoom are inside `@media (hover: hover) and (pointer:
+  fine)`, so a tapped card on a phone does not stay stuck mid-animation
+- Headings step from light to normal weight below display sizes, where the light
+  weight looked washed out
+
+## Header
+
+Two bars. A utility strip carries the language and currency switchers and the
+search, account, wishlist and bag icons; the main bar below it carries the
+navigation split either side of a centred brand mark (88px on a desktop, 56px on
+a phone, with a soft gold wash behind it). The strip collapses on scroll and the
+main bar shrinks, so a scrolled page gives back 68px of height.
+
+On a phone the strip is hidden — the mobile menu carries the switchers — and the
+main bar runs menu button, mark, icon row, on a three-column grid that keeps the
+mark exactly centred at any width. The account icon drops below 380px, where the
+row would otherwise crowd the mark; the mobile menu carries the same link.
+
 ## Accessibility and responsiveness
 
 - Mobile-first throughout; every grid collapses to one or two columns, filters
   become a drawer, and navigation a slide-out menu
 - Interactive controls are at least 44px on touch screens
-- Form fields are 16px on phones so iOS Safari does not zoom on focus
+- Form fields are 16px at every width, so iOS Safari never zooms on focus
 - Skip link, focus-visible rings, labelled icon buttons, `aria-*` on all
-  custom controls
+  custom controls; form hints and errors carry ids that the control points at
+  through `aria-describedby`
 - `prefers-reduced-motion` is respected
 - Pinch zoom is not blocked
