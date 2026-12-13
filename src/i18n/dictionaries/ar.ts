@@ -326,6 +326,13 @@ const ar: Dictionary = {
     rights: "جميع الحقوق محفوظة.",
     paymentsTitle: "نقبل",
     legal: "السياسات",
+    newsletterTitle: "اشترك الآن",
+    newsletterText: "وصل حديثًا، وإعادة توفير، وعروض الموسم، مرة كل أسبوعين.",
+    newsletterPlaceholder: "بريدك الإلكتروني",
+    newsletterCta: "اشتراك",
+    newsletterInvalid: "أدخل بريدًا إلكترونيًا صحيحًا.",
+    newsletterDone: "شكرًا لك. يرجى مراجعة بريدك لتأكيد الاشتراك.",
+    followUs: "تابعنا",
   },
 
   notFound: {

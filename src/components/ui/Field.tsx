@@ -51,7 +51,7 @@ function FieldShell({
       ) : hint ? (
         <p
           id={`${id}-hint`}
-          className={cn("field-hint mt-2", dark && "text-ivory/78")}
+          className={cn("field-hint mt-2", dark && "text-ivory/80")}
         >
           {hint}
         </p>

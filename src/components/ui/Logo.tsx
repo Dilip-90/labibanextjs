@@ -56,7 +56,7 @@ export function Logo({
       {onDark && (
         <span
           aria-hidden
-          className="absolute -inset-2 rounded-full bg-gold-400/12 blur-xl"
+          className="absolute -inset-2 rounded-full bg-gold-400/15 blur-xl"
         />
       )}
       {halo && (

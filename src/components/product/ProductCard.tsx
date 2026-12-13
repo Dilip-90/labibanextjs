@@ -126,7 +126,7 @@ export default function ProductCard({
           {/* Quick view bar on larger screens */}
           <motion.div
             initial={false}
-            className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-ink-900/92 py-3.5 text-center transition-transform duration-400 ease-premium group-hover:translate-y-0 lg:block"
+            className="absolute inset-x-0 bottom-0 hidden translate-y-full bg-ink-900/90 py-3.5 text-center transition-transform duration-400 ease-premium group-hover:translate-y-0 lg:block"
           >
             <button
               type="button"

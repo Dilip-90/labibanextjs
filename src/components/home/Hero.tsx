@@ -53,7 +53,10 @@ export default function Hero() {
         </motion.div>
       </AnimatePresence>
 
-      <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/55 to-ink-900/25" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/70 to-ink-900/35" />
+      {/* A second veil from the reading edge keeps the copy legible whichever
+          photograph is on screen. */}
+      <div className="veil-reading absolute inset-0" />
 
       <div className="container-lx relative flex min-h-[clamp(30rem,78dvh,42rem)] items-end pb-14 pt-24 sm:items-center sm:pb-20">
         <div className="max-w-xl">
@@ -67,7 +70,7 @@ export default function Hero() {
             >
               <p className="eyebrow text-gold-300">{slide.eyebrow}</p>
               <h1 className="heading-xl mt-4 text-ivory">{slide.title}</h1>
-              <p className="body-lg mt-5 text-ivory/88">{slide.text}</p>
+              <p className="body-lg mt-5 max-w-lg text-ivory">{slide.text}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href={path(art.to)} variant="gold" size="lg">
                   {slide.cta}

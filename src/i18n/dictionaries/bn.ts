@@ -326,6 +326,13 @@ const bn: Dictionary = {
     rights: "সর্বস্বত্ব সংরক্ষিত।",
     paymentsTitle: "আমরা গ্রহণ করি",
     legal: "নীতিমালা",
+    newsletterTitle: "এখনই সাবস্ক্রাইব করুন",
+    newsletterText: "নতুন সংগ্রহ, পুনরায় মজুত ও মৌসুমি অফার, পনেরো দিনে একবার।",
+    newsletterPlaceholder: "আপনার ইমেইল ঠিকানা",
+    newsletterCta: "সাইন আপ",
+    newsletterInvalid: "একটি সঠিক ইমেইল ঠিকানা দিন।",
+    newsletterDone: "ধন্যবাদ। নিশ্চিত করতে আপনার ইনবক্স দেখুন।",
+    followUs: "আমাদের অনুসরণ করুন",
   },
 
   notFound: {

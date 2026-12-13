@@ -199,6 +199,10 @@ confirmation page and, for a signed-in customer, under **My Orders**.
 Card payment is listed as a demonstration option and is labelled as such in
 all three languages. No card details are requested.
 
+The newsletter signup in the footer is frontend-only in the same way as the
+contact form: it validates the address, shows a confirmation and sends nothing.
+See [src/components/layout/NewsletterSignup.tsx](src/components/layout/NewsletterSignup.tsx).
+
 ## Type, colour and shape
 
 The scale is set in [tailwind.config.ts](tailwind.config.ts) and the shared
@@ -222,7 +226,7 @@ page should re-specify them.
 - Headings step from light to normal weight below display sizes, where the light
   weight looked washed out
 
-## Header
+## Header and footer
 
 Two bars. A utility strip carries the language and currency switchers and the
 search, account, wishlist and bag icons; the main bar below it carries the
@@ -234,6 +238,25 @@ On a phone the strip is hidden — the mobile menu carries the switchers — and
 main bar runs menu button, mark, icon row, on a three-column grid that keeps the
 mark exactly centred at any width. The account icon drops below 380px, where the
 row would otherwise crowd the mark; the mobile menu carries the same link.
+
+The utility strip never clips its contents: the switchers open menus that hang
+below it, and a collapsing `max-height` would cut them off. It shortens on scroll
+instead, so language and currency stay reachable down the page.
+
+The footer is two fields as well: a light champagne one carrying the newsletter
+and the link columns, and a dark bar beneath it for the copyright and payment
+methods. Keeping the body light means footer copy is read at the same contrast
+as the rest of the page rather than as pale text on black.
+
+### A note on opacity suffixes
+
+Tailwind's opacity scale runs in steps of five. A colour written with any other
+suffix — `text-ivory/88`, `bg-gold-400/12` — generates **no CSS at all**, and the
+element silently falls back to whatever colour it inherits. That is what made
+the hero subtitle and the footer tagline unreadable: both resolved to dark body
+copy on a dark field. The logic suite now scans the source for off-scale
+suffixes, because nothing else catches it: the build succeeds and the class
+simply is not there.
 
 ## Accessibility and responsiveness
 

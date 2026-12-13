@@ -324,6 +324,13 @@ const en = {
     rights: "All rights reserved.",
     paymentsTitle: "We accept",
     legal: "Policies",
+    newsletterTitle: "Subscribe now",
+    newsletterText: "New arrivals, restocks and seasonal offers, once a fortnight.",
+    newsletterPlaceholder: "Your email address",
+    newsletterCta: "Sign up",
+    newsletterInvalid: "Enter a valid email address.",
+    newsletterDone: "Thank you. Please check your inbox to confirm.",
+    followUs: "Follow us",
   },
 
   notFound: {

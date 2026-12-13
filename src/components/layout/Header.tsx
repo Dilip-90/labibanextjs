@@ -11,7 +11,6 @@ import MobileMenu from "@/components/layout/MobileMenu";
 import SearchOverlay from "@/components/layout/SearchOverlay";
 import { primaryNav } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/services/orders";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
@@ -26,7 +25,7 @@ const navStart = primaryNav.slice(0, NAV_SPLIT);
 const navEnd = primaryNav.slice(NAV_SPLIT);
 
 export default function Header() {
-  const { t, locale, path, money, f } = useI18n();
+  const { t, locale, path } = useI18n();
   const { signedIn } = useAuth();
   const { itemCount, wishlistCount, hydrated, setCartOpen } = useStore();
   const pathname = usePathname();
@@ -183,29 +182,22 @@ export default function Header() {
         )}
       >
         {/* Utility strip. Language, currency and the icon row live here so the
-            main bar can carry nothing but navigation and the brand mark. */}
-        <div
-          className={cn(
-            "hidden overflow-hidden border-b border-ink-100/70 bg-white/60 transition-all duration-400 ease-premium lg:block",
-            scrolled ? "max-h-0 border-b-0 opacity-0" : "max-h-14 opacity-100",
-          )}
-        >
+            main bar can carry nothing but navigation and the brand mark.
+            It never clips: the switchers open menus that hang below it, and a
+            collapsing max-height was cutting them off. It shortens on scroll
+            instead, so the controls stay reachable down the page. */}
+        <div className="hidden border-b border-ink-100/70 bg-white/60 lg:block">
           <div className="container-lx">
-            <div className="flex h-11 items-center justify-between gap-6">
-              <p className="truncate text-[0.85rem] text-ink-600">
-                {hydrated
-                  ? f(t.cart.freeShippingNote, {
-                      amount: money(FREE_SHIPPING_THRESHOLD),
-                    })
-                  : null}
-              </p>
-
-              <div className="flex items-center gap-5">
-                <LanguageSwitcher />
-                <CurrencySwitcher />
-                <span className="h-4 w-px bg-ink-100" aria-hidden />
-                <div className="flex items-center gap-1">{actions}</div>
-              </div>
+            <div
+              className={cn(
+                "flex items-center justify-end gap-5 transition-all duration-400 ease-premium",
+                scrolled ? "h-10" : "h-11",
+              )}
+            >
+              <LanguageSwitcher />
+              <CurrencySwitcher />
+              <span className="h-4 w-px bg-ink-100" aria-hidden />
+              <div className="flex items-center gap-1">{actions}</div>
             </div>
           </div>
         </div>
