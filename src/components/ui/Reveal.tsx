@@ -2,6 +2,12 @@
 
 import { motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
+import { useSyncExternalStore } from "react";
+import {
+  reducedMotionSnapshot,
+  reducedMotionServerSnapshot,
+  subscribeReducedMotion,
+} from "@/lib/reducedMotion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -14,6 +20,20 @@ const offset: Record<Direction, { x: number; y: number }> = {
   right: { x: -36, y: 0 },
   none: { x: 0, y: 0 },
 };
+
+/*
+ * These reveals are animated in JavaScript, so the stylesheet's
+ * `prefers-reduced-motion` rule does not apply to them. When the visitor has
+ * asked for reduced motion the travel is dropped and only a short fade is
+ * left, which is the part of the effect that does not move anything.
+ */
+function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    reducedMotionSnapshot,
+    reducedMotionServerSnapshot,
+  );
+}
 
 export function Reveal({
   children,
@@ -30,14 +50,20 @@ export function Reveal({
   className?: string;
   once?: boolean;
 }) {
-  const { x, y } = offset[direction];
+  const still = useReducedMotion();
+  const { x, y } = still ? offset.none : offset[direction];
+
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, x, y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once, margin: "-80px" }}
-      transition={{ duration, delay, ease: EASE }}
+      transition={{
+        duration: still ? 0.2 : duration,
+        delay: still ? 0 : delay,
+        ease: EASE,
+      }}
     >
       {children}
     </motion.div>
@@ -49,9 +75,19 @@ export const staggerParent: Variants = {
   show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
 };
 
+const staggerParentStill: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0, delayChildren: 0 } },
+};
+
 export const staggerChild: Variants = {
   hidden: { opacity: 0, y: 26 },
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
+};
+
+const staggerChildStill: Variants = {
+  hidden: { opacity: 0, y: 0 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE } },
 };
 
 export function StaggerGroup({
@@ -61,10 +97,12 @@ export function StaggerGroup({
   children: ReactNode;
   className?: string;
 }) {
+  const still = useReducedMotion();
+
   return (
     <motion.div
       className={className}
-      variants={staggerParent}
+      variants={still ? staggerParentStill : staggerParent}
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-70px" }}
@@ -81,8 +119,14 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
+  /* Reads the same store as its group, so the two always agree. */
+  const still = useReducedMotion();
+
   return (
-    <motion.div variants={staggerChild} className={className}>
+    <motion.div
+      variants={still ? staggerChildStill : staggerChild}
+      className={className}
+    >
       {children}
     </motion.div>
   );

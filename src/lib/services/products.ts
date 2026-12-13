@@ -115,6 +115,17 @@ export function getBestSellers(limit = 8): Product[] {
     .slice(0, limit);
 }
 
+/**
+ * The whole catalogue with the flagged styles first. Sections that let the
+ * visitor narrow by range need every product available, but should still lead
+ * with what the shop is promoting.
+ */
+export function getFeaturedFirst(): Product[] {
+  const featured = products.filter((p) => p.isFeatured);
+  const ids = new Set(featured.map((p) => p.id));
+  return [...featured, ...products.filter((p) => !ids.has(p.id))];
+}
+
 export function getOnSaleProducts(limit = 8): Product[] {
   return products
     .filter((p) => p.salePrice)

@@ -3,7 +3,11 @@ import CatalogueBrowser from "@/components/product/CatalogueBrowser";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getDictionary, format } from "@/i18n";
 import { resolveLocale } from "@/i18n/config";
-import { getProducts } from "@/lib/services/products";
+import {
+  getCategoryBySlug,
+  getProducts,
+  getSubcategory,
+} from "@/lib/services/products";
 import type { ProductFilterState, SortKey } from "@/types";
 
 const SORT_KEYS: SortKey[] = [
@@ -46,6 +50,16 @@ export default async function ShopPage({
   const sortParam = first(query.sort);
   const availability = first(query.availability);
 
+  /*
+   * `category` and `subcategory` come from the header search bar's scope menu.
+   * Both are looked up rather than trusted, so an unknown slug falls back to
+   * the whole catalogue instead of rendering an empty grid.
+   */
+  const category = getCategoryBySlug(first(query.category) ?? "");
+  const subcategory = category
+    ? getSubcategory(category.slug, first(query.subcategory) ?? "")
+    : undefined;
+
   const initial: Partial<ProductFilterState> = {
     query: q,
     sort: SORT_KEYS.includes(sortParam as SortKey)
@@ -53,17 +67,27 @@ export default async function ShopPage({
       : "featured",
     onSaleOnly: availability === "on-sale",
     inStockOnly: availability === "in-stock",
+    categories: category ? [category.slug] : [],
+    subcategories: subcategory ? [subcategory.slug] : [],
   };
+
+  /* The heading names whichever of the three the visitor actually asked for. */
+  const scopeName = subcategory?.name[locale] ?? category?.name[locale];
+  const title = q
+    ? format(t.shop.searchFor, { query: q })
+    : (scopeName ?? t.shop.title);
 
   return (
     <>
       <PageHeader
         eyebrow={t.nav.shop}
-        title={q ? format(t.shop.searchFor, { query: q }) : t.shop.title}
+        title={title}
         text={t.shop.text}
         crumbs={[
           { label: t.common.home, to: "/" },
-          { label: t.shop.title },
+          ...(scopeName
+            ? [{ label: t.shop.title, to: "/shop" }, { label: scopeName }]
+            : [{ label: t.shop.title }]),
         ]}
       />
       <CatalogueBrowser products={getProducts()} initial={initial} />

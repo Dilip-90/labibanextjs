@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { CurrencySwitcher, LanguageSwitcher } from "@/components/layout/Switchers";
 import { useAuth } from "@/context/AuthProvider";
-import { footerLegalLinks, primaryNav } from "@/data/navigation";
+import { footerLegalLinks, mobileNav } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { EASE_PREMIUM, cn } from "@/lib/utils";
@@ -74,7 +74,7 @@ export default function MobileMenu({
             </div>
 
             <nav aria-label={t.nav.menu} className="flex-1 overflow-y-auto px-2 py-4">
-              {primaryNav.map((item) => {
+              {mobileNav.map((item) => {
                 const category = item.categorySlug
                   ? categories.find((c) => c.slug === item.categorySlug)
                   : undefined;

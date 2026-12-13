@@ -42,10 +42,6 @@
 
     /* — Layout — */
     --container-max: 1360px;
-    /* Utility strip plus the main menu bar; the strip collapses on scroll. */
-    --header-h: 154px;
-    --header-h-scrolled: 86px;
-    --header-h-sm: 76px;
 
     /* — Radius. Nothing is square-cornered: cards sit at 6px. — */
     --radius-xs: 4px;

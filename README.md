@@ -94,7 +94,7 @@ demand because they read query parameters and browser storage.
 src/
   app/[locale]/          Routes. The root layout lives here — there is no app/layout.tsx.
   components/
-    layout/              Header, mobile menu, search overlay, cart drawer, footer, switchers
+    layout/              Header, header search, mobile menu, cart drawer, footer, switchers
     product/             Cards, grid, filters, sorting, gallery, detail, quick view, tabs
     home/                Hero, category showcase, product rails, promotional banner
     cart/ checkout/ contact/
@@ -224,19 +224,45 @@ page should re-specify them.
 
 ## Header and footer
 
-One bar: the brand mark on the leading edge, the navigation centred, and the
-utilities — language, currency, search, account, wishlist and bag — on the
-trailing edge. The three grid tracks are `1fr auto 1fr`, so the navigation sits
-at the centre of the header rather than the centre of the space left over.
+Three rows:
 
-The full bar appears at **`xl` (1280px), not `lg`**. Measured against the label
-face, six items plus two switchers and four icons need about 1020px in English,
-1050px in Bengali and 1060px in Arabic: the Arabic row does not fit a 1024px
-viewport at all, and the others clear it by single digits. At `xl` the worst case
-has 138px of slack. Below `xl` the navigation and the switchers move into the
-slide-out menu together, so nothing is unreachable at any width, and the bar
-becomes mark / icon row / menu button. The account icon drops below 400px, where
-the row would crowd the mark; the menu carries the same link.
+1. **Utilities** — language, currency and the account link, on a dark bar at the
+   trailing edge.
+2. **Mark, search, shortcuts** — the brand mark, a full-width search bar, then
+   the phone block, wishlist and bag.
+3. **Main menu** — Home, Shop, About and Contact, centred.
+
+Splitting the bar in three is what made the search field possible: a single row
+could not hold a full-width field, six links and eight controls in Arabic, which
+is why the old one-bar layout only became complete at `xl`. With four links in
+the menu row the desktop layout now resolves at **`lg` (1024px)**.
+
+The rows shrink on scroll but are never collapsed or clipped. Rows 1 and 2 both
+open menus that hang below them, and a collapsing height would cut those off —
+this is the same mistake that once stopped the language and currency dropdowns
+opening at all.
+
+Below `lg`, rows 1 and 3 move into the slide-out menu and the search bar takes a
+line of its own under the mark, so nothing is unreachable at any width.
+
+### Where the ranges live
+
+The main menu row carries only Home, Shop, About and Contact. Women and Men are
+not there: a flat row cannot show their subcategories. They live in two places
+that can — the search bar's scope menu
+([HeaderSearch.tsx](src/components/layout/HeaderSearch.tsx)) and the slide-out
+menu — and [src/data/navigation.ts](src/data/navigation.ts) composes
+`mobileNav` from `primaryNav` and `categoryNav` so the slide-out stays in step
+with both without a second hand-written list.
+
+Choosing a scope and searching lands on `/shop` with `q`, `category` and
+`subcategory`, which the shop page reads and validates against the real slugs,
+so a scoped search is a genuine filtered result and an unknown slug falls back
+to the whole catalogue rather than an empty grid.
+
+The bar also offers matching products as you type, from two characters up. That
+is the one thing the old full-screen search overlay did that the bar would
+otherwise have lost; the overlay has been removed.
 
 The footer is two fields as well: a warm cream one (`#FFF8F0`, the `cream`
 token) carrying the brand block and four link columns, and a dark bar beneath it
@@ -267,6 +293,62 @@ the hero subtitle and the footer tagline unreadable: both resolved to dark body
 copy on a dark field. The logic suite now scans the source for off-scale
 suffixes, because nothing else catches it: the build succeeds and the class
 simply is not there.
+
+### A note on arbitrary `calc()`
+
+The same class of silent failure. CSS requires whitespace around `+` and `-`
+inside `calc()`. Tailwind inserts it around a `+` on its own, but never around a
+`-`, because it cannot tell a minus from a negative value — so
+`w-[calc(25%-1rem)]` produces no rule and the element keeps whatever width it
+had. The spaces have to be written as underscores: `w-[calc(25%_-_1rem)]`. The
+logic suite scans for the unspaced form, for the same reason it scans for
+off-scale opacity: the build succeeds either way.
+
+## Home page
+
+In order: hero, the two ranges, **Top categories this month**, **Featured
+products**, **Special offers**, the promotional banner, new arrivals, best
+sellers, and **Join the newsletter**. Fields alternate light and tinted so no
+two neighbouring sections share a background.
+
+Every section is handed its products by
+[src/app/\[locale\]/page.tsx](src/app/[locale]/page.tsx); none of them reads
+the catalogue for itself, and all four product grids reuse `ProductCard`.
+
+**Top categories this month** is a tile per subcategory, with the product count
+underneath. The icon for each is presentation rather than catalogue data, so the
+map lives with the component and an unmapped slug falls back to a neutral tag.
+
+**Featured products** is tabbed by subcategory, and is given the whole catalogue
+with the promoted styles first, so each tab has real stock behind it. A tab
+holding fewer than four styles would leave empty cells in a four-column grid, so
+the row is a centred flex layout sized to the same rhythm instead.
+
+**Special offers** carries a countdown. Two things have to be true at once: the
+deadline must never fall into the past, because a dead clock makes a shop look
+abandoned, and the first client render must match the server's. So the deadline
+rolls — always midnight UTC on the coming Monday, the same instant for every
+visitor — and the remaining time is published through `useSyncExternalStore`
+with a server snapshot of `null`, which both the server and the first client
+render show as dashes. See
+[src/lib/countdown.ts](src/lib/countdown.ts).
+
+**Join the newsletter** sits on the footer's cream field so the two read as one
+closing block. Nothing is sent anywhere: the form validates the address,
+confirms, and says so in as many words rather than implying a subscription that
+does not exist.
+
+### Reduced motion
+
+The stylesheet shortens CSS transitions under `prefers-reduced-motion`, but the
+reveal animations are driven by motion/react in JavaScript, where that rule does
+not reach. Reading the media query during the first client render would change
+the inline styles motion writes and report a hydration mismatch, so the
+preference is published through `useSyncExternalStore` with a server snapshot of
+`false` ([src/lib/reducedMotion.ts](src/lib/reducedMotion.ts)). The first client
+render therefore matches the server, and the subscription immediately settles
+each element on its final position instead of animating it there. Under reduced
+motion the travel is dropped and only a short fade is left.
 
 ## Accessibility and responsiveness
 
