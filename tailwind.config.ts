@@ -44,6 +44,8 @@ const config: Config = {
           300: "#EAE2D3",
         },
         champagne: "#F2E7D2",
+      /* The warm field the footer sits on. */
+      cream: "#FFF8F0",
         berry: {
           50: "#FDF2F5",
           100: "#FAE0E7",

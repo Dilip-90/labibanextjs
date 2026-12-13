@@ -199,10 +199,6 @@ confirmation page and, for a signed-in customer, under **My Orders**.
 Card payment is listed as a demonstration option and is labelled as such in
 all three languages. No card details are requested.
 
-The newsletter signup in the footer is frontend-only in the same way as the
-contact form: it validates the address, shows a confirmation and sends nothing.
-See [src/components/layout/NewsletterSignup.tsx](src/components/layout/NewsletterSignup.tsx).
-
 ## Type, colour and shape
 
 The scale is set in [tailwind.config.ts](tailwind.config.ts) and the shared
@@ -243,10 +239,14 @@ The utility strip never clips its contents: the switchers open menus that hang
 below it, and a collapsing `max-height` would cut them off. It shortens on scroll
 instead, so language and currency stay reachable down the page.
 
-The footer is two fields as well: a light champagne one carrying the newsletter
-and the link columns, and a dark bar beneath it for the copyright and payment
-methods. Keeping the body light means footer copy is read at the same contrast
-as the rest of the page rather than as pale text on black.
+The footer is two fields as well: a warm cream one (`#FFF8F0`, the `cream`
+token) carrying the link columns, and a dark bar beneath it for the copyright
+and payment methods. Keeping the body light means footer copy is read at the
+same contrast as the rest of the page rather than as pale text on black.
+
+Cream and the page's ivory are within 1% of each other in luminance, so the
+footer takes a hairline gold top border; without it the field would not read as
+its own.
 
 ### A note on opacity suffixes
 

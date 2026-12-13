@@ -27,6 +27,7 @@
 
     --ivory: 252 250 246;
     --champagne: 242 231 210;
+    --cream: 255 248 240;
 
     /* — Semantic — */
     --surface: var(--ivory);

@@ -3,7 +3,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
-import NewsletterSignup from "@/components/layout/NewsletterSignup";
 import { footerHelpLinks, footerLegalLinks, footerShopLinks } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
@@ -12,10 +11,10 @@ import { site } from "@/lib/site";
 const categories = getCategories();
 
 /*
- * Two fields: a light champagne one carrying the newsletter and the link
- * columns, and a dark bar beneath it for the copyright and payment methods.
- * Keeping the body light means footer copy is read at the same contrast as the
- * rest of the page rather than as pale text on black.
+ * Two fields: a warm cream one carrying the link columns, and a dark bar
+ * beneath it for the copyright and payment methods. Keeping the body light
+ * means footer copy is read at the same contrast as the rest of the page
+ * rather than as pale text on black.
  */
 export default function Footer() {
   const { t, locale, path } = useI18n();
@@ -23,11 +22,9 @@ export default function Footer() {
 
   return (
     <footer>
-      <div className="bg-gold-50 text-ink-700">
+      <div className="border-t border-gold-200/60 bg-cream text-ink-700">
         <div className="container-lx py-section-sm">
-          <NewsletterSignup />
-
-          <div className="mt-14 grid gap-10 border-t border-gold-200/70 pt-12 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-0">
+          <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-0">
             {/* Brand and contact */}
             <div className="lg:pe-10">
               <Logo size={64} />
