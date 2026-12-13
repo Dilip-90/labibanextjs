@@ -138,6 +138,13 @@ export type OrderTotals = {
   total: number;
 };
 
+export type OrderStatus =
+  | "placed"
+  | "confirmed"
+  | "packed"
+  | "shipped"
+  | "delivered";
+
 export type Order = {
   id: string;
   orderNumber: string;
@@ -152,6 +159,8 @@ export type Order = {
   /** The currency and language the order was placed in. */
   currency: CurrencyCode;
   locale: Locale;
+  /** Email of the account that placed it, when one was signed in. */
+  accountEmail?: string;
 };
 
 export type Coupon = {
@@ -165,6 +174,68 @@ export type Coupon = {
   maxDiscount?: number;
   description: Localized;
 };
+
+/* ---------- Accounts ---------- */
+
+export type SavedAddress = {
+  id: string;
+  /** What the customer calls it: Home, Office, and so on. */
+  label: string;
+  fullName: string;
+  phone: string;
+  isDefault: boolean;
+} & Address;
+
+/** What the rest of the app sees: never the stored password digest. */
+export type AccountProfile = {
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  createdAt: string;
+  addresses: SavedAddress[];
+};
+
+/**
+ * A stored demonstration account. `passwordDigest` is a SHA-256 hash, which
+ * keeps plaintext out of browser storage — it is not a substitute for real
+ * server-side authentication.
+ */
+export type StoredAccount = AccountProfile & {
+  passwordDigest: string;
+};
+
+export type AuthResult =
+  | { ok: true; account: AccountProfile }
+  | { ok: false; reason: AuthFailure };
+
+export type AuthFailure =
+  | "email-taken"
+  | "not-found"
+  | "wrong-password"
+  | "weak-password"
+  | "unavailable";
+
+/* ---------- Editorial pages ---------- */
+
+/** A policy page whose body is maintained in the admin area. */
+export type LegalDocument = {
+  slug: string;
+  title: Localized;
+  intro: Localized;
+  /** Placeholder sections until the admin supplies the real copy. */
+  sections: { heading: Localized; body: Localized[] }[];
+  updatedAt: string;
+};
+
+export type FaqEntry = {
+  id: string;
+  group: FaqGroup;
+  question: Localized;
+  answer: Localized;
+};
+
+export type FaqGroup = "orders" | "delivery" | "returns" | "products" | "account";
 
 /* ---------- Navigation ---------- */
 

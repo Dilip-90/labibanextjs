@@ -21,6 +21,15 @@ export const footerShopLinks: NavItem[] = [
 export const footerHelpLinks: NavItem[] = [
   { labelKey: "about", path: "/about" },
   { labelKey: "contact", path: "/contact" },
-  { labelKey: "wishlist", path: "/wishlist" },
-  { labelKey: "cart", path: "/cart" },
+  { labelKey: "faq", path: "/faq" },
+  { labelKey: "account", path: "/account" },
+  { labelKey: "myOrders", path: "/account/orders" },
+];
+
+/** Policy pages, maintained from the admin area. */
+export const footerLegalLinks: NavItem[] = [
+  { labelKey: "privacyPolicy", path: "/privacy-policy" },
+  { labelKey: "termsConditions", path: "/terms-conditions" },
+  { labelKey: "returnPolicy", path: "/return-exchange-policy" },
+  { labelKey: "shippingPolicy", path: "/shipping-delivery-policy" },
 ];

@@ -3,7 +3,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
-import { footerHelpLinks, footerShopLinks } from "@/data/navigation";
+import { footerHelpLinks, footerLegalLinks, footerShopLinks } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { site } from "@/lib/site";
@@ -84,6 +84,16 @@ export default function Footer() {
                 </FooterLink>
               ))}
             </FooterColumn>
+
+            <div className="mt-8">
+              <FooterColumn title={t.footer.legal}>
+                {footerLegalLinks.map((item) => (
+                  <FooterLink key={item.path} to={path(item.path)}>
+                    {t.nav[item.labelKey]}
+                  </FooterLink>
+                ))}
+              </FooterColumn>
+            </div>
 
             <p className="eyebrow mt-8 mb-3 text-gold-400">{t.contact.followUs}</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-2">

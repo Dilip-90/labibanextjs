@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { CurrencySwitcher, LanguageSwitcher } from "@/components/layout/Switchers";
-import { primaryNav } from "@/data/navigation";
+import { useAuth } from "@/context/AuthProvider";
+import { footerLegalLinks, primaryNav } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { EASE_PREMIUM, cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ export default function MobileMenu({
   onClose: () => void;
 }) {
   const { t, locale, path, dir } = useI18n();
+  const { signedIn, signOut } = useAuth();
   const [expanded, setExpanded] = useState<string | null>(null);
 
   useEffect(() => {
@@ -145,6 +147,74 @@ export default function MobileMenu({
                   </div>
                 );
               })}
+
+              {/* Account */}
+              <div className="mt-4 border-t border-ink-100 pt-4">
+                {signedIn ? (
+                  <>
+                    <Link
+                      href={path("/account")}
+                      onClick={onClose}
+                      className="block px-4 py-3 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800"
+                    >
+                      {t.nav.account}
+                    </Link>
+                    <Link
+                      href={path("/account/orders")}
+                      onClick={onClose}
+                      className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                    >
+                      {t.nav.myOrders}
+                    </Link>
+                    <Link
+                      href={path("/account/profile")}
+                      onClick={onClose}
+                      className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                    >
+                      {t.nav.profileAddresses}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        signOut();
+                        onClose();
+                      }}
+                      className="block w-full px-4 py-2.5 text-start text-[0.9rem] text-ink-500"
+                    >
+                      {t.nav.signOut}
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    href={path("/login")}
+                    onClick={onClose}
+                    className="block px-4 py-3 font-label text-[0.8rem] uppercase tracking-wider2 text-ink-800"
+                  >
+                    {t.nav.login}
+                  </Link>
+                )}
+              </div>
+
+              {/* Help and policies */}
+              <div className="mt-4 border-t border-ink-100 pt-4">
+                <Link
+                  href={path("/faq")}
+                  onClick={onClose}
+                  className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                >
+                  {t.nav.faq}
+                </Link>
+                {footerLegalLinks.map((item) => (
+                  <Link
+                    key={item.path}
+                    href={path(item.path)}
+                    onClick={onClose}
+                    className="block px-4 py-2.5 text-[0.9rem] text-ink-600"
+                  >
+                    {t.nav[item.labelKey]}
+                  </Link>
+                ))}
+              </div>
             </nav>
 
             <div className="flex items-center justify-between gap-4 border-t border-ink-100 px-5 py-4">

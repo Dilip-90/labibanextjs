@@ -40,4 +40,6 @@ export const STORAGE_KEYS = {
   orders: "labiba.orders.v1",
   checkout: "labiba.checkout-draft.v1",
   currency: "labiba.currency.v1",
+  accounts: "labiba.accounts.v1",
+  session: "labiba.session.v1",
 } as const;

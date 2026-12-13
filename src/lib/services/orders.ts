@@ -9,6 +9,7 @@ import type {
   DeliveryMethod,
   DeliveryMethodId,
   Order,
+  OrderStatus,
   OrderTotals,
   PaymentMethod,
   PaymentMethodId,
@@ -178,6 +179,7 @@ export function createOrder(input: {
   couponCode?: string;
   currency: CurrencyCode;
   locale: Locale;
+  accountEmail?: string;
 }): Order {
   const placedAt = new Date();
   const orderNumber = generateOrderNumber(placedAt);
@@ -198,8 +200,53 @@ export function createOrder(input: {
     }),
     currency: input.currency,
     locale: input.locale,
+    accountEmail: input.accountEmail,
   };
 
   writeJSON(STORAGE_KEYS.orders, [order, ...getOrders()].slice(0, 25));
   return order;
 }
+
+/* ---------- Order progress ---------- */
+
+/**
+ * Where an order has reached, worked out from how long ago it was placed.
+ * Deterministic for a given moment, so it needs no stored state — but it does
+ * depend on the current time, so only render it after hydration.
+ */
+export function orderStatus(order: Order, now: Date = new Date()): OrderStatus {
+  const hours = (now.getTime() - Date.parse(order.placedAt)) / 3_600_000;
+  if (Number.isNaN(hours) || hours < 0) return "placed";
+
+  // Express moves through the same steps at roughly twice the pace.
+  const pace = order.deliveryMethod === "express" ? 0.5 : 1;
+  const at = (days: number) => days * 24 * pace;
+
+  if (hours >= at(5)) return "delivered";
+  if (hours >= at(2)) return "shipped";
+  if (hours >= at(1)) return "packed";
+  if (hours >= at(0.25)) return "confirmed";
+  return "placed";
+}
+
+export const ORDER_STAGES: OrderStatus[] = [
+  "placed",
+  "confirmed",
+  "packed",
+  "shipped",
+  "delivered",
+];
+
+export const orderStageIndex = (status: OrderStatus) =>
+  ORDER_STAGES.indexOf(status);
+
+/** Orders belonging to one account, newest first. */
+export function getOrdersForAccount(email: string): Order[] {
+  const target = email.trim().toLowerCase();
+  return getOrders()
+    .filter((o) => (o.accountEmail ?? "").toLowerCase() === target)
+    .sort((a, b) => Date.parse(b.placedAt) - Date.parse(a.placedAt));
+}
+
+export const orderItemCount = (order: Order) =>
+  order.items.reduce((sum, item) => sum + item.quantity, 0);

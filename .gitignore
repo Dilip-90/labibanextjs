@@ -8,3 +8,6 @@ next-env.d.ts
 
 # Toolchain-generated agent instructions
 AGENTS.md
+
+.vercel
+.env*.local

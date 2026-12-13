@@ -296,6 +296,7 @@
   .badge-gold { @apply bg-gold-500 text-ink-900; }
   .badge-ink { @apply bg-ink-900 text-ivory; }
   .badge-berry { @apply bg-berry-500 text-white; }
+  .badge-emerald { @apply bg-emerald-500 text-white; }
   .badge-outline { @apply border border-gold-300 text-gold-700 bg-gold-50; }
 
   /* ===== Form controls ================================== */

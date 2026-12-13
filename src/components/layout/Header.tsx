@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,7 @@ import SearchOverlay from "@/components/layout/SearchOverlay";
 import { primaryNav } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
+import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,7 @@ const categories = getCategories();
 
 export default function Header() {
   const { t, locale, path } = useI18n();
+  const { signedIn } = useAuth();
   const { itemCount, wishlistCount, hydrated, setCartOpen } = useStore();
   const pathname = usePathname();
 
@@ -184,6 +186,14 @@ export default function Header() {
               >
                 <Search className="h-[1.1rem] w-[1.1rem]" aria-hidden />
               </button>
+
+              <Link
+                href={path(signedIn ? "/account" : "/login")}
+                aria-label={signedIn ? t.nav.account : t.nav.login}
+                className="grid h-11 w-11 place-items-center text-ink-700 sm:h-10 sm:w-10 transition-colors hover:text-gold-600"
+              >
+                <UserRound className="h-[1.1rem] w-[1.1rem]" aria-hidden />
+              </Link>
 
               <Link
                 href={path("/wishlist")}

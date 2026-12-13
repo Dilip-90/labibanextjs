@@ -73,8 +73,19 @@ loaded.
 | Order confirmation | `/[locale]/order-confirmation/[orderId]` |
 | About us | `/[locale]/about` |
 | Contact us | `/[locale]/contact` |
+| Sign in / register | `/[locale]/login` |
+| Forgot password | `/[locale]/forgot-password` |
+| My account | `/[locale]/account` |
+| My orders | `/[locale]/account/orders` |
+| Profile and addresses | `/[locale]/account/profile` |
+| Change password | `/[locale]/account/password` |
+| FAQ | `/[locale]/faq` |
+| Privacy policy | `/[locale]/privacy-policy` |
+| Terms and conditions | `/[locale]/terms-conditions` |
+| Return and exchange policy | `/[locale]/return-exchange-policy` |
+| Shipping and delivery policy | `/[locale]/shipping-delivery-policy` |
 
-134 pages are prerendered at build time. Shop and order confirmation render on
+167 pages are prerendered at build time. Shop and order confirmation render on
 demand because they read query parameters and browser storage.
 
 ## Project layout
@@ -87,9 +98,11 @@ src/
     product/             Cards, grid, filters, sorting, gallery, detail, quick view, tabs
     home/                Hero, category showcase, product rails, promotional banner
     cart/ checkout/ contact/
+    account/             Sign in, register, dashboard, orders, addresses, passwords
+    legal/ faq/          Policy documents and the FAQ accordion
     ui/                  Buttons, fields, modal, primitives, reveals, logo
-  context/               Cart, wishlist and recently-viewed store
-  data/                  Catalogue, categories, navigation, coupons, countries
+  context/               Cart, wishlist and recently-viewed store; demo account session
+  data/                  Catalogue, categories, navigation, coupons, countries, policies, FAQ
   i18n/                  Locale config, currency, dictionaries, provider
   lib/services/          Product queries, order logic, storage access
   types/                 Domain model
@@ -126,9 +139,54 @@ which returns a fallback when storage is unavailable, so server rendering is
 safe. Stored cart lines are re-validated against the catalogue on load:
 missing products and out-of-stock variants are dropped and quantities clamped.
 
-Counters in the header stay hidden until hydration, and currency is read
-through `useSyncExternalStore`, so the first client render always matches the
-server's output.
+Counters in the header stay hidden until hydration, and currency and the
+signed-in session are read through `useSyncExternalStore`, so the first client
+render always matches the server's output.
+
+## Customer accounts
+
+**The accounts area is a front-end demonstration, not authentication.** There is
+no server, so [src/lib/services/accounts.ts](src/lib/services/accounts.ts) keeps
+a registry in `localStorage`: anyone with the browser's developer tools can read
+or rewrite it, and the records are gone when the browser data is cleared. Nothing
+in it should be treated as a credential store.
+
+Passwords are never kept in plain text — they are hashed with SHA-256 through
+the Web Crypto API. That still falls short of real authentication, which needs a
+server, a salted hash and a session the browser cannot forge. `crypto.subtle` is
+only available in a secure context, so over plain `http://` on a non-local host
+the sign-in, registration and password screens report that the feature is
+unavailable rather than quietly weakening.
+
+Sign in from the header's account icon, or at `/[locale]/login`. Once signed in:
+
+- The checkout form is pre-filled from the profile and its default address
+- Orders record the account that placed them and appear under **My Orders**
+- Order progress is worked out from how long ago the order was placed, so it
+  advances through placed → confirmed → packed → shipped → delivered without any
+  stored state (express runs at double pace)
+
+Replacing this with real accounts means swapping the calls in
+[src/context/AuthProvider.tsx](src/context/AuthProvider.tsx) for API requests;
+the screens take their data entirely from that provider.
+
+## Policy pages and FAQ
+
+The four policy pages — privacy, terms, returns and exchanges, shipping and
+delivery — are **placeholders awaiting copy from the admin area**. Their headings
+and intros are translated so each page reads correctly in every language, but the
+body paragraphs are lorem ipsum, identical in all three languages so the
+placeholder status is obvious.
+
+To publish real wording, replace the `body` arrays in
+[src/data/legal.ts](src/data/legal.ts) with the copy the admin supplies for each
+language, and bump `UPDATED_AT`. Nothing else changes: the routes, metadata,
+navigation entries and the sidebar of related policies are all driven by `slug`
+and `title`.
+
+The FAQ in [src/data/faq.ts](src/data/faq.ts) is **not** a placeholder — its
+fifteen answers, grouped into orders, delivery, returns, products and account,
+describe how this storefront actually behaves, in all three languages.
 
 ## Checkout
 
@@ -136,7 +194,7 @@ Address, delivery (standard 120 / express 250, standard free over 3,000) and
 coupons all calculate client-side. Four codes are accepted: `LABIBA10`,
 `WELCOME15`, `FLAT500` and `FREESHIP`. Orders are written to `localStorage`
 with the currency and language they were placed in, then shown on the
-confirmation page.
+confirmation page and, for a signed-in customer, under **My Orders**.
 
 Card payment is listed as a demonstration option and is labelled as such in
 all three languages. No card details are requested.

@@ -15,6 +15,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/layout/CartDrawer";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { AuthProvider } from "@/context/AuthProvider";
 import { StoreProvider } from "@/context/StoreProvider";
 import { getDictionary } from "@/i18n";
 import { isLocale, locales, localeInfo, type Locale } from "@/i18n/config";
@@ -164,7 +165,8 @@ export default async function LocaleLayout({
     >
       <body>
         <LocaleProvider locale={locale}>
-          <StoreProvider>
+          <AuthProvider>
+            <StoreProvider>
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[100] focus:rounded-xs focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-ivory"
@@ -176,6 +178,7 @@ export default async function LocaleLayout({
             <Footer />
             <CartDrawer />
           </StoreProvider>
+          </AuthProvider>
         </LocaleProvider>
       </body>
     </html>

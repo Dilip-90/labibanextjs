@@ -7,16 +7,18 @@ import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input, RadioCard, Select } from "@/components/ui/Field";
 import { EmptyState, ProductGridSkeleton } from "@/components/ui/Primitives";
+import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { countries } from "@/data/regions";
+import { defaultAddress, toCheckoutAddress } from "@/lib/services/accounts";
 import {
   calculateTotals,
   createOrder,
   deliveryMethods,
   paymentMethods,
 } from "@/lib/services/orders";
-import type { DeliveryMethodId, PaymentMethodId } from "@/types";
+import type { AccountProfile, DeliveryMethodId, PaymentMethodId } from "@/types";
 
 type FormState = {
   firstName: string;
@@ -44,12 +46,38 @@ const EMPTY_FORM: FormState = {
   postalCode: "",
 };
 
-export default function CheckoutView() {
+/** Country names are stored on saved addresses; the form works in codes. */
+const countryCode = (name: string) =>
+  countries.find((country) => country.name.en === name)?.code ?? EMPTY_FORM.country;
+
+/** Pre-fills the form from the signed-in profile and its default address. */
+function initialForm(account: AccountProfile | null): FormState {
+  if (!account) return EMPTY_FORM;
+  const saved = defaultAddress(account);
+  const address = saved ? toCheckoutAddress(saved) : null;
+
+  return {
+    ...EMPTY_FORM,
+    firstName: saved?.fullName.split(" ")[0] ?? account.firstName,
+    lastName:
+      saved?.fullName.split(" ").slice(1).join(" ") || account.lastName,
+    email: account.email,
+    phone: saved?.phone ?? account.phone,
+    address: address?.address ?? "",
+    apartment: address?.apartment ?? "",
+    city: address?.city ?? "",
+    state: address?.state ?? "",
+    country: address ? countryCode(address.country) : EMPTY_FORM.country,
+    postalCode: address?.postalCode ?? "",
+  };
+}
+
+function CheckoutForm({ account }: { account: AccountProfile | null }) {
   const { t, locale, path, money, currency } = useI18n();
-  const { items, hydrated, coupon, clearCart } = useStore();
+  const { items, coupon, clearCart } = useStore();
   const router = useRouter();
 
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<FormState>(() => initialForm(account));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>(
     {},
   );
@@ -57,14 +85,6 @@ export default function CheckoutView() {
   const [delivery, setDelivery] = useState<DeliveryMethodId>("standard");
   const [payment, setPayment] = useState<PaymentMethodId>("cod");
   const [placing, setPlacing] = useState(false);
-
-  if (!hydrated) {
-    return (
-      <div className="container-lx py-section-sm">
-        <ProductGridSkeleton count={3} />
-      </div>
-    );
-  }
 
   if (items.length === 0) {
     return (
@@ -163,6 +183,7 @@ export default function CheckoutView() {
       couponCode: coupon?.code,
       currency,
       locale,
+      accountEmail: account?.email,
     });
 
     clearCart();
@@ -433,4 +454,21 @@ export default function CheckoutView() {
       </div>
     </div>
   );
+}
+
+export default function CheckoutView() {
+  const { hydrated } = useStore();
+  const { ready, account } = useAuth();
+
+  // Wait for both stores so the form can be pre-filled in its initial state
+  // rather than patched in an effect after the first paint.
+  if (!hydrated || !ready) {
+    return (
+      <div className="container-lx py-section-sm">
+        <ProductGridSkeleton count={3} />
+      </div>
+    );
+  }
+
+  return <CheckoutForm key={account?.email ?? "guest"} account={account} />;
 }
