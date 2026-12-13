@@ -4,6 +4,7 @@ import ContactForm from "@/components/contact/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getDictionary } from "@/i18n";
 import { resolveLocale } from "@/i18n/config";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { site } from "@/lib/site";
 
 export async function generateMetadata({
@@ -110,8 +111,9 @@ export default async function ContactPage({
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="tab tab-pill hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
+                    className="tab tab-pill gap-2.5 hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
                   >
+                    <SocialIcon name={social.icon} className="h-4 w-4" />
                     {social.label}
                   </a>
                 </li>

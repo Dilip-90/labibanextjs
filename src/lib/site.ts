@@ -1,4 +1,5 @@
 import type { Localized } from "@/i18n/config";
+import type { SocialName } from "@/types";
 
 export const site = {
   name: "Labiba Fashion",
@@ -11,11 +12,10 @@ export const site = {
     bn: "শনিবার থেকে বৃহস্পতিবার, ১০:০০ – ২০:০০",
   } satisfies Localized,
   socials: [
-    { label: "Instagram", href: "https://www.instagram.com/" },
-    { label: "Facebook", href: "https://www.facebook.com/" },
-    { label: "WhatsApp", href: "https://wa.me/8801700112233" },
-  ],
-  paymentMethods: ["Visa", "Mastercard", "mada", "bKash", "Cash on delivery"],
+    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/" },
+    { label: "Facebook", icon: "facebook", href: "https://www.facebook.com/" },
+    { label: "WhatsApp", icon: "whatsapp", href: "https://wa.me/8801700112233" },
+  ] satisfies { label: string; icon: SocialName; href: string }[],
 };
 
 export const PRODUCTS_PER_PAGE = 9;

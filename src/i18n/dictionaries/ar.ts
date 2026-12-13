@@ -324,7 +324,6 @@ const ar: Dictionary = {
     contactUs: "اتصل بنا",
     aboutUs: "من نحن",
     rights: "جميع الحقوق محفوظة.",
-    paymentsTitle: "نقبل",
     legal: "السياسات",
     followUs: "تابعنا",
   },

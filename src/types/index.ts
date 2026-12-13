@@ -237,6 +237,9 @@ export type FaqEntry = {
 
 export type FaqGroup = "orders" | "delivery" | "returns" | "products" | "account";
 
+/** The social networks the storefront links to, and has a brand mark for. */
+export type SocialName = "instagram" | "facebook" | "whatsapp";
+
 /* ---------- Navigation ---------- */
 
 /** Key into the `nav` section of the dictionary. */

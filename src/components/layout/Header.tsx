@@ -19,10 +19,24 @@ import { cn } from "@/lib/utils";
 
 const categories = getCategories();
 
-/* The desktop menu runs the navigation either side of the centred brand mark. */
+/*
+ * One bar at every width: the brand mark on the leading edge, the navigation
+ * centred, and the utilities — language, currency and the icon row — on the
+ * trailing edge.
+ *
+ * The three tracks are 1fr / auto / 1fr so the navigation sits at the centre of
+ * the header rather than the centre of whatever space is left over. The side
+ * tracks keep their automatic minimum, so on a narrow desktop they push rather
+ * than overflow, and the row packs instead of breaking.
+ *
+ * The full bar appears at `xl`, not `lg`. Measured against the label face, six
+ * items plus two switchers and four icons need about 1020px in English, 1050px
+ * in Bengali and 1060px in Arabic — the Arabic row does not fit a 1024px
+ * viewport at all, and the others clear it by single digits. Below `xl` the
+ * navigation and the switchers move into the slide-out menu together, so
+ * nothing becomes unreachable at any width.
+ */
 const NAV_SPLIT = Math.ceil(primaryNav.length / 2);
-const navStart = primaryNav.slice(0, NAV_SPLIT);
-const navEnd = primaryNav.slice(NAV_SPLIT);
 
 export default function Header() {
   const { t, locale, path } = useI18n();
@@ -67,7 +81,7 @@ export default function Header() {
     return pathname === full || pathname.startsWith(`${full}/`);
   };
 
-  const renderNavItem = (item: NavItem) => {
+  const renderNavItem = (item: NavItem, index: number) => {
     const category = item.categorySlug
       ? categories.find((c) => c.slug === item.categorySlug)
       : undefined;
@@ -86,6 +100,10 @@ export default function Header() {
     }
 
     const open = openDrop === category.slug;
+    // Panels on the leading half of the row hang from their link; those on the
+    // trailing half are pulled back so they never run off the edge.
+    const fromStart = index < NAV_SPLIT;
+
     return (
       <div
         key={item.path}
@@ -110,7 +128,10 @@ export default function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
-              className="absolute start-1/2 top-[calc(100%+1.1rem)] z-50 w-72 -translate-x-1/2 overflow-hidden rounded-card border border-ink-100 bg-white p-2 shadow-lift"
+              className={cn(
+                "absolute top-[calc(100%+1.25rem)] z-50 w-72 overflow-hidden rounded-card border border-ink-100 bg-white p-2 shadow-lift",
+                fromStart ? "start-0" : "end-0",
+              )}
             >
               <Link
                 href={path(`/category/${category.slug}`)}
@@ -137,42 +158,6 @@ export default function Header() {
     );
   };
 
-  /* Search, account, wishlist and bag. They sit in the utility strip on a
-     desktop and in the main bar on a phone, so they are built once. */
-  const actions = (
-    <>
-      <IconButton label={t.nav.search} onClick={() => setSearchOpen(true)}>
-        <Search className="h-[1.15rem] w-[1.15rem]" aria-hidden />
-      </IconButton>
-
-      <IconButton
-        label={signedIn ? t.nav.account : t.nav.login}
-        href={path(signedIn ? "/account" : "/login")}
-        /* Below 380px the row would crowd the mark; the mobile menu carries
-           the same link, so this is the one that gives way. */
-        className="max-[379px]:hidden lg:grid"
-      >
-        <UserRound className="h-[1.15rem] w-[1.15rem]" aria-hidden />
-      </IconButton>
-
-      <IconButton
-        label={t.nav.wishlist}
-        href={path("/wishlist")}
-        count={hydrated ? wishlistCount : 0}
-      >
-        <Heart className="h-[1.15rem] w-[1.15rem]" aria-hidden />
-      </IconButton>
-
-      <IconButton
-        label={t.cart.openCart}
-        onClick={() => setCartOpen(true)}
-        count={hydrated ? itemCount : 0}
-      >
-        <ShoppingBag className="h-[1.15rem] w-[1.15rem]" aria-hidden />
-      </IconButton>
-    </>
-  );
-
   return (
     <>
       <header
@@ -181,74 +166,75 @@ export default function Header() {
           scrolled ? "border-ink-100 shadow-subtle" : "border-transparent",
         )}
       >
-        {/* Utility strip. Language, currency and the icon row live here so the
-            main bar can carry nothing but navigation and the brand mark.
-            It never clips: the switchers open menus that hang below it, and a
-            collapsing max-height was cutting them off. It shortens on scroll
-            instead, so the controls stay reachable down the page. */}
-        <div className="hidden border-b border-ink-100/70 bg-white/60 lg:block">
-          <div className="container-lx">
-            <div
-              className={cn(
-                "flex items-center justify-end gap-5 transition-all duration-400 ease-premium",
-                scrolled ? "h-10" : "h-11",
-              )}
-            >
-              <LanguageSwitcher />
-              <CurrencySwitcher />
-              <span className="h-4 w-px bg-ink-100" aria-hidden />
-              <div className="flex items-center gap-1">{actions}</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main bar */}
         <div className="container-lx">
           <div
             className={cn(
-              "grid grid-cols-[1fr_auto_1fr] items-center gap-2 transition-all duration-400 ease-premium sm:gap-4 lg:gap-8",
-              scrolled ? "h-[72px] lg:h-[86px]" : "h-[76px] lg:h-[110px]",
+              "grid grid-cols-[auto_1fr_auto] items-center gap-3 transition-all duration-400 ease-premium sm:gap-5 xl:grid-cols-[1fr_auto_1fr] xl:gap-10",
+              scrolled ? "h-[68px] xl:h-[78px]" : "h-[76px] xl:h-[96px]",
             )}
           >
-            {/* Left: menu button on a phone, half the navigation on a desktop */}
-            <div className="flex min-w-0 items-center justify-start lg:justify-end lg:gap-7">
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-label={t.nav.openMenu}
-                className="-ms-2 grid h-12 w-12 place-items-center rounded-xs text-ink-800 transition-colors hover:text-gold-700 lg:hidden"
-              >
-                <Menu className="h-6 w-6" aria-hidden />
-              </button>
-              <nav
-                aria-label={t.nav.menu}
-                className="hidden items-center gap-7 lg:flex"
-              >
-                {navStart.map(renderNavItem)}
-              </nav>
-            </div>
-
-            {/* Centre: the brand mark */}
-            <div className="flex items-center justify-center">
+            {/* Leading edge: the brand mark */}
+            <div className="flex min-w-0 items-center justify-start">
               <Logo
-                size={scrolled ? 64 : 88}
-                sizeSm={scrolled ? 48 : 56}
-                halo
+                size={scrolled ? 60 : 76}
+                sizeSm={scrolled ? 46 : 54}
                 priority
               />
             </div>
 
-            {/* Right: icon row on a phone, the rest of the navigation on a desktop */}
-            <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1 lg:justify-start lg:gap-7">
-              <nav
-                aria-label={t.nav.menu}
-                className="hidden items-center gap-7 lg:flex"
-              >
-                {navEnd.map(renderNavItem)}
-              </nav>
-              <div className="flex items-center gap-0.5 sm:gap-1 lg:hidden">
-                {actions}
+            {/* Centre: the navigation, on a desktop */}
+            <nav
+              aria-label={t.nav.menu}
+              className="hidden items-center justify-center xl:flex xl:gap-8"
+            >
+              {primaryNav.map(renderNavItem)}
+            </nav>
+
+            {/* Trailing edge: switchers and the icon row */}
+            <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1 xl:gap-4">
+              <div className="hidden items-center gap-4 xl:flex">
+                <LanguageSwitcher />
+                <CurrencySwitcher />
+                <span className="h-4 w-px bg-ink-100" aria-hidden />
               </div>
+
+              <IconButton label={t.nav.search} onClick={() => setSearchOpen(true)}>
+                <Search className="h-[1.15rem] w-[1.15rem]" aria-hidden />
+              </IconButton>
+
+              <IconButton
+                label={signedIn ? t.nav.account : t.nav.login}
+                href={path(signedIn ? "/account" : "/login")}
+                /* Below 400px the row would crowd the mark; the slide-out menu
+                   carries the same link. */
+                className="max-[399px]:hidden"
+              >
+                <UserRound className="h-[1.15rem] w-[1.15rem]" aria-hidden />
+              </IconButton>
+
+              <IconButton
+                label={t.nav.wishlist}
+                href={path("/wishlist")}
+                count={hydrated ? wishlistCount : 0}
+              >
+                <Heart className="h-[1.15rem] w-[1.15rem]" aria-hidden />
+              </IconButton>
+
+              <IconButton
+                label={t.cart.openCart}
+                onClick={() => setCartOpen(true)}
+                count={hydrated ? itemCount : 0}
+              >
+                <ShoppingBag className="h-[1.15rem] w-[1.15rem]" aria-hidden />
+              </IconButton>
+
+              <IconButton
+                label={t.nav.openMenu}
+                onClick={() => setMenuOpen(true)}
+                className="-me-2 xl:hidden"
+              >
+                <Menu className="h-6 w-6" aria-hidden />
+              </IconButton>
             </div>
           </div>
         </div>
@@ -277,7 +263,7 @@ function IconButton({
   children: ReactNode;
 }) {
   const base = cn(
-    "relative grid h-11 w-11 place-items-center rounded-xs text-ink-800 transition-colors duration-250 hover:bg-gold-50 hover:text-gold-700",
+    "relative grid h-11 w-11 shrink-0 place-items-center rounded-xs text-ink-800 transition-colors duration-250 hover:bg-gold-50 hover:text-gold-700",
     className,
   );
 

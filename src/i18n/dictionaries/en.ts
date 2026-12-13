@@ -322,7 +322,6 @@ const en = {
     contactUs: "Contact us",
     aboutUs: "About us",
     rights: "All rights reserved.",
-    paymentsTitle: "We accept",
     legal: "Policies",
     followUs: "Follow us",
   },

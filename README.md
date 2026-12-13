@@ -224,25 +224,35 @@ page should re-specify them.
 
 ## Header and footer
 
-Two bars. A utility strip carries the language and currency switchers and the
-search, account, wishlist and bag icons; the main bar below it carries the
-navigation split either side of a centred brand mark (88px on a desktop, 56px on
-a phone, with a soft gold wash behind it). The strip collapses on scroll and the
-main bar shrinks, so a scrolled page gives back 68px of height.
+One bar: the brand mark on the leading edge, the navigation centred, and the
+utilities — language, currency, search, account, wishlist and bag — on the
+trailing edge. The three grid tracks are `1fr auto 1fr`, so the navigation sits
+at the centre of the header rather than the centre of the space left over.
 
-On a phone the strip is hidden — the mobile menu carries the switchers — and the
-main bar runs menu button, mark, icon row, on a three-column grid that keeps the
-mark exactly centred at any width. The account icon drops below 380px, where the
-row would otherwise crowd the mark; the mobile menu carries the same link.
-
-The utility strip never clips its contents: the switchers open menus that hang
-below it, and a collapsing `max-height` would cut them off. It shortens on scroll
-instead, so language and currency stay reachable down the page.
+The full bar appears at **`xl` (1280px), not `lg`**. Measured against the label
+face, six items plus two switchers and four icons need about 1020px in English,
+1050px in Bengali and 1060px in Arabic: the Arabic row does not fit a 1024px
+viewport at all, and the others clear it by single digits. At `xl` the worst case
+has 138px of slack. Below `xl` the navigation and the switchers move into the
+slide-out menu together, so nothing is unreachable at any width, and the bar
+becomes mark / icon row / menu button. The account icon drops below 400px, where
+the row would crowd the mark; the menu carries the same link.
 
 The footer is two fields as well: a warm cream one (`#FFF8F0`, the `cream`
-token) carrying the link columns, and a dark bar beneath it for the copyright
-and payment methods. Keeping the body light means footer copy is read at the
-same contrast as the rest of the page rather than as pale text on black.
+token) carrying the brand block and four link columns, and a dark bar beneath it
+for the centred copyright. Keeping the body light means footer copy is read at
+the same contrast as the rest of the page rather than as pale text on black.
+
+The link columns stack on a phone, pair up from `sm`, run as a row of four
+beneath the brand block from `lg`, and join it on one line at `xl`. The
+separating rules only appear at `xl`, where the row is guaranteed to be a single
+line; at narrower widths they would cut across a wrapped row.
+
+Social links are brand marks rather than text. lucide-react dropped its brand
+icons, so the three paths are drawn in
+[src/components/ui/SocialIcon.tsx](src/components/ui/SocialIcon.tsx) rather than
+pulling in another icon package; `SocialName` lives with the other domain types
+so the site data does not have to import from a component.
 
 Cream and the page's ivory are within 1% of each other in luminance, so the
 footer takes a hairline gold top border; without it the field would not read as

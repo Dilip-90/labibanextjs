@@ -324,7 +324,6 @@ const bn: Dictionary = {
     contactUs: "যোগাযোগ",
     aboutUs: "আমাদের সম্পর্কে",
     rights: "সর্বস্বত্ব সংরক্ষিত।",
-    paymentsTitle: "আমরা গ্রহণ করি",
     legal: "নীতিমালা",
     followUs: "আমাদের অনুসরণ করুন",
   },

@@ -3,6 +3,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { SocialIcon } from "@/components/ui/SocialIcon";
 import { footerHelpLinks, footerLegalLinks, footerShopLinks } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
@@ -10,11 +11,22 @@ import { site } from "@/lib/site";
 
 const categories = getCategories();
 
+const categoryLinks = categories.flatMap((category) =>
+  category.subcategories.map((sub) => ({
+    key: `${category.slug}-${sub.slug}`,
+    to: `/category/${category.slug}/${sub.slug}`,
+    name: sub.name,
+  })),
+);
+
 /*
- * Two fields: a warm cream one carrying the link columns, and a dark bar
- * beneath it for the copyright and payment methods. Keeping the body light
- * means footer copy is read at the same contrast as the rest of the page
- * rather than as pale text on black.
+ * Two fields: a warm cream one carrying the brand block and four link columns,
+ * and a dark bar beneath it for the centred copyright.
+ *
+ * The link columns stack on a phone, pair up from `sm`, run as a row of four
+ * beneath the brand block from `lg`, and join it on one line at `xl`. The
+ * separating rules only appear at `xl`, because at narrower widths they would
+ * cut across a wrapped row.
  */
 export default function Footer() {
   const { t, locale, path } = useI18n();
@@ -24,11 +36,11 @@ export default function Footer() {
     <footer>
       <div className="border-t border-gold-200/60 bg-cream text-ink-700">
         <div className="container-lx py-section-sm">
-          <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-0">
-            {/* Brand and contact */}
-            <div className="lg:pe-10">
+          <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.4fr_1fr_1.1fr_1fr_1fr] xl:gap-x-0">
+            {/* Brand, contact and social */}
+            <div className="sm:col-span-2 lg:col-span-4 xl:col-span-1 xl:pe-10">
               <Logo size={64} />
-              <p className="body-sm mt-5 max-w-xs">{t.meta.homeDescription}</p>
+              <p className="body-sm mt-5 max-w-sm">{t.meta.homeDescription}</p>
 
               <ul className="mt-6 space-y-3 text-[0.95rem]">
                 <ContactRow icon={<Phone className="h-4 w-4" aria-hidden />}>
@@ -52,10 +64,30 @@ export default function Footer() {
                   {site.address}
                 </ContactRow>
               </ul>
+
+              <p className="eyebrow mb-3 mt-7 text-[0.8rem] text-ink-900">
+                {t.footer.followUs}
+              </p>
+              <ul className="flex flex-wrap items-center gap-3">
+                {site.socials.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      title={social.label}
+                      className="grid h-11 w-11 place-items-center rounded-full bg-gold-500 text-ink-900 transition-colors duration-250 hover:bg-ink-900 hover:text-gold-400"
+                    >
+                      <SocialIcon name={social.icon} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Shop */}
-            <FooterColumn title={t.footer.shop} ruled>
+            {/* Link columns */}
+            <FooterColumn title={t.footer.shop}>
               {footerShopLinks.map((item) => (
                 <FooterLink key={item.path} to={path(item.path)}>
                   {t.nav[item.labelKey]}
@@ -63,58 +95,29 @@ export default function Footer() {
               ))}
             </FooterColumn>
 
-            {/* Categories */}
-            <FooterColumn title={t.footer.categories} ruled>
-              {categories.flatMap((category) =>
-                category.subcategories.map((sub) => (
-                  <FooterLink
-                    key={`${category.slug}-${sub.slug}`}
-                    to={path(`/category/${category.slug}/${sub.slug}`)}
-                  >
-                    {sub.name[locale]}
-                  </FooterLink>
-                )),
-              )}
+            <FooterColumn title={t.footer.categories}>
+              {categoryLinks.map((item) => (
+                <FooterLink key={item.key} to={path(item.to)}>
+                  {item.name[locale]}
+                </FooterLink>
+              ))}
             </FooterColumn>
 
-            {/* Help, policies and social */}
-            <div className="lg:border-s lg:border-gold-200/70 lg:ps-10">
-              <FooterColumn title={t.footer.help}>
-                {footerHelpLinks.map((item) => (
-                  <FooterLink key={item.path} to={path(item.path)}>
-                    {t.nav[item.labelKey]}
-                  </FooterLink>
-                ))}
-              </FooterColumn>
+            <FooterColumn title={t.footer.help}>
+              {footerHelpLinks.map((item) => (
+                <FooterLink key={item.path} to={path(item.path)}>
+                  {t.nav[item.labelKey]}
+                </FooterLink>
+              ))}
+            </FooterColumn>
 
-              <div className="mt-8">
-                <FooterColumn title={t.footer.legal}>
-                  {footerLegalLinks.map((item) => (
-                    <FooterLink key={item.path} to={path(item.path)}>
-                      {t.nav[item.labelKey]}
-                    </FooterLink>
-                  ))}
-                </FooterColumn>
-              </div>
-
-              <p className="eyebrow mb-3 mt-8 text-[0.8rem] text-ink-900">
-                {t.footer.followUs}
-              </p>
-              <ul className="flex flex-wrap gap-2.5">
-                {site.socials.map((social) => (
-                  <li key={social.label}>
-                    <a
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center rounded-xs bg-gold-500 px-4 font-label text-[0.82rem] font-semibold text-ink-900 transition-colors hover:bg-gold-400 sm:h-10"
-                    >
-                      {social.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <FooterColumn title={t.footer.legal}>
+              {footerLegalLinks.map((item) => (
+                <FooterLink key={item.path} to={path(item.path)}>
+                  {t.nav[item.labelKey]}
+                </FooterLink>
+              ))}
+            </FooterColumn>
           </div>
         </div>
       </div>
@@ -122,25 +125,9 @@ export default function Footer() {
       {/* Dark bar */}
       <div className="bg-ink-900 text-ivory">
         <div className="container-lx">
-          <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[0.9rem] text-ivory/85">
-              © {year} {site.name}. {t.footer.rights}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-label text-[0.8rem] font-semibold uppercase tracking-wider2 text-ivory/70">
-                {t.footer.paymentsTitle}
-              </span>
-              {site.paymentMethods.map((method) => (
-                <span
-                  key={method}
-                  className="rounded-xs border border-ivory/25 px-2.5 py-1 font-label text-[0.8rem] font-medium text-ivory/90"
-                >
-                  {method}
-                </span>
-              ))}
-            </div>
-          </div>
+          <p className="py-6 text-center text-[0.9rem] text-ivory/85">
+            © {year} {site.name}. {t.footer.rights}
+          </p>
         </div>
       </div>
     </footer>
@@ -164,19 +151,18 @@ function ContactRow({
   );
 }
 
+/* Every link column is laid out identically, with the separating rule drawn
+   only where the row is guaranteed to be a single line. */
 function FooterColumn({
   title,
-  ruled = false,
   children,
 }: {
   title: string;
-  /** Draws the column separator seen between the middle columns. */
-  ruled?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className={ruled ? "lg:border-s lg:border-gold-200/70 lg:px-10" : undefined}>
-      <p className="eyebrow mb-4 text-[0.8rem] text-ink-900">{title}</p>
+    <div className="xl:border-s xl:border-gold-200/70 xl:px-8">
+      <h2 className="eyebrow mb-4 text-[0.8rem] text-ink-900">{title}</h2>
       <ul className="space-y-2.5">{children}</ul>
     </div>
   );
