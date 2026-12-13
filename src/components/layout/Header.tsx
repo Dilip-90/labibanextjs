@@ -86,7 +86,9 @@ export default function Header() {
             <div
               className={cn(
                 "flex items-center gap-4 transition-all duration-400 ease-premium lg:gap-10",
-                scrolled ? "h-[68px] lg:h-[76px]" : "h-[76px] lg:h-[92px]",
+                /* Tall enough to clear the mark with air around it: the row
+                   has to grow with the logo or the two would touch. */
+                scrolled ? "h-[74px] lg:h-[84px]" : "h-[84px] lg:h-[104px]",
               )}
             >
               <IconButton
@@ -100,7 +102,7 @@ export default function Header() {
               </IconButton>
 
               <div className="shrink-0">
-                <Logo size={scrolled ? 58 : 72} sizeSm={scrolled ? 46 : 54} priority />
+                <Logo size={scrolled ? 68 : 86} sizeSm={scrolled ? 54 : 64} priority />
               </div>
 
               {/* The search bar takes all the room between the mark and the

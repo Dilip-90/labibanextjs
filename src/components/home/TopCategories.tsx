@@ -47,14 +47,14 @@ export default function TopCategories() {
   const { t, locale, path, f } = useI18n();
 
   return (
-    <section className="bg-gold-50/60 py-section">
+    <section className="bg-gold-50/60 py-section-sm">
       <div className="container-lx">
         <SectionHeading
           title={t.home.topCategoriesTitle}
           text={t.home.topCategoriesText}
         />
 
-        <StaggerGroup className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+        <StaggerGroup className="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           {tiles.map((tile) => (
             <StaggerItem key={tile.key}>
               <Link
