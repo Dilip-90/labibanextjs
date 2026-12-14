@@ -23,6 +23,7 @@ const en = {
     skipToContent: "Skip to content",
     viewAll: "View all",
     viewMore: "View more",
+    whatsappChat: "Chat on WhatsApp",
     browseRanges: "Shop by category",
     shopWomen: "Shop Women",
     shopMen: "Shop Men",
@@ -343,7 +344,7 @@ const en = {
   },
 
   footer: {
-    tagline: "Abayas, maxi dresses, kolos and kurtis for women and men. Sizes XS to 3XL.",
+    tagline: "Abayas, maxi dresses, kolos, kurtis, panjabi, shirts and loungewear for women and men. Sizes XS to 3XL, with delivery across the Gulf and Bangladesh.",
     getInTouch: "Get in touch",
     quickLinks: "Quick links",
     shop: "Shop",

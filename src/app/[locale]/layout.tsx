@@ -14,6 +14,7 @@ import "../globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/layout/CartDrawer";
+import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { AuthProvider } from "@/context/AuthProvider";
 import { StoreProvider } from "@/context/StoreProvider";
@@ -177,6 +178,7 @@ export default async function LocaleLayout({
             <main id="main">{children}</main>
             <Footer />
             <CartDrawer />
+            <WhatsAppButton />
           </StoreProvider>
           </AuthProvider>
         </LocaleProvider>

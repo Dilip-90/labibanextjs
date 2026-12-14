@@ -279,14 +279,29 @@ not hold them, and renders nothing until asked for, so a collapsed column costs
 a screen reader nothing. The shop column drops the category rows for Women and
 Men, which its own links already name.
 
-The brand blurb is capped at two and a half lines by `.clamp-2-5`, with the
-half line faded out rather than cut. The line itself is `footer.tagline`,
-written short for the slot rather than borrowed from the page description,
-which ran to four lines and was cut mid-sentence. It is measured at every
-breakpoint in all three languages; four columns at `lg` left each about 210px,
-too narrow for it, so the row pairs up until `xl`.
+The brand blurb is `footer.tagline`, capped at two and a half lines by
+`.clamp-2-5` with the half line faded rather than cut. The cap is deliberate:
+the line is longer than the slot, and the fade is what makes that read as a
+decision rather than a bug. The brand column is the widest of the four and
+`Follow us` sits 36px below the blurb, so the fade has room to finish instead
+of running into the next heading. At `lg` four columns would leave each about
+210px, where only a few words would show, so the row pairs up until `xl`.
 
 Opening hours are on the contact page, not in the footer.
+
+### The floating WhatsApp button
+
+Fixed to the trailing edge — the right in English and Bengali, the left in
+Arabic — at `z-40`, so it sits under the cart drawer and any modal and never
+covers a dialog. The safe-area inset keeps it clear of the home indicator on a
+phone, and what it sits over is checked by sampling its whole footprint at the
+bottom of the page: nothing readable is underneath it at any width.
+
+Its green is WhatsApp's darker brand green, `#128C7E`, not the bright
+`#25D366`. A white glyph on the bright green measures 1.98:1, under the 3:1 a
+meaningful icon needs; on this one it measures 4.14:1, and the button is still
+recognisably WhatsApp. `site.whatsapp` feeds both the button and the footer
+row, so the shop never offers two WhatsApp numbers.
 
 WhatsApp is not among the social links: it is a way of reaching the shop, not
 of following it, so it sits with the other contact routes under "Get in touch".

@@ -21,7 +21,12 @@ export const site = {
     { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/" },
     { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/" },
   ] satisfies { label: string; icon: SocialName; href: string }[],
-  whatsapp: "https://wa.me/8801700112233",
+  /* The WhatsApp line, shown on the floating button and in the footer, so the
+     shop never offers two different numbers for the same channel. */
+  whatsapp: {
+    display: "+1 (800) 555-0142",
+    href: "https://wa.me/18005550142",
+  },
 };
 
 export const PRODUCTS_PER_PAGE = 9;

@@ -90,20 +90,22 @@ export default function Footer() {
         <div className="container-lx">
           <NewsletterSignup />
 
-          {/* Four across from `xl`. At `lg` four columns leave each about
-              210px, which is too narrow for the brand line to read inside its
-              two-and-a-half line cap, so the row pairs up until there is room. */}
-          <div className="grid gap-x-10 gap-y-12 py-section-sm sm:grid-cols-2 xl:grid-cols-4">
+          {/* Four across from `xl`, the brand column widest of them, so the
+              most of the brand line fits inside its cap. At `lg` four columns
+              leave each about 210px, where only a few words would show, so the
+              row pairs up until there is room. */}
+          <div className="grid gap-x-10 gap-y-12 py-section-sm sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
             {/* 1 — brand */}
             <div>
               <Logo size={84} />
-              {/* Written short so it reads whole inside the two-and-a-half
-                  line cap, rather than being cut off by it. */}
-              <p className="body-sm clamp-2-5 mt-5 max-w-sm">
+              {/* Two and a half lines, the half faded rather than cut.
+                  Follow us sits well clear of it, so the fade has room to
+                  finish instead of running into the next heading. */}
+              <p className="body-sm clamp-2-5 mt-5 max-w-md">
                 {t.footer.tagline}
               </p>
 
-              <p className="eyebrow mb-3 mt-6 text-[0.8rem] text-ink-900">
+              <p className="eyebrow mb-3 mt-9 text-[0.8rem] text-ink-900">
                 {t.footer.followUs}
               </p>
               <ul className="flex flex-wrap items-center gap-2.5">
@@ -158,13 +160,13 @@ export default function Footer() {
                 </ContactRow>
                 <ContactRow icon={<MessageCircle className="h-4 w-4" aria-hidden />} title="WhatsApp">
                   <a
-                    href={site.whatsapp}
+                    href={site.whatsapp.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="transition-colors hover:text-gold-700"
                     dir="ltr"
                   >
-                    {site.phone}
+                    {site.whatsapp.display}
                   </a>
                 </ContactRow>
               </ul>
