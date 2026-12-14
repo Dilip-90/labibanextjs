@@ -440,13 +440,19 @@
   .field-label {
     @apply block font-label text-[0.8rem] uppercase tracking-wider2 font-semibold text-ink-700;
   }
-  /* Exactly two and a half lines, the half faded rather than cut, so a blurb
-     is capped without the hard edge reading as a bug. */
-  .clamp-2-5 {
-    max-height: calc(2.5 * 1.7em);
+  /* Capped at whole lines, with an ellipsis if there is more.
+     A half-line cap was tried first and cannot be made to look right: cutting
+     at 2.5 lines slices the third line's letters through the middle, and no
+     amount of fading stops sliced letters reading as text colliding with
+     whatever sits below. Clamping to whole lines ends the text on its own
+     baseline, so the block is a clean rectangle and the heading under it has
+     unambiguous space. */
+  .clamp-lines {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
   }
 
   .field-hint { @apply text-[0.85rem] leading-[1.55] text-ink-500; }

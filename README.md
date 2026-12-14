@@ -279,13 +279,20 @@ not hold them, and renders nothing until asked for, so a collapsed column costs
 a screen reader nothing. The shop column drops the category rows for Women and
 Men, which its own links already name.
 
-The brand blurb is `footer.tagline`, capped at two and a half lines by
-`.clamp-2-5` with the half line faded rather than cut. The cap is deliberate:
-the line is longer than the slot, and the fade is what makes that read as a
-decision rather than a bug. The brand column is the widest of the four and
-`Follow us` sits 36px below the blurb, so the fade has room to finish instead
-of running into the next heading. At `lg` four columns would leave each about
-210px, where only a few words would show, so the row pairs up until `xl`.
+The brand blurb is `footer.tagline`, capped at whole lines by `.clamp-lines`,
+with an ellipsis if there is more.
+
+A half-line cap was tried first and cannot be made to look right. Cutting at
+two and a half lines slices the third line's letters through the middle, and
+no amount of fading stops sliced letters reading as text colliding with the
+heading below — which is exactly how it was reported. Clamping to whole lines
+ends the text on its own baseline, so the block is a clean rectangle. There
+are three lines, `Follow us` sits 36px under them, and at the widths the brand
+column actually takes the whole sentence fits.
+
+The brand column is the widest of the four. At `lg` four columns would leave
+each about 210px, where only a few words would show, so the row pairs up until
+`xl`.
 
 Opening hours are on the contact page, not in the footer.
 

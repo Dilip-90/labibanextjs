@@ -98,10 +98,10 @@ export default function Footer() {
             {/* 1 — brand */}
             <div>
               <Logo size={84} />
-              {/* Two and a half lines, the half faded rather than cut.
-                  Follow us sits well clear of it, so the fade has room to
-                  finish instead of running into the next heading. */}
-              <p className="body-sm clamp-2-5 mt-5 max-w-md">
+              {/* Whole lines only — see `.clamp-lines`. At the widths the
+                  brand column actually takes, the line fits in three and is
+                  shown in full; anything longer ends with an ellipsis. */}
+              <p className="body-sm clamp-lines mt-5 max-w-md">
                 {t.footer.tagline}
               </p>
 
