@@ -321,6 +321,9 @@ const en = {
     address: "Address",
     hours: "Opening hours",
     followUs: "Follow us",
+    findUs: "Find us",
+    openInMaps: "Open in Google Maps",
+    mapTitle: "Map showing the Labiba Fashion store",
     formTitle: "Send an enquiry",
     name: "Full name",
     emailField: "Email address",
@@ -340,6 +343,7 @@ const en = {
   },
 
   footer: {
+    tagline: "Abayas, maxi dresses, kolos and kurtis for women and men. Sizes XS to 3XL.",
     getInTouch: "Get in touch",
     quickLinks: "Quick links",
     shop: "Shop",

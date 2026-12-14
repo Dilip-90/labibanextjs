@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Mail, MapPin, MessageCircle, Phone, Plus } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import NewsletterSignup from "@/components/home/NewsletterSignup";
@@ -90,13 +90,17 @@ export default function Footer() {
         <div className="container-lx">
           <NewsletterSignup />
 
-          <div className="grid gap-x-10 gap-y-12 py-section-sm sm:grid-cols-2 lg:grid-cols-4">
+          {/* Four across from `xl`. At `lg` four columns leave each about
+              210px, which is too narrow for the brand line to read inside its
+              two-and-a-half line cap, so the row pairs up until there is room. */}
+          <div className="grid gap-x-10 gap-y-12 py-section-sm sm:grid-cols-2 xl:grid-cols-4">
             {/* 1 — brand */}
             <div>
               <Logo size={84} />
-              {/* Two and a half lines, capped in the stylesheet. */}
+              {/* Written short so it reads whole inside the two-and-a-half
+                  line cap, rather than being cut off by it. */}
               <p className="body-sm clamp-2-5 mt-5 max-w-sm">
-                {t.meta.homeDescription}
+                {t.footer.tagline}
               </p>
 
               <p className="eyebrow mb-3 mt-6 text-[0.8rem] text-ink-900">
@@ -162,9 +166,6 @@ export default function Footer() {
                   >
                     {site.phone}
                   </a>
-                </ContactRow>
-                <ContactRow icon={<Clock className="h-4 w-4" aria-hidden />} title={t.contact.hours}>
-                  {site.hours[locale]}
                 </ContactRow>
               </ul>
             </div>

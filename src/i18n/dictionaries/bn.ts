@@ -323,6 +323,9 @@ const bn: Dictionary = {
     address: "ঠিকানা",
     hours: "খোলার সময়",
     followUs: "আমাদের অনুসরণ করুন",
+    findUs: "আমাদের অবস্থান",
+    openInMaps: "গুগল ম্যাপসে খুলুন",
+    mapTitle: "লাবিবা ফ্যাশন স্টোরের অবস্থানের মানচিত্র",
     formTitle: "প্রশ্ন পাঠান",
     name: "পুরো নাম",
     emailField: "ইমেইল",
@@ -342,6 +345,7 @@ const bn: Dictionary = {
   },
 
   footer: {
+    tagline: "নারী ও পুরুষের জন্য আবায়া, ম্যাক্সি, কলস ও কুর্তি। XS থেকে 3XL সাইজ।",
     getInTouch: "যোগাযোগ করুন",
     quickLinks: "দ্রুত লিংক",
     shop: "শপ",

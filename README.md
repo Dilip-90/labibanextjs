@@ -280,7 +280,13 @@ a screen reader nothing. The shop column drops the category rows for Women and
 Men, which its own links already name.
 
 The brand blurb is capped at two and a half lines by `.clamp-2-5`, with the
-half line faded out rather than cut, so the cap does not read as a bug.
+half line faded out rather than cut. The line itself is `footer.tagline`,
+written short for the slot rather than borrowed from the page description,
+which ran to four lines and was cut mid-sentence. It is measured at every
+breakpoint in all three languages; four columns at `lg` left each about 210px,
+too narrow for it, so the row pairs up until `xl`.
+
+Opening hours are on the contact page, not in the footer.
 
 WhatsApp is not among the social links: it is a way of reaching the shop, not
 of following it, so it sits with the other contact routes under "Get in touch".
@@ -412,6 +418,19 @@ preference is published through `useSyncExternalStore` with a server snapshot of
 render therefore matches the server, and the subscription immediately settles
 each element on its final position instead of animating it there. Under reduced
 motion the travel is dropped and only a short fade is left.
+
+## The map
+
+The contact page carries a Google Maps frame, from
+`https://www.google.com/maps?q=LAT,LNG&z=17&output=embed` — the frame Google
+serves without an API key. `hl` follows the active locale, so the labels are
+in the reader's language, and the frame has a `title`, because an untitled
+iframe is an unlabelled landmark. The link beside it opens the plain map URL,
+for anyone who would rather have directions.
+
+> The pin is at 24.642135, 46.7148212 — central Riyadh. `site.address` and
+> `site.phone` still describe a Dhaka address and a Bangladeshi number, so the
+> written address and the map do not currently agree.
 
 ## Accessibility and responsiveness
 

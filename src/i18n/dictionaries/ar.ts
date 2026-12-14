@@ -323,6 +323,9 @@ const ar: Dictionary = {
     address: "العنوان",
     hours: "ساعات العمل",
     followUs: "تابعنا",
+    findUs: "موقعنا",
+    openInMaps: "افتح في خرائط جوجل",
+    mapTitle: "خريطة توضح موقع متجر لبيبة فاشن",
     formTitle: "أرسل استفساراً",
     name: "الاسم الكامل",
     emailField: "البريد الإلكتروني",
@@ -342,6 +345,7 @@ const ar: Dictionary = {
   },
 
   footer: {
+    tagline: "عبايات وفساتين طويلة وكلوس وكورتي للنساء والرجال. مقاسات من XS إلى 3XL.",
     getInTouch: "تواصل معنا",
     quickLinks: "روابط سريعة",
     shop: "المتجر",
