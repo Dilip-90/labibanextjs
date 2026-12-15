@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, MapPin, MessageCircle, Phone, Plus } from "lucide-react";
+import { Mail, MapPin, Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import NewsletterSignup from "@/components/home/NewsletterSignup";
@@ -14,30 +14,34 @@ import {
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import type { Localized } from "@/i18n/config";
+import { pick } from "@/i18n/config";
 
 /** No column shows more than this before it offers the rest. */
 const ROWS = 6;
 
 type Row = { key: string; to: string; label?: string; labelKey?: string; name?: Localized };
 
-const categories = getCategories();
+/* The ranges, then everything inside them. */
+function buildCategoryRows(): Row[] {
+  const categories = getCategories();
 
-/* The ranges, then everything inside them. Built once; the data is static. */
-const categoryRows: Row[] = [
-  ...categories.map((category) => ({
-    key: `c-${category.slug}`,
-    to: `/category/${category.slug}`,
-    name: category.name,
-  })),
-  ...categories.flatMap((category) =>
-    category.subcategories.map((sub) => ({
-      key: `s-${category.slug}-${sub.slug}`,
-      to: `/category/${category.slug}/${sub.slug}`,
-      name: sub.name,
+  return [
+    ...categories.map((category) => ({
+      key: `c-${category.slug}`,
+      to: `/category/${category.slug}`,
+      name: category.name,
     })),
-  ),
-];
+    ...categories.flatMap((category) =>
+      category.subcategories.map((sub) => ({
+        key: `s-${category.slug}-${sub.slug}`,
+        to: `/category/${category.slug}/${sub.slug}`,
+        name: sub.name,
+      })),
+    ),
+  ];
+}
 
 /*
  * Four columns: the brand, two link lists and the contact details. Each list
@@ -50,6 +54,7 @@ const categoryRows: Row[] = [
 export default function Footer() {
   const { t, locale, path } = useI18n();
   const year = new Date().getFullYear();
+  const categoryRows = buildCategoryRows();
 
   /* The shop list already names the two ranges, so the category rows for them
      are dropped rather than listed a second time. */
@@ -79,7 +84,7 @@ export default function Footer() {
 
   const label = (row: Row) =>
     row.name
-      ? row.name[locale]
+      ? pick(row.name, locale)
       : row.labelKey
         ? t.nav[row.labelKey as keyof typeof t.nav]
         : (row.label ?? "");
@@ -101,11 +106,11 @@ export default function Footer() {
               {/* Whole lines only — see `.clamp-lines`. At the widths the
                   brand column actually takes, the line fits in three and is
                   shown in full; anything longer ends with an ellipsis. */}
-              <p className="body-sm clamp-lines mt-5 max-w-md">
+              <p className="clamp-lines mt-5 max-w-md text-[1rem] leading-[1.7] text-ink-600">
                 {t.footer.tagline}
               </p>
 
-              <p className="eyebrow mb-3 mt-9 text-[0.8rem] text-ink-900">
+              <p className="eyebrow mb-3 mt-9 text-[1rem] text-ink-900">
                 {t.footer.followUs}
               </p>
               <ul className="flex flex-wrap items-center gap-2.5">
@@ -117,7 +122,7 @@ export default function Footer() {
                       rel="noopener noreferrer"
                       aria-label={social.label}
                       title={social.label}
-                      className="grid h-11 w-11 place-items-center rounded-full bg-gold-500 text-ink-900 transition-colors duration-250 hover:bg-ink-900 hover:text-gold-400"
+                      className="grid h-11 w-11 place-items-center rounded-full bg-gold-600 text-white transition-colors duration-250 hover:bg-ink-900 hover:text-white"
                     >
                       <SocialIcon name={social.icon} />
                     </a>
@@ -134,10 +139,10 @@ export default function Footer() {
 
             {/* 4 — get in touch */}
             <div>
-              <h2 className="eyebrow mb-4 text-[0.8rem] text-ink-900">
+              <h2 className="eyebrow mb-4 text-[1rem] text-ink-900">
                 {t.footer.getInTouch}
               </h2>
-              <ul className="space-y-3.5 text-[0.95rem]">
+              <ul className="space-y-3.5 text-[1rem]">
                 <ContactRow icon={<MapPin className="h-4 w-4" aria-hidden />} title={t.contact.address}>
                   {site.address}
                 </ContactRow>
@@ -158,7 +163,13 @@ export default function Footer() {
                     {site.email}
                   </a>
                 </ContactRow>
-                <ContactRow icon={<MessageCircle className="h-4 w-4" aria-hidden />} title="WhatsApp">
+                {/* The real mark in WhatsApp's own green, so the channel is
+                    recognisable at a glance. */}
+                <ContactRow
+                  icon={<SocialIcon name="whatsapp" className="h-4 w-4" />}
+                  iconClassName="bg-[#25D366] text-white"
+                  title="WhatsApp"
+                >
                   <a
                     href={site.whatsapp.href}
                     target="_blank"
@@ -175,10 +186,10 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Dark bar */}
-      <div className="bg-ink-900 text-ivory">
+      {/* Closing bar, on the brand gold */}
+      <div className="bg-gold-500 text-ink-900">
         <div className="container-lx">
-          <p className="py-6 text-center text-[0.9rem] text-ivory/85">
+          <p className="py-6 text-center text-[0.95rem] text-ink-900/85">
             © {year} {site.name}. {t.footer.rights}
           </p>
         </div>
@@ -189,16 +200,24 @@ export default function Footer() {
 
 function ContactRow({
   icon,
+  iconClassName,
   title,
   children,
 }: {
   icon: React.ReactNode;
+  /** Overrides the gold disc, for a channel with a colour of its own. */
+  iconClassName?: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-500 text-ink-900">
+      <span
+        className={cn(
+          "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-500 text-ink-900",
+          iconClassName,
+        )}
+      >
         {icon}
       </span>
       <span className="min-w-0">
@@ -232,13 +251,13 @@ function FooterColumn({
 
   return (
     <div>
-      <h2 className="eyebrow mb-4 text-[0.8rem] text-ink-900">{title}</h2>
+      <h2 className="eyebrow mb-4 text-[1rem] text-ink-900">{title}</h2>
       <ul className="space-y-2.5">
         {shown.map((row) => (
           <li key={row.key}>
             <Link
               href={path(row.to)}
-              className="inline-block py-0.5 text-[0.975rem] transition-colors hover:text-gold-700"
+              className="inline-block py-0.5 text-[1rem] transition-colors hover:text-gold-700"
             >
               {render(row)}
             </Link>

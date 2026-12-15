@@ -11,7 +11,7 @@ function Rail({ title, products }: { title: string; products: Product[] }) {
   if (products.length === 0) return null;
 
   return (
-    <section className="container-lx py-section-sm">
+    <section className="container-lx py-section">
       <SectionHeading title={title} align="start" />
       <div className="no-scrollbar mt-8 flex gap-5 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible lg:grid-cols-4">
         {products.map((product) => (

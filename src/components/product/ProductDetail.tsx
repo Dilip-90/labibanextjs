@@ -27,6 +27,7 @@ import {
 import { FREE_SHIPPING_THRESHOLD, deliveryMethods } from "@/lib/services/orders";
 import type { Product, Size } from "@/types";
 import { cn } from "@/lib/utils";
+import { pick } from "@/i18n/config";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const { t, f, locale, path, money } = useI18n();
@@ -123,7 +124,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           ...(category
             ? [
                 {
-                  label: category.name[locale],
+                  label: pick(category.name, locale),
                   to: `/category/${category.slug}`,
                 },
               ]
@@ -131,25 +132,25 @@ export default function ProductDetail({ product }: { product: Product }) {
           ...(subcategory && category
             ? [
                 {
-                  label: subcategory.name[locale],
+                  label: pick(subcategory.name, locale),
                   to: `/category/${category.slug}/${subcategory.slug}`,
                 },
               ]
             : []),
-          { label: product.name[locale] },
+          { label: pick(product.name, locale) },
         ]}
       />
 
       <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
         <ProductImageGallery
           images={product.images}
-          alt={product.name[locale]}
+          alt={pick(product.name, locale)}
           index={imageIndex}
           onIndexChange={setPickedImage}
         />
 
         <div className="flex flex-col">
-          <h1 className="heading-md">{product.name[locale]}</h1>
+          <h1 className="heading-md">{pick(product.name, locale)}</h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
             <ProductRating rating={product.rating} count={product.reviewCount} />
@@ -166,7 +167,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             className="mt-5"
           />
 
-          <p className="body-base mt-5">{product.shortDescription[locale]}</p>
+          <p className="body-base mt-5">{pick(product.shortDescription, locale)}</p>
 
           {/* Stock state */}
           <div className="mt-5">
@@ -290,7 +291,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             <li className="flex items-start gap-3 text-[0.9rem] text-ink-600">
               <Truck className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" aria-hidden />
               <span>
-                {deliveryMethods[0].description[locale]} ·{" "}
+                {pick(deliveryMethods[0].description, locale)} ·{" "}
                 {f(t.cart.freeShippingNote, {
                   amount: money(FREE_SHIPPING_THRESHOLD),
                 })}

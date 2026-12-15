@@ -9,8 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { effectivePrice, getCategories, searchProducts } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
-
-const categories = getCategories();
+import { pick } from "@/i18n/config";
 
 /** What the query is limited to. `kind` decides which filter the shop applies. */
 type Scope =
@@ -39,6 +38,8 @@ export default function HeaderSearch({ className }: { className?: string }) {
      the ids have to be unique or `aria-controls` points at two elements. */
   const hitsId = `${useId()}-hits`;
 
+  const categories = getCategories();
+
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>({ kind: "all" });
   const [open, setOpen] = useState(false);
@@ -48,7 +49,8 @@ export default function HeaderSearch({ className }: { className?: string }) {
 
   const trimmed = query.trim();
 
-  /* The catalogue is bundled, so matching runs locally with no request. */
+  /* The catalogue is already in the page, so matching runs locally with no
+     request of its own. */
   const hits = useMemo(
     () => (trimmed.length < 2 ? [] : searchProducts(trimmed).slice(0, 6)),
     [trimmed],
@@ -85,10 +87,12 @@ export default function HeaderSearch({ className }: { className?: string }) {
       (c) => c.slug === (scope.kind === "category" ? scope.slug : scope.categorySlug),
     );
     if (!category) return t.nav.allCategories;
-    if (scope.kind === "category") return category.name[locale];
+    if (scope.kind === "category") return pick(category.name, locale);
     return (
-      category.subcategories.find((s) => s.slug === scope.slug)?.name[locale] ??
-      category.name[locale]
+      pick(
+        category.subcategories.find((s) => s.slug === scope.slug)?.name ?? category.name,
+        locale,
+      )
     );
   })();
 
@@ -163,7 +167,7 @@ export default function HeaderSearch({ className }: { className?: string }) {
                       onClick={() => choose({ kind: "category", slug: category.slug })}
                       strong
                     >
-                      {category.name[locale]}
+                      {pick(category.name, locale)}
                     </ScopeRow>
                     {category.subcategories.map((sub) => (
                       <ScopeRow
@@ -182,7 +186,7 @@ export default function HeaderSearch({ className }: { className?: string }) {
                           })
                         }
                       >
-                        {sub.name[locale]}
+                        {pick(sub.name, locale)}
                       </ScopeRow>
                     ))}
                   </div>
@@ -213,12 +217,15 @@ export default function HeaderSearch({ className }: { className?: string }) {
           className="min-w-0 flex-1 bg-transparent px-3 text-base text-ink-900 placeholder:text-ink-400 focus:outline-none sm:px-4"
         />
 
+        {/* The glyph alone, on the brand gold. The word said nothing the
+            magnifier does not, and dropping it gives the field the width
+            back. The label is still there for screen readers. */}
         <button
           type="submit"
-          className="flex shrink-0 items-center gap-2 rounded-e-xs bg-ink-900 px-4 font-label text-[0.8125rem] font-semibold uppercase tracking-wider2 text-ivory transition-colors hover:bg-gold-500 hover:text-ink-900 sm:px-6"
+          aria-label={t.nav.search}
+          className="flex shrink-0 items-center justify-center rounded-e-xs bg-gold-500 px-5 text-ink-900 transition-colors hover:bg-ink-900 hover:text-ivory sm:px-6"
         >
-          <Search className="h-4 w-4 sm:hidden" aria-hidden />
-          <span className="hidden sm:inline">{t.nav.search}</span>
+          <Search className="h-[1.15rem] w-[1.15rem]" aria-hidden />
         </button>
       </div>
 
@@ -262,7 +269,7 @@ export default function HeaderSearch({ className }: { className?: string }) {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-display text-[1rem] text-ink-900">
-                            {product.name[locale]}
+                            {pick(product.name, locale)}
                           </span>
                           <span className="mt-0.5 block font-label text-[0.8125rem] text-ink-500">
                             {money(effectivePrice(product))}

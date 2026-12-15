@@ -23,6 +23,7 @@ import {
   variantStock,
 } from "@/lib/services/products";
 import type { Product, Size } from "@/types";
+import { pick } from "@/i18n/config";
 
 export default function WishlistView() {
   const { t, f, locale, path } = useI18n();
@@ -90,7 +91,7 @@ export default function WishlistView() {
               >
                 <Image
                   src={product.images[0]}
-                  alt={product.name[locale]}
+                  alt={pick(product.name, locale)}
                   fill
                   sizes="128px"
                   className="object-cover"
@@ -102,7 +103,7 @@ export default function WishlistView() {
                   href={path(`/product/${product.slug}`)}
                   className="font-display text-[1.15rem] text-ink-900 transition-colors hover:text-gold-700"
                 >
-                  {product.name[locale]}
+                  {pick(product.name, locale)}
                 </Link>
                 <p className="mt-1 font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                   {t.product.sku}: {product.sku}
@@ -203,7 +204,7 @@ function MoveToCartModal({
     <Modal open onClose={onClose} title={t.wishlist.chooseOptions} size="sm">
       <p className="body-sm">{t.wishlist.chooseOptionsText}</p>
       <p className="mt-4 font-display text-[1.1rem] text-ink-900">
-        {product.name[locale]}
+        {pick(product.name, locale)}
       </p>
 
       <div className="mt-6 space-y-5">

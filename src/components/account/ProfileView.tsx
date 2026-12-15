@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/LocaleProvider";
 import type { AddressInput } from "@/lib/services/accounts";
 import { cn } from "@/lib/utils";
 import type { SavedAddress } from "@/types";
+import { pick } from "@/i18n/config";
 
 /* Personal details and the address book, on one page. */
 
@@ -49,7 +50,7 @@ function PersonalDetails() {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
   };
 
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
 
     const next: Record<string, string | undefined> = {};
@@ -63,7 +64,7 @@ function PersonalDetails() {
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
 
-    if (updateProfile(form)) setSaved(true);
+    if (await updateProfile(form)) setSaved(true);
   }
 
   return (
@@ -230,7 +231,7 @@ function AddressBook() {
                   <button
                     type="button"
                     onClick={() => {
-                      setDefaultAddress(entry.id);
+                      void setDefaultAddress(entry.id);
                       setNotice(t.addresses.saved);
                     }}
                     className="inline-flex min-h-11 items-center gap-1.5 px-2 text-[0.85rem] text-ink-600 transition-colors hover:text-gold-700 sm:min-h-0 sm:py-1"
@@ -244,7 +245,7 @@ function AddressBook() {
                   type="button"
                   onClick={() => {
                     if (window.confirm(t.addresses.deleteConfirm)) {
-                      deleteAddress(entry.id);
+                      void deleteAddress(entry.id);
                       setNotice(t.addresses.removed);
                     }
                   }}
@@ -308,7 +309,7 @@ function AddressForm({
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
 
     const next: Record<string, string | undefined> = {};
@@ -345,7 +346,7 @@ function AddressForm({
       isDefault: form.isDefault,
     };
 
-    if (saveAddress(payload, entry?.id)) onDone();
+    if (await saveAddress(payload, entry?.id)) onDone();
   }
 
   return (
@@ -418,7 +419,7 @@ function AddressForm({
         <Select
           label={t.addresses.country}
           placeholder={t.addresses.country}
-          options={countries.map((c) => ({ value: c.name.en, label: c.name[locale] }))}
+          options={countries.map((c) => ({ value: c.name.en, label: pick(c.name, locale) }))}
           value={form.country}
           onChange={set("country")}
           error={errors.country}

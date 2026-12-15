@@ -1,3 +1,4 @@
+import type { Localized } from "@/i18n/config";
 import type { FaqEntry, FaqGroup } from "@/types";
 
 /*
@@ -6,26 +7,38 @@ import type { FaqEntry, FaqGroup } from "@/types";
  * long as the delivery fees and coupon rules in lib/services/orders.ts do.
  */
 
-export const faqGroups: { id: FaqGroup; label: Record<"en" | "ar" | "bn", string> }[] = [
+export const faqGroups: { id: FaqGroup; label: Localized }[] = [
   {
     id: "orders",
-    label: { en: "Ordering", ar: "الطلب", bn: "অর্ডার" },
+    label: { en: "Ordering", ar: "الطلب", bn: "অর্ডার", ur: "آرڈر", hi: "ऑर्डर" },
   },
   {
     id: "delivery",
-    label: { en: "Delivery", ar: "التوصيل", bn: "ডেলিভারি" },
+    label: { en: "Delivery", ar: "التوصيل", bn: "ডেলিভারি", ur: "ترسیل", hi: "डिलीवरी" },
   },
   {
     id: "returns",
-    label: { en: "Returns", ar: "الإرجاع", bn: "ফেরত" },
+    label: { en: "Returns", ar: "الإرجاع", bn: "ফেরত", ur: "واپسی", hi: "वापसी" },
   },
   {
     id: "products",
-    label: { en: "Products & sizing", ar: "المنتجات والمقاسات", bn: "পণ্য ও মাপ" },
+    label: {
+      en: "Products & sizing",
+      ar: "المنتجات والمقاسات",
+      bn: "পণ্য ও মাপ",
+      ur: "مصنوعات اور سائز",
+      hi: "उत्पाद और साइज़",
+    },
   },
   {
     id: "account",
-    label: { en: "Your account", ar: "حسابك", bn: "আপনার অ্যাকাউন্ট" },
+    label: {
+      en: "Your account",
+      ar: "حسابك",
+      bn: "আপনার অ্যাকাউন্ট",
+      ur: "آپ کا اکاؤنٹ",
+      hi: "आपका खाता",
+    },
   },
 ];
 

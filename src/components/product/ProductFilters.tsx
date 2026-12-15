@@ -5,12 +5,10 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect } from "react";
 import { ColorSwatch } from "@/components/product/Selectors";
 import { useI18n } from "@/i18n/LocaleProvider";
-import { allColors, getCategories } from "@/lib/services/products";
-import { ALL_SIZES } from "@/data/products";
+import { getCategories, getColors, getSizes } from "@/lib/services/products";
 import type { ProductFilterState, Size } from "@/types";
 import { EASE_PREMIUM, cn } from "@/lib/utils";
-
-const categories = getCategories();
+import { pick } from "@/i18n/config";
 
 export type FilterPatch = Partial<ProductFilterState>;
 
@@ -83,6 +81,7 @@ export function ProductFilterPanel({
   lockedSubcategory,
 }: PanelProps) {
   const { t, locale, money } = useI18n();
+  const categories = getCategories();
 
   const toggleIn = <T,>(list: T[], value: T): T[] =>
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -91,7 +90,8 @@ export function ProductFilterPanel({
     .filter((c) => !lockedCategory || c.slug === lockedCategory)
     .flatMap((c) => c.subcategories.map((s) => ({ ...s, category: c.slug })));
 
-  const colourOptions = allColors.filter((c) => facets.colors.has(c.slug));
+  const colourOptions = getColors().filter((c) => facets.colors.has(c.slug));
+  const sizeOptions = getSizes().filter((size) => facets.sizes.has(size));
 
   return (
     <div>
@@ -113,7 +113,7 @@ export function ProductFilterPanel({
           {categories.map((category) => (
             <CheckRow
               key={category.slug}
-              label={category.name[locale]}
+              label={pick(category.name, locale)}
               checked={filters.categories.includes(category.slug)}
               onToggle={() =>
                 onChange({
@@ -130,7 +130,7 @@ export function ProductFilterPanel({
           {visibleSubcategories.map((sub) => (
             <CheckRow
               key={`${sub.category}-${sub.slug}`}
-              label={sub.name[locale]}
+              label={pick(sub.name, locale)}
               count={facets.subcategories.get(sub.slug)}
               checked={filters.subcategories.includes(sub.slug)}
               onToggle={() =>
@@ -196,7 +196,7 @@ export function ProductFilterPanel({
 
       <Group title={t.shop.size}>
         <div className="flex flex-wrap gap-2">
-          {ALL_SIZES.filter((size) => facets.sizes.has(size)).map((size) => {
+          {sizeOptions.map((size) => {
             const active = filters.sizes.includes(size);
             return (
               <button
@@ -266,6 +266,7 @@ export function ActiveFilterChips({
   bounds: { min: number; max: number };
 }) {
   const { t, locale, money } = useI18n();
+  const categories = getCategories();
 
   const chips: { key: string; label: string; clear: () => void }[] = [];
 
@@ -274,7 +275,7 @@ export function ActiveFilterChips({
     if (!category) return;
     chips.push({
       key: `cat-${slug}`,
-      label: category.name[locale],
+      label: pick(category.name, locale),
       clear: () =>
         onChange({ categories: filters.categories.filter((c) => c !== slug) }),
     });
@@ -287,7 +288,7 @@ export function ActiveFilterChips({
     if (!sub) return;
     chips.push({
       key: `sub-${slug}`,
-      label: sub.name[locale],
+      label: pick(sub.name, locale),
       clear: () =>
         onChange({
           subcategories: filters.subcategories.filter((s) => s !== slug),
@@ -304,11 +305,11 @@ export function ActiveFilterChips({
   });
 
   filters.colors.forEach((slug) => {
-    const color = allColors.find((c) => c.slug === slug);
+    const color = getColors().find((c) => c.slug === slug);
     if (!color) return;
     chips.push({
       key: `colour-${slug}`,
-      label: color.name[locale],
+      label: pick(color.name, locale),
       clear: () => onChange({ colors: filters.colors.filter((c) => c !== slug) }),
     });
   });

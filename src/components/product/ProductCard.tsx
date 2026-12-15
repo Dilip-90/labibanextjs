@@ -17,6 +17,7 @@ import {
 } from "@/lib/services/products";
 import type { Product } from "@/types";
 import { cn } from "@/lib/utils";
+import { pick } from "@/i18n/config";
 
 export default function ProductCard({
   product,
@@ -86,11 +87,11 @@ export default function ProductCard({
           a real pointer can leave them again; see globals.css. */}
       <article className="card card-hover group relative flex flex-col p-2.5 sm:p-3">
         <div className="media-frame">
-          <Link href={href} className="block" aria-label={product.name[locale]}>
+          <Link href={href} className="block" aria-label={pick(product.name, locale)}>
             <span className="relative block aspect-[4/5] w-full">
               <Image
                 src={image}
-                alt={product.name[locale]}
+                alt={pick(product.name, locale)}
                 fill
                 sizes={sizes}
                 priority={priority}
@@ -178,33 +179,40 @@ export default function ProductCard({
             href={href}
             className="font-display text-[1.2rem] font-medium leading-snug text-ink-900 transition-colors hover:text-gold-700"
           >
-            {product.name[locale]}
+            {pick(product.name, locale)}
           </Link>
 
-          <PriceDisplay
-            price={product.price}
-            salePrice={product.salePrice}
-            className="mt-2"
-          />
+          {/* Colours and price share one line — swatches on the leading edge,
+              price on the trailing one — which takes a whole row out of the
+              card and keeps a grid of them shallower. */}
+          <div className="mt-2.5 flex items-center justify-between gap-3">
+            {product.colors.length > 1 && (
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                {product.colors.slice(0, 4).map((color, index) => (
+                  <ColorSwatch
+                    key={color.slug}
+                    color={color}
+                    size="sm"
+                    selected={index === activeColor}
+                    onSelect={() => setActiveColor(index)}
+                  />
+                ))}
+                {product.colors.length > 4 && (
+                  <span className="font-label text-[0.82rem] text-ink-600">
+                    +{product.colors.length - 4}
+                  </span>
+                )}
+              </div>
+            )}
 
-          {product.colors.length > 1 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {product.colors.slice(0, 5).map((color, index) => (
-                <ColorSwatch
-                  key={color.slug}
-                  color={color}
-                  size="sm"
-                  selected={index === activeColor}
-                  onSelect={() => setActiveColor(index)}
-                />
-              ))}
-              {product.colors.length > 5 && (
-                <span className="font-label text-[0.82rem] text-ink-600">
-                  +{product.colors.length - 5}
-                </span>
-              )}
-            </div>
-          )}
+            {/* `ms-auto` holds the price on the trailing edge even when the
+                style comes in one colour and there are no swatches. */}
+            <PriceDisplay
+              price={product.price}
+              salePrice={product.salePrice}
+              className="ms-auto shrink-0 justify-end"
+            />
+          </div>
         </div>
       </article>
 

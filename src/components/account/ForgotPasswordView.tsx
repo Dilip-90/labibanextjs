@@ -4,63 +4,43 @@ import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
-import { useAuth } from "@/context/AuthProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
-import { MIN_PASSWORD_LENGTH } from "@/lib/services/accounts";
-import type { AuthFailure } from "@/types";
 
 /*
- * Stands in for the "reset your password" step that normally follows a link
- * emailed to the customer. There is no mail server here, so the customer
- * confirms their email address and sets the new password in one go.
+ * The first step of a password reset: the customer says which address to send
+ * the link to.
+ *
+ * It deliberately does not set a new password. Accounts and their password
+ * hashes are in the shop's database now, so letting anyone choose a new
+ * password by typing an email address would hand over any account to whoever
+ * knows the address. Issuing the link itself needs a single-use token and a
+ * mail server, neither of which exists yet, so this confirms the request and
+ * stops there.
+ *
+ * The answer never says whether the address has an account, which would
+ * otherwise let anyone test addresses against the shop.
  */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function ForgotPasswordView() {
   const { t, path } = useI18n();
-  const { resetPassword } = useAuth();
 
-  const [form, setForm] = useState({ email: "", password: "", confirmPassword: "" });
+  const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
-  const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((prev) => ({ ...prev, [key]: e.target.value }));
-
-  const failureMessage = (reason: AuthFailure) =>
-    ({
-      "email-taken": t.auth.emailTaken,
-      "not-found": t.auth.notFound,
-      "wrong-password": t.auth.wrongPassword,
-      "weak-password": t.auth.passwordTooShort,
-      unavailable: t.auth.unavailable,
-    })[reason];
-
-  async function onSubmit(event: React.FormEvent) {
+  function onSubmit(event: React.FormEvent) {
     event.preventDefault();
 
     const next: Record<string, string | undefined> = {};
-    if (!form.email.trim()) next.email = t.auth.emailRequired;
-    else if (!EMAIL_RE.test(form.email.trim())) next.email = t.auth.invalidEmail;
-
-    if (!form.password) next.password = t.auth.passwordRequired;
-    else if (form.password.length < MIN_PASSWORD_LENGTH) next.password = t.auth.passwordTooShort;
-
-    if (form.confirmPassword !== form.password) {
-      next.confirmPassword = t.auth.passwordsDoNotMatch;
-    }
+    if (!email.trim()) next.email = t.auth.emailRequired;
+    else if (!EMAIL_RE.test(email.trim())) next.email = t.auth.invalidEmail;
 
     setErrors(next);
     if (Object.values(next).some(Boolean)) return;
 
-    setBusy(true);
-    const result = await resetPassword(form.email, form.password);
-    setBusy(false);
-
-    if (result.ok) setDone(true);
-    else setErrors({ form: failureMessage(result.reason) });
+    setDone(true);
   }
 
   if (done) {
@@ -99,34 +79,13 @@ export default function ForgotPasswordView() {
             type="email"
             label={t.auth.email}
             autoComplete="email"
-            value={form.email}
-            onChange={set("email")}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             error={errors.email}
             required
           />
 
-          <Input
-            type="password"
-            label={t.password.next}
-            autoComplete="new-password"
-            value={form.password}
-            onChange={set("password")}
-            error={errors.password}
-            hint={errors.password ? undefined : t.auth.passwordHint}
-            required
-          />
-
-          <Input
-            type="password"
-            label={t.password.confirm}
-            autoComplete="new-password"
-            value={form.confirmPassword}
-            onChange={set("confirmPassword")}
-            error={errors.confirmPassword}
-            required
-          />
-
-          <Button type="submit" variant="primary" fullWidth loading={busy}>
+          <Button type="submit" variant="primary" fullWidth>
             {t.auth.forgotCta}
           </Button>
         </form>

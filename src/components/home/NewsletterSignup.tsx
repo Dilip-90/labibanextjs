@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, Mail } from "lucide-react";
+import { Check, Mail, Send } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/context/AuthProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
+import { silenceOfferPopupFor } from "@/lib/services/offerPopup";
 
 /* Deliberately plain: one @, something before it, a dotted domain after it. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -22,6 +24,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  */
 export default function NewsletterSignup() {
   const { t } = useI18n();
+  const { account } = useAuth();
   const [email, setEmail] = useState("");
   const [error, setError] = useState(false);
   const [done, setDone] = useState(false);
@@ -34,6 +37,13 @@ export default function NewsletterSignup() {
     }
     setError(false);
     setDone(true);
+
+    /*
+     * Someone who has just asked to hear about offers does not also need the
+     * offer popup interrupting them, so signing up here silences it — for this
+     * person only.
+     */
+    silenceOfferPopupFor(email, account?.email ?? null);
   };
 
   return (
@@ -83,14 +93,21 @@ export default function NewsletterSignup() {
                     }
                     className="field flex-1"
                   />
-                  {/* `.field` is 3.25rem tall and `.btn-md` is 3rem, so the
-                      button is matched to the field rather than left short. */}
+                  {/* The glyph alone, on the brand gold, to match the search
+                      submit in the header. `.field` is 3.25rem tall and
+                      `.btn-md` is 3rem, so the square is matched to the field
+                      rather than left short. The wording stays as the
+                      accessible name and as the tooltip. */}
                   <Button
                     type="submit"
+                    variant="gold"
                     size="md"
-                    className="sm:h-[3.25rem] sm:w-auto"
+                    arrow={false}
+                    aria-label={t.home.newsletterCta}
+                    title={t.home.newsletterCta}
+                    className="shrink-0 px-0 sm:h-[3.25rem] sm:w-[3.25rem]"
                   >
-                    {t.home.newsletterCta}
+                    <Send className="h-[1.15rem] w-[1.15rem]" aria-hidden />
                   </Button>
                 </div>
 

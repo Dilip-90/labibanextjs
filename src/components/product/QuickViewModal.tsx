@@ -19,6 +19,7 @@ import {
   variantStock,
 } from "@/lib/services/products";
 import type { Product, Size } from "@/types";
+import { pick } from "@/i18n/config";
 
 export default function QuickViewModal({
   product,
@@ -33,7 +34,7 @@ export default function QuickViewModal({
 
   // The body unmounts with the modal, so its selections reset each time.
   return (
-    <Modal open={open} onClose={onClose} title={product.name[locale]} size="lg">
+    <Modal open={open} onClose={onClose} title={pick(product.name, locale)} size="lg">
       <QuickViewBody product={product} onClose={onClose} />
     </Modal>
   );
@@ -96,7 +97,7 @@ function QuickViewBody({
       >
         <Image
           src={image}
-          alt={product.name[locale]}
+          alt={pick(product.name, locale)}
           fill
           sizes="(min-width: 640px) 320px, 90vw"
           className="object-cover"
@@ -104,7 +105,7 @@ function QuickViewBody({
       </Link>
 
       <div className="flex flex-col">
-        <h3 className="heading-sm">{product.name[locale]}</h3>
+        <h3 className="heading-sm">{pick(product.name, locale)}</h3>
 
         <div className="mt-2">
           <ProductRating rating={product.rating} count={product.reviewCount} />
@@ -118,7 +119,7 @@ function QuickViewBody({
           className="mt-4"
         />
 
-        <p className="body-sm mt-4">{product.shortDescription[locale]}</p>
+        <p className="body-sm mt-4">{pick(product.shortDescription, locale)}</p>
 
         <div className="mt-6 space-y-5">
           <ColorSelector

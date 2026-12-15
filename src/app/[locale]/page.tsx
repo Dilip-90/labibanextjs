@@ -13,6 +13,7 @@ import {
   getNewArrivals,
   getOnSaleProducts,
 } from "@/lib/services/products";
+import { ensureCatalogue } from "@/lib/catalogue/server";
 
 export default async function HomePage({
   params,
@@ -20,6 +21,8 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const locale = resolveLocale((await params).locale);
+  await ensureCatalogue();
+
   const t = getDictionary(locale);
 
   /*

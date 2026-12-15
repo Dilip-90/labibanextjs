@@ -37,9 +37,11 @@ export const STORAGE_KEYS = {
   cart: "labiba.cart.v2",
   wishlist: "labiba.wishlist.v2",
   recentlyViewed: "labiba.recently-viewed.v1",
-  orders: "labiba.orders.v1",
   checkout: "labiba.checkout-draft.v1",
-  currency: "labiba.currency.v1",
-  accounts: "labiba.accounts.v1",
-  session: "labiba.session.v1",
 } as const;
+
+/*
+ * Accounts, sessions and orders used to be kept here too. They are in the
+ * shop's database now, and the session is an httpOnly cookie, so those keys
+ * are gone rather than left to go stale.
+ */

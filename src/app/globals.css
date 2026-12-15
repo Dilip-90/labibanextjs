@@ -117,33 +117,50 @@
   }
   ::-webkit-scrollbar-thumb:hover { background: rgb(var(--gold-500)); }
 
-  /* Arabic and Bengali are not uppercased and must not be letter-spaced:
-     spacing breaks Arabic joining and Bengali conjuncts. */
+  /* None of the four non-Latin scripts is uppercased, and none may be
+     letter-spaced: spacing breaks Arabic and Urdu joining, and Bengali and
+     Devanagari conjuncts. */
   html:lang(ar) .eyebrow,
   html:lang(ar) .btn,
   html:lang(ar) .nav-link,
   html:lang(ar) .badge,
+  html:lang(ur) .eyebrow,
+  html:lang(ur) .btn,
+  html:lang(ur) .nav-link,
+  html:lang(ur) .badge,
   html:lang(bn) .eyebrow,
   html:lang(bn) .btn,
   html:lang(bn) .nav-link,
-  html:lang(bn) .badge {
+  html:lang(bn) .badge,
+  html:lang(hi) .eyebrow,
+  html:lang(hi) .btn,
+  html:lang(hi) .nav-link,
+  html:lang(hi) .badge {
     text-transform: none;
     letter-spacing: 0;
   }
 
   html:lang(ar) .eyebrow,
-  html:lang(bn) .eyebrow {
+  html:lang(ur) .eyebrow,
+  html:lang(bn) .eyebrow,
+  html:lang(hi) .eyebrow {
     font-size: 0.8125rem;
   }
 
-  /* Arabic and Bengali labels need a little more weight to match the Latin
-     label face, which is heavier by design. */
+  /* These labels need a little more weight to match the Latin label face,
+     which is heavier by design. */
   html:lang(ar) .eyebrow,
   html:lang(ar) .nav-link,
   html:lang(ar) .btn,
+  html:lang(ur) .eyebrow,
+  html:lang(ur) .nav-link,
+  html:lang(ur) .btn,
   html:lang(bn) .eyebrow,
   html:lang(bn) .nav-link,
-  html:lang(bn) .btn {
+  html:lang(bn) .btn,
+  html:lang(hi) .eyebrow,
+  html:lang(hi) .nav-link,
+  html:lang(hi) .btn {
     font-weight: 600;
   }
 
@@ -153,7 +170,20 @@
     line-height: 1.85;
   }
 
+  /* Urdu in Nastaliq needs the most room of the five: the script descends far
+     below the baseline, so tight leading collides line with line. */
+  html:lang(ur) body {
+    font-size: 1.02em;
+    line-height: 2;
+  }
+
   html:lang(bn) body {
+    line-height: 1.8;
+  }
+
+  /* Devanagari hangs from a headline rather than sitting on a baseline, and
+     needs a little more leading than Latin to keep the matras clear. */
+  html:lang(hi) body {
     line-height: 1.8;
   }
 
@@ -241,11 +271,40 @@
   /* ===== Buttons ======================================== */
   /* Semibold, roomier and a step larger than before: the old 12px medium
      label was the hardest text in the interface to read. */
+  /* One radius for every call to action, whatever its variant or size, so a
+     row of buttons never mixes shapes. */
   .btn {
     @apply relative inline-flex items-center justify-center gap-2 select-none
            font-label text-[0.8125rem] uppercase tracking-wider2 font-semibold
-           rounded-xs transition-all duration-250 ease-premium
+           rounded-full transition-all duration-250 ease-premium
            disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap;
+  }
+
+  /* The trailing arrow nudges forward on hover, which is the whole point of
+     putting it there. Written as whole `transform` values rather than with
+     Tailwind's translate utilities, because right-to-left mirrors the glyph in
+     the same property and the two would otherwise cancel each other out.
+     Held still for anyone who asked for less motion. */
+  .btn .btn-arrow {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [dir="rtl"] .btn .btn-arrow {
+    transform: scaleX(-1);
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+  /* Mirrored, so a positive translate still reads as forward. */
+  [dir="rtl"] .btn:hover .btn-arrow {
+    transform: scaleX(-1) translateX(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn:hover .btn-arrow {
+      transform: none;
+    }
+    [dir="rtl"] .btn:hover .btn-arrow {
+      transform: scaleX(-1);
+    }
   }
 
   .btn-sm { @apply h-11 px-5 text-[0.75rem] sm:h-10; }

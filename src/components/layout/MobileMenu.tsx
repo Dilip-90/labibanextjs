@@ -5,14 +5,14 @@ import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
-import { CurrencySwitcher, LanguageSwitcher } from "@/components/layout/Switchers";
+import { LanguageSwitcher } from "@/components/layout/Switchers";
+import TodayOfferLink from "@/components/layout/TodayOfferLink";
 import { useAuth } from "@/context/AuthProvider";
 import { footerLegalLinks, mobileNav } from "@/data/navigation";
 import { getCategories } from "@/lib/services/products";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { EASE_PREMIUM, cn } from "@/lib/utils";
-
-const categories = getCategories();
+import { pick } from "@/i18n/config";
 
 export default function MobileMenu({
   open,
@@ -24,6 +24,7 @@ export default function MobileMenu({
   const { t, locale, path, dir } = useI18n();
   const { signedIn, signOut } = useAuth();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const categories = getCategories();
 
   useEffect(() => {
     if (!open) return;
@@ -107,7 +108,7 @@ export default function MobileMenu({
                         type="button"
                         onClick={() => setExpanded(isOpen ? null : category.slug)}
                         aria-expanded={isOpen}
-                        aria-label={category.name[locale]}
+                        aria-label={pick(category.name, locale)}
                         className="grid h-11 w-11 place-items-center rounded-xs text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                       >
                         <ChevronDown
@@ -137,7 +138,7 @@ export default function MobileMenu({
                                 onClick={onClose}
                                 className="block rounded-xs px-4 py-3 text-[1rem] text-ink-700 transition-colors hover:bg-gold-50 hover:text-gold-700"
                               >
-                                {sub.name[locale]}
+                                {pick(sub.name, locale)}
                               </Link>
                             ))}
                           </div>
@@ -147,6 +148,12 @@ export default function MobileMenu({
                   </div>
                 );
               })}
+
+              {/* Today's offer, last in the list as it is last in the row */}
+              <TodayOfferLink
+                className="mt-1 block rounded-xs px-4 py-3 text-[1rem] font-semibold text-gold-700 transition-colors hover:bg-gold-50 hover:text-ink-900"
+                onNavigate={onClose}
+              />
 
               {/* Account */}
               <div className="mt-4 border-t border-ink-100 pt-4">
@@ -219,7 +226,6 @@ export default function MobileMenu({
 
             <div className="flex items-center justify-between gap-4 border-t border-ink-100 px-5 py-4">
               <LanguageSwitcher />
-              <CurrencySwitcher />
             </div>
           </motion.aside>
         </div>

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { getLegalDocument } from "@/data/legal";
 import { getDictionary } from "@/i18n";
 import { resolveLocale } from "@/i18n/config";
+import { pick } from "@/i18n/config";
 
 const SLUG = "terms-conditions";
 
@@ -17,8 +18,8 @@ export async function generateMetadata({
   const document = getLegalDocument(SLUG);
   if (!document) return {};
   return {
-    title: document.title[locale],
-    description: document.intro[locale],
+    title: pick(document.title, locale),
+    description: pick(document.intro, locale),
     alternates: { canonical: `/${locale}/${SLUG}` },
   };
 }
@@ -37,10 +38,10 @@ export default async function Page({
     <>
       <PageHeader
         eyebrow={t.footer.legal}
-        title={document.title[locale]}
+        title={pick(document.title, locale)}
         crumbs={[
           { label: t.common.home, to: "/" },
-          { label: document.title[locale] },
+          { label: pick(document.title, locale) },
         ]}
       />
       <LegalDocumentView document={document} locale={locale} />

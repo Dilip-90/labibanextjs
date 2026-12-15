@@ -8,7 +8,9 @@ import {
   getProducts,
   getSubcategory,
 } from "@/lib/services/products";
+import { ensureCatalogue } from "@/lib/catalogue/server";
 import type { ProductFilterState, SortKey } from "@/types";
+import { pick } from "@/i18n/config";
 
 const SORT_KEYS: SortKey[] = [
   "featured",
@@ -41,6 +43,8 @@ export default async function ShopPage({
 }) {
   const locale = resolveLocale((await params).locale);
   const query = await searchParams;
+  await ensureCatalogue();
+
   const t = getDictionary(locale);
 
   const first = (value: string | string[] | undefined) =>
@@ -72,7 +76,11 @@ export default async function ShopPage({
   };
 
   /* The heading names whichever of the three the visitor actually asked for. */
-  const scopeName = subcategory?.name[locale] ?? category?.name[locale];
+  const scopeName = subcategory
+    ? pick(subcategory.name, locale)
+    : category
+      ? pick(category.name, locale)
+      : undefined;
   const title = q
     ? format(t.shop.searchFor, { query: q })
     : (scopeName ?? t.shop.title);

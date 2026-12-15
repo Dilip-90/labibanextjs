@@ -17,7 +17,12 @@ const LOREM = [
   "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.",
 ];
 
-/** The same placeholder in all three languages until the admin supplies copy. */
+/*
+ * The same placeholder whatever the language, until the admin supplies copy.
+ * Only the three written languages are listed: Urdu and Hindi fall back to the
+ * English entry, which is the same lorem ipsum, so listing them would repeat
+ * the same string twice more for nothing.
+ */
 const placeholder = (...indexes: number[]) =>
   indexes.map((i) => ({ en: LOREM[i], ar: LOREM[i], bn: LOREM[i] }));
 

@@ -2,30 +2,37 @@
 
 import { CheckCircle2, PackageSearch } from "lucide-react";
 import Image from "next/image";
-import { useMemo } from "react";
+import { useSyncExternalStore } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState, LoadingState } from "@/components/ui/Primitives";
-import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { formatMoney } from "@/i18n/currency";
 import {
-  getDeliveryMethod,
-  getOrderById,
-  getPaymentMethod,
-} from "@/lib/services/orders";
+  getOrderServerSnapshot,
+  getOrderSnapshot,
+  subscribeOrder,
+} from "@/lib/services/orderStore";
+import { getDeliveryMethod, getPaymentMethod } from "@/lib/services/orders";
 import { formatDate } from "@/lib/utils";
+import { pick } from "@/i18n/config";
 
 export default function OrderConfirmationView({ orderId }: { orderId: string }) {
   const { t, locale, path } = useI18n();
-  const { hydrated } = useStore();
 
-  // Orders live in browser storage, so they are only readable after hydration.
-  const order = useMemo(
-    () => (hydrated ? getOrderById(orderId) ?? null : null),
-    [hydrated, orderId],
+  /*
+   * The order is in the shop's database, so it is read from there rather than
+   * from the page. The store starts the request on subscription and hands back
+   * "loading" until the answer is in.
+   */
+  const entry = useSyncExternalStore(
+    subscribeOrder(orderId),
+    getOrderSnapshot(orderId),
+    getOrderServerSnapshot,
   );
 
-  if (!hydrated) {
+  const order = entry.order;
+
+  if (entry.state === "loading") {
     return <LoadingState />;
   }
 
@@ -113,17 +120,17 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
           <section>
             <h2 className="eyebrow mb-3">{t.confirmation.deliveryMethod}</h2>
             <p className="text-[1rem] text-ink-800">
-              {deliveryMethod.name[locale]}
+              {pick(deliveryMethod.name, locale)}
             </p>
-            <p className="body-sm mt-1">{deliveryMethod.description[locale]}</p>
+            <p className="body-sm mt-1">{pick(deliveryMethod.description, locale)}</p>
           </section>
 
           <section>
             <h2 className="eyebrow mb-3">{t.confirmation.paymentMethod}</h2>
             <p className="text-[1rem] text-ink-800">
-              {paymentMethod.name[locale]}
+              {pick(paymentMethod.name, locale)}
             </p>
-            <p className="body-sm mt-1">{paymentMethod.description[locale]}</p>
+            <p className="body-sm mt-1">{pick(paymentMethod.description, locale)}</p>
           </section>
         </div>
 
@@ -144,13 +151,13 @@ export default function OrderConfirmationView({ orderId }: { orderId: string }) 
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[1.05rem] text-ink-900">
-                    {item.name[locale]}
+                    {pick(item.name, locale)}
                   </span>
                   <span className="mt-1 block font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                     {t.product.sku}: {item.sku}
                   </span>
                   <span className="mt-1 block text-[0.9rem] text-ink-600">
-                    {t.product.size} {item.size} · {item.colorName[locale]} ·{" "}
+                    {t.product.size} {item.size} · {pick(item.colorName, locale)} ·{" "}
                     {t.product.quantity} {item.quantity}
                   </span>
                 </span>

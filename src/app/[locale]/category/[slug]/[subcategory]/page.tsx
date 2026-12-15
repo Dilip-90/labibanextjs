@@ -10,8 +10,12 @@ import {
   getProductsByCategory,
   getSubcategory,
 } from "@/lib/services/products";
+import { ensureCatalogue } from "@/lib/catalogue/server";
+import { pick } from "@/i18n/config";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await ensureCatalogue();
+
   return locales.flatMap((locale) =>
     getCategories().flatMap((category) =>
       category.subcategories.map((sub) => ({
@@ -29,13 +33,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string; subcategory: string }>;
 }): Promise<Metadata> {
   const { locale: rawLocale, slug, subcategory } = await params;
+  await ensureCatalogue();
+
   const locale = resolveLocale(rawLocale);
   const sub = getSubcategory(slug, subcategory);
   if (!sub) return {};
 
   return {
-    title: sub.name[locale],
-    description: sub.description[locale],
+    title: pick(sub.name, locale),
+    description: pick(sub.description, locale),
     alternates: { canonical: `/${locale}/category/${slug}/${subcategory}` },
   };
 }
@@ -46,6 +52,8 @@ export default async function SubcategoryPage({
   params: Promise<{ locale: string; slug: string; subcategory: string }>;
 }) {
   const { locale: rawLocale, slug, subcategory } = await params;
+  await ensureCatalogue();
+
   const locale = resolveLocale(rawLocale);
   const t = getDictionary(locale);
 
@@ -58,9 +66,9 @@ export default async function SubcategoryPage({
   return (
     <>
       <CategoryHero
-        eyebrow={category.name[locale]}
-        title={sub.name[locale]}
-        text={sub.description[locale]}
+        eyebrow={pick(category.name, locale)}
+        title={pick(sub.name, locale)}
+        text={pick(sub.description, locale)}
         image={products[0]?.images[0] ?? category.image}
         productCount={
           products.length === 1
@@ -70,8 +78,8 @@ export default async function SubcategoryPage({
         crumbs={[
           { label: t.common.home, to: "/" },
           { label: t.shop.title, to: "/shop" },
-          { label: category.name[locale], to: `/category/${category.slug}` },
-          { label: sub.name[locale] },
+          { label: pick(category.name, locale), to: `/category/${category.slug}` },
+          { label: pick(sub.name, locale) },
         ]}
       />
 

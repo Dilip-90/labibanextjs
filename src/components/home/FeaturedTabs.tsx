@@ -8,17 +8,20 @@ import { StaggerGroup, StaggerItem } from "@/components/ui/Reveal";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { getCategories } from "@/lib/services/products";
 import type { Product } from "@/types";
+import { pick } from "@/i18n/config";
 
 const PER_TAB = 4;
 
-/* The ranges, flattened into one strip of tabs. Built once; the data is static. */
-const tabs = getCategories().flatMap((category) =>
-  category.subcategories.map((sub) => ({
-    slug: sub.slug,
-    name: sub.name,
-    categorySlug: category.slug,
-  })),
-);
+/* The ranges, flattened into one strip of tabs. */
+function buildTabs() {
+  return getCategories().flatMap((category) =>
+    category.subcategories.map((sub) => ({
+      slug: sub.slug,
+      name: sub.name,
+      categorySlug: category.slug,
+    })),
+  );
+}
 
 /*
  * Featured styles, filtered by range.
@@ -34,7 +37,10 @@ export default function FeaturedTabs({ products }: { products: Product[] }) {
 
   /* Only offer a tab that has something behind it. */
   const usable = useMemo(
-    () => tabs.filter((tab) => products.some((p) => p.subcategorySlug === tab.slug)),
+    () =>
+      buildTabs().filter((tab) =>
+        products.some((p) => p.subcategorySlug === tab.slug),
+      ),
     [products],
   );
 
@@ -88,7 +94,7 @@ export default function FeaturedTabs({ products }: { products: Product[] }) {
               onClick={() => setActive(tab.slug)}
               className="tab tab-dot"
             >
-              {tab.name[locale]}
+              {pick(tab.name, locale)}
             </button>
           ))}
         </div>

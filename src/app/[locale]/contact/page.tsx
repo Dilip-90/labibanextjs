@@ -6,6 +6,7 @@ import { getDictionary } from "@/i18n";
 import { resolveLocale } from "@/i18n/config";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { site } from "@/lib/site";
+import { pick } from "@/i18n/config";
 
 /* The shop's position. `output=embed` is the frame Google serves without a
    key; the plain URL is what the link opens. */
@@ -58,7 +59,7 @@ export default async function ContactPage({
     {
       icon: <Clock className="h-4 w-4" aria-hidden />,
       label: t.contact.hours,
-      value: site.hours[locale],
+      value: pick(site.hours, locale),
     },
   ];
 
@@ -71,7 +72,7 @@ export default async function ContactPage({
         crumbs={[{ label: t.common.home, to: "/" }, { label: t.contact.title }]}
       />
 
-      <section className="container-lx py-section-sm">
+      <section className="container-lx py-section">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           {/* Details */}
           <div>
@@ -153,7 +154,10 @@ export default async function ContactPage({
             </a>
           </div>
 
-          <div className="media-frame mt-5 h-[320px] border border-ink-100 sm:h-[420px]">
+          {/* A square frame, centred. Full width it would be a 3:1 letterbox
+              however tall it got; capped and square it shows as much north and
+              south of the shop as it does either side. */}
+          <div className="media-frame mx-auto mt-5 aspect-square w-full max-w-[42rem] border border-ink-100">
             <iframe
               src={`${MAP_EMBED}&hl=${locale}`}
               title={t.contact.mapTitle}

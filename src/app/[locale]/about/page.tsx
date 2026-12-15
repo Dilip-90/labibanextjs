@@ -43,7 +43,7 @@ export default async function AboutPage({
       />
 
       {/* Introduction */}
-      <section className="container-lx py-section-sm">
+      <section className="container-lx py-section">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <h2 className="heading-md">{t.about.introTitle}</h2>
@@ -63,7 +63,7 @@ export default async function AboutPage({
       </section>
 
       {/* Detail sections */}
-      <section className="bg-gold-50/50 py-section-sm">
+      <section className="bg-gold-50/50 py-section">
         <div className="container-lx grid gap-10 md:grid-cols-3">
           {sections.map((section) => (
             <article key={section.title}>
@@ -76,7 +76,7 @@ export default async function AboutPage({
       </section>
 
       {/* Call to action */}
-      <section className="container-lx py-section-sm">
+      <section className="container-lx py-section">
         <div className="rounded-xs flex flex-col items-center gap-5 border border-gold-200 bg-white px-6 py-12 text-center">
           <h2 className="heading-md">{t.about.ctaTitle}</h2>
           <p className="body-base max-w-xl">{t.about.ctaText}</p>

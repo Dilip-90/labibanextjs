@@ -17,6 +17,7 @@ import {
   calculateTotals,
   validateCoupon,
 } from "@/lib/services/orders";
+import { pick } from "@/i18n/config";
 
 export default function CartView() {
   const { t, f, locale, path, money } = useI18n();
@@ -112,7 +113,7 @@ export default function CartView() {
                 >
                   <Image
                     src={item.image}
-                    alt={item.name[locale]}
+                    alt={pick(item.name, locale)}
                     fill
                     sizes="128px"
                     className="object-cover"
@@ -126,7 +127,7 @@ export default function CartView() {
                         href={path(`/product/${item.slug}`)}
                         className="font-display text-[1.1rem] leading-snug text-ink-900 transition-colors hover:text-gold-700"
                       >
-                        {item.name[locale]}
+                        {pick(item.name, locale)}
                       </Link>
                       <p className="mt-1.5 font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
                         {t.product.sku}: {item.sku}
@@ -137,7 +138,7 @@ export default function CartView() {
                           className="inline-block h-3 w-3 rounded-full ring-1 ring-ink-100"
                           style={{ background: item.colorHex }}
                         />
-                        {item.colorName[locale]} · {t.product.size} {item.size}
+                        {pick(item.colorName, locale)} · {t.product.size} {item.size}
                       </p>
                     </div>
 

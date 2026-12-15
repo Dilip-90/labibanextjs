@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useI18n } from "@/i18n/LocaleProvider";
 import type { ProductColor, Size } from "@/types";
 import { cn } from "@/lib/utils";
+import { pick } from "@/i18n/config";
 
 export function ColorSwatch({
   color,
@@ -26,8 +27,8 @@ export function ColorSwatch({
       type="button"
       onClick={onSelect}
       disabled={disabled}
-      title={color.name[locale]}
-      aria-label={color.name[locale]}
+      title={pick(color.name, locale)}
+      aria-label={pick(color.name, locale)}
       aria-pressed={selected}
       className={cn(
         "relative grid place-items-center rounded-full transition-all duration-250 ease-premium",
@@ -85,7 +86,7 @@ export function ColorSelector({
             {t.product.colour}
           </span>
           <span className="text-[0.9rem] text-ink-500">
-            {selected ? selected.name[locale] : t.product.selectColour}
+            {selected ? pick(selected.name, locale) : t.product.selectColour}
           </span>
         </div>
       )}

@@ -1,45 +1,50 @@
-import { products, allColors, priceBounds } from "@/data/products";
-import { categories } from "@/data/categories";
 import { locales } from "@/i18n/config";
 import type { Localized } from "@/i18n/config";
+import { getCatalogue } from "@/lib/catalogue/store";
 import type {
   Category,
   Product,
+  ProductColor,
   ProductFilterState,
+  Size,
   SortKey,
   SubCategory,
 } from "@/types";
 
 /*
  * Every catalogue read the UI performs goes through this module. The bodies
- * read the bundled catalogue; swapping in a real API means replacing them and
- * leaving the signatures alone.
+ * read whichever catalogue is active — the one the API served for this render —
+ * so the signatures here are the whole contract the rest of the app depends on.
  */
 
+const catalogue = () => getCatalogue();
+
 export function getProducts(): Product[] {
-  return products;
+  return catalogue().products;
 }
 
 export function getProductBySlug(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
+  return getProducts().find((p) => p.slug === slug);
 }
 
 export function getProductById(id: string): Product | undefined {
-  return products.find((p) => p.id === id);
+  return getProducts().find((p) => p.id === id);
 }
 
 export function getProductsByIds(ids: string[]): Product[] {
+  const products = getProducts();
+
   return ids
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
 }
 
 export function getCategories(): Category[] {
-  return categories;
+  return catalogue().categories;
 }
 
 export function getCategoryBySlug(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
+  return getCategories().find((c) => c.slug === slug);
 }
 
 export function getSubcategory(
@@ -55,52 +60,95 @@ export function getProductsByCategory(
   categorySlug: string,
   subcategorySlug?: string,
 ): Product[] {
-  return products.filter(
+  return getProducts().filter(
     (p) =>
       p.categorySlug === categorySlug &&
       (!subcategorySlug || p.subcategorySlug === subcategorySlug),
   );
 }
 
+/** Every colour the catalogue offers, in the order the filter shows them. */
+export function getColors(): ProductColor[] {
+  return catalogue().colors;
+}
+
+/** Every size the catalogue offers, smallest first. */
+export function getSizes(): Size[] {
+  return catalogue().sizes;
+}
+
+export function priceBounds(): { min: number; max: number } {
+  return catalogue().priceBounds;
+}
+
 /* ---------- Search ---------- */
 
-const allValues = (value: Localized) => locales.map((l) => value[l]).join(" ");
+/* Every language the value actually carries. A language the shop has not
+   translated yet is simply absent, and contributes nothing to the index. */
+const allValues = (value: Localized) =>
+  locales
+    .map((l) => value[l])
+    .filter((text): text is string => !!text)
+    .join(" ");
 
-/** Every searchable string for a product, in all three languages. */
-const searchIndex = new Map<string, string>(
-  products.map((p) => [
-    p.id,
-    [
-      allValues(p.name),
-      allValues(p.shortDescription),
-      allValues(p.fabric),
-      allValues(p.fit),
-      p.sku,
-      p.slug,
-      p.categorySlug,
-      p.subcategorySlug,
-      ...p.colors.map((c) => allValues(c.name)),
-      ...p.colors.map((c) => c.slug),
-    ]
-      .join(" ")
-      .toLowerCase(),
-  ]),
-);
+/**
+ * Every searchable string for a product, in every language it is written in.
+ * Built once per catalogue and kept against that catalogue, so swapping the
+ * data rebuilds it and nothing is searched against a stale index.
+ */
+const indexes = new WeakMap<Product[], Map<string, string>>();
+
+function searchIndex(): Map<string, string> {
+  const products = getProducts();
+  const existing = indexes.get(products);
+
+  if (existing) return existing;
+
+  const index = new Map<string, string>(
+    products.map((p) => [
+      p.id,
+      [
+        allValues(p.name),
+        allValues(p.shortDescription),
+        allValues(p.fabric),
+        allValues(p.fit),
+        p.sku,
+        p.slug,
+        p.categorySlug,
+        p.subcategorySlug,
+        ...p.colors.map((c) => allValues(c.name)),
+        ...p.colors.map((c) => c.slug),
+      ]
+        .join(" ")
+        .toLowerCase(),
+    ]),
+  );
+
+  indexes.set(products, index);
+
+  return index;
+}
 
 export function searchProducts(query: string): Product[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  return products.filter((p) => (searchIndex.get(p.id) ?? "").includes(q));
+
+  const index = searchIndex();
+
+  return getProducts().filter((p) => (index.get(p.id) ?? "").includes(q));
 }
 
 /* ---------- Curated lists ---------- */
 
 export function getFeaturedProducts(limit = 8): Product[] {
-  return products.filter((p) => p.isFeatured).slice(0, limit);
+  return getProducts()
+    .filter((p) => p.isFeatured)
+    .slice(0, limit);
 }
 
 /** Flagged new arrivals first, then the newest remaining styles. */
 export function getNewArrivals(limit = 8): Product[] {
+  const products = getProducts();
   const byDate = (a: Product, b: Product) =>
     Date.parse(b.createdAt) - Date.parse(a.createdAt);
   const flagged = products.filter((p) => p.isNewArrival).sort(byDate);
@@ -109,7 +157,7 @@ export function getNewArrivals(limit = 8): Product[] {
 }
 
 export function getBestSellers(limit = 8): Product[] {
-  return products
+  return getProducts()
     .filter((p) => p.isBestSeller)
     .sort((a, b) => b.reviewCount - a.reviewCount)
     .slice(0, limit);
@@ -121,19 +169,21 @@ export function getBestSellers(limit = 8): Product[] {
  * with what the shop is promoting.
  */
 export function getFeaturedFirst(): Product[] {
+  const products = getProducts();
   const featured = products.filter((p) => p.isFeatured);
   const ids = new Set(featured.map((p) => p.id));
   return [...featured, ...products.filter((p) => !ids.has(p.id))];
 }
 
 export function getOnSaleProducts(limit = 8): Product[] {
-  return products
+  return getProducts()
     .filter((p) => p.salePrice)
     .sort((a, b) => (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0))
     .slice(0, limit);
 }
 
 export function getRelatedProducts(product: Product, limit = 4): Product[] {
+  const products = getProducts();
   const sameSub = products.filter(
     (p) => p.id !== product.id && p.subcategorySlug === product.subcategorySlug,
   );
@@ -234,7 +284,10 @@ export function filterProducts(
   let out = source;
 
   const q = filters.query.trim().toLowerCase();
-  if (q) out = out.filter((p) => (searchIndex.get(p.id) ?? "").includes(q));
+  if (q) {
+    const index = searchIndex();
+    out = out.filter((p) => (index.get(p.id) ?? "").includes(q));
+  }
 
   if (filters.categories.length)
     out = out.filter((p) => filters.categories.includes(p.categorySlug));
@@ -279,5 +332,3 @@ export function buildFacets(source: Product[]) {
   }
   return { sizes, colors, subcategories };
 }
-
-export { allColors, priceBounds };

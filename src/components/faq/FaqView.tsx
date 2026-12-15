@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { faqEntries, faqGroups } from "@/data/faq";
 import { useI18n } from "@/i18n/LocaleProvider";
 import type { FaqGroup } from "@/types";
+import { pick } from "@/i18n/config";
 
 /* Grouped accordion. One answer open at a time keeps the page easy to scan. */
 export default function FaqView() {
@@ -23,7 +24,7 @@ export default function FaqView() {
             return (
               <section key={group.id} id={group.id} className="mb-12 last:mb-0">
                 <h2 className="heading-sm border-b border-ink-100 pb-4">
-                  {group.label[locale]}
+                  {pick(group.label, locale)}
                 </h2>
 
                 <ul>
@@ -40,7 +41,7 @@ export default function FaqView() {
                             className="flex w-full items-center justify-between gap-4 py-5 text-start transition-colors hover:text-gold-700"
                           >
                             <span className="font-display text-[1.05rem] leading-snug text-ink-900">
-                              {entry.question[locale]}
+                              {pick(entry.question, locale)}
                             </span>
                             <span
                               className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-600"
@@ -61,7 +62,7 @@ export default function FaqView() {
                           hidden={!isOpen}
                           className="pb-6"
                         >
-                          <p className="body-base max-w-2xl">{entry.answer[locale]}</p>
+                          <p className="body-base max-w-2xl">{pick(entry.answer, locale)}</p>
                         </div>
                       </li>
                     );
@@ -83,7 +84,7 @@ export default function FaqView() {
                     href={`#${group.id}`}
                     className="block py-3 text-[0.95rem] text-ink-600 transition-colors hover:text-gold-700"
                   >
-                    {group.label[locale]}
+                    {pick(group.label, locale)}
                   </a>
                 </li>
               ))}

@@ -7,11 +7,11 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { getCategories, getProductsByCategory } from "@/lib/services/products";
-
-const categories = getCategories();
+import { pick } from "@/i18n/config";
 
 export default function CategoryShowcase() {
   const { t, locale, path, f } = useI18n();
+  const categories = getCategories();
 
   return (
     <section className="container-lx py-section">
@@ -44,10 +44,10 @@ export default function CategoryShowcase() {
                     {f(t.shop.resultsMany, { count })}
                   </span>
                   <span className="mt-2 block font-display text-[1.75rem] font-light leading-tight text-ivory sm:text-[2.1rem]">
-                    {category.name[locale]}
+                    {pick(category.name, locale)}
                   </span>
                   <span className="mt-2 block max-w-md text-[0.95rem] text-ivory/85">
-                    {category.description[locale]}
+                    {pick(category.description, locale)}
                   </span>
                   <span className="mt-4 inline-flex items-center gap-2 font-label text-[0.8rem] uppercase tracking-wider2 text-gold-300">
                     {t.nav.viewAll}
@@ -61,21 +61,6 @@ export default function CategoryShowcase() {
             </Reveal>
           );
         })}
-      </div>
-
-      {/* Subcategory links */}
-      <div className="mt-10 flex flex-wrap justify-center gap-2.5">
-        {categories.flatMap((category) =>
-          category.subcategories.map((sub) => (
-            <Link
-              key={`${category.slug}-${sub.slug}`}
-              href={path(`/category/${category.slug}/${sub.slug}`)}
-              className="tab tab-pill hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
-            >
-              {sub.name[locale]}
-            </Link>
-          )),
-        )}
       </div>
     </section>
   );

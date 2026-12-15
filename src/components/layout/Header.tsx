@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
 import HeaderSearch from "@/components/layout/HeaderSearch";
-import { CurrencySwitcher, LanguageSwitcher } from "@/components/layout/Switchers";
+import { LanguageSwitcher } from "@/components/layout/Switchers";
+import TodayOfferLink from "@/components/layout/TodayOfferLink";
 import MobileMenu from "@/components/layout/MobileMenu";
 import { primaryNav } from "@/data/navigation";
 import { useI18n } from "@/i18n/LocaleProvider";
@@ -57,8 +58,8 @@ export default function Header() {
           scrolled && "shadow-subtle",
         )}
       >
-        {/* 1 — utility row */}
-        <div className="hidden bg-ink-900 text-ivory lg:block">
+        {/* 1 — utility row, on the brand gold */}
+        <div className="hidden bg-gold-500 text-ink-900 lg:block">
           <div className="container-lx">
             <div
               className={cn(
@@ -66,12 +67,11 @@ export default function Header() {
                 scrolled ? "h-9" : "h-10",
               )}
             >
-              <LanguageSwitcher onDark />
-              <CurrencySwitcher onDark />
-              <span className="h-4 w-px bg-ivory/25" aria-hidden />
+              <LanguageSwitcher onBrand />
+              <span className="h-4 w-px bg-ink-900/25" aria-hidden />
               <Link
                 href={path(signedIn ? "/account" : "/login")}
-                className="util-link flex items-center gap-2 text-ivory/85 hover:text-gold-300"
+                className="util-link flex items-center gap-2 text-ink-900/85 hover:text-ink-900"
               >
                 <UserRound className="h-4 w-4" aria-hidden />
                 {signedIn ? t.nav.account : t.nav.login}
@@ -101,15 +101,16 @@ export default function Header() {
                 </svg>
               </IconButton>
 
-              <div className="shrink-0">
+              {/* The mark and the shortcuts each take an equal share of the
+                  row from `lg` up, which is what leaves the search bar sitting
+                  centred between them rather than pushed against the logo. */}
+              <div className="shrink-0 lg:flex-1">
                 <Logo size={scrolled ? 68 : 86} sizeSm={scrolled ? 54 : 64} priority />
               </div>
 
-              {/* The search bar takes all the room between the mark and the
-                  shortcuts, which is what keeps the three blocks apart. */}
-              <HeaderSearch className="hidden min-w-0 flex-1 lg:block" />
+              <HeaderSearch className="hidden min-w-0 flex-1 lg:block lg:min-w-[26rem] lg:max-w-[34rem]" />
 
-              <div className="flex min-w-0 flex-1 items-center justify-end gap-1 lg:flex-none lg:gap-4">
+              <div className="flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-2">
                 <a
                   href={`tel:${site.phone.replace(/\s/g, "")}`}
                   className="hidden shrink-0 items-center gap-2.5 text-ink-800 transition-colors hover:text-gold-700 xl:flex"
@@ -128,7 +129,6 @@ export default function Header() {
                 <IconButton
                   label={signedIn ? t.nav.account : t.nav.login}
                   href={path(signedIn ? "/account" : "/login")}
-                  className="lg:hidden"
                 >
                   <UserRound className="h-[1.15rem] w-[1.15rem]" aria-hidden />
                 </IconButton>
@@ -141,23 +141,15 @@ export default function Header() {
                   <Heart className="h-[1.15rem] w-[1.15rem]" aria-hidden />
                 </IconButton>
 
-                <button
-                  type="button"
+                {/* Icon only, like the two beside it: the count bubble says
+                    what the word used to. */}
+                <IconButton
+                  label={t.cart.openCart}
                   onClick={() => setCartOpen(true)}
-                  aria-label={t.cart.openCart}
-                  className="flex h-11 shrink-0 items-center gap-2 rounded-xs bg-gold-500 px-3 font-label text-[0.82rem] font-semibold text-ink-900 transition-colors hover:bg-gold-400 sm:px-4"
+                  count={hydrated ? itemCount : 0}
                 >
                   <ShoppingBag className="h-[1.15rem] w-[1.15rem]" aria-hidden />
-                  <span className="hidden sm:inline">
-                    {t.nav.cart}
-                    {hydrated && itemCount > 0 ? ` · ${itemCount}` : ""}
-                  </span>
-                  {hydrated && itemCount > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink-900 px-1 text-[0.72rem] font-bold tabular-nums text-ivory sm:hidden">
-                      {itemCount > 99 ? "99+" : itemCount}
-                    </span>
-                  )}
-                </button>
+                </IconButton>
               </div>
             </div>
 
@@ -172,20 +164,30 @@ export default function Header() {
             <nav
               aria-label={t.nav.menu}
               className={cn(
-                "flex items-center justify-center gap-8 transition-all duration-400 ease-premium xl:gap-12",
+                "flex items-center transition-all duration-400 ease-premium",
                 scrolled ? "h-11" : "h-12",
               )}
             >
-              {primaryNav.map((item) => (
-                <Link
-                  key={item.path}
-                  href={path(item.path)}
-                  className="nav-link"
-                  data-active={isActive(item.path)}
-                >
-                  {t.nav[item.labelKey]}
-                </Link>
-              ))}
+              {/* The main links stay centred in the row; the offer link is
+                  pushed to the trailing edge by the spacer that balances it. */}
+              <span className="flex-1" aria-hidden />
+
+              <span className="flex items-center justify-center gap-8 xl:gap-12">
+                {primaryNav.map((item) => (
+                  <Link
+                    key={item.path}
+                    href={path(item.path)}
+                    className="nav-link"
+                    data-active={isActive(item.path)}
+                  >
+                    {t.nav[item.labelKey]}
+                  </Link>
+                ))}
+              </span>
+
+              <span className="flex flex-1 justify-end">
+                <TodayOfferLink className="nav-link text-gold-700 hover:text-ink-900" />
+              </span>
             </nav>
           </div>
         </div>

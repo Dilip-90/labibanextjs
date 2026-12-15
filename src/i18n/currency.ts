@@ -1,10 +1,25 @@
 import type { Locale } from "./config";
 
-export const currencies = ["SAR", "AED", "BDT"] as const;
+/*
+ * The shop prices in Saudi Riyal and nothing else, so there is no currency
+ * choice to offer and no switcher in the header.
+ *
+ * Amounts are still *stored* in Bangladeshi Taka — that is what `items.price`,
+ * `items.sale_price` and the order totals hold in the database, and what
+ * `base_currency` records — and converted once, here, on the way to the
+ * screen. Keeping the stored base where it is means no catalogue row has to be
+ * re-priced and no past order changes its meaning.
+ */
+
+export const currencies = ["SAR"] as const;
 
 export type CurrencyCode = (typeof currencies)[number];
 
-export const baseCurrency: CurrencyCode = "BDT";
+/** The currency amounts are held in, in the database and in memory. */
+export const baseCurrency = "BDT";
+
+/** The one currency prices are shown in. */
+export const displayCurrency: CurrencyCode = "SAR";
 
 export type CurrencyInfo = {
   code: CurrencyCode;
@@ -21,40 +36,24 @@ export const currencyInfo: Record<CurrencyCode, CurrencyInfo> = {
     code: "SAR",
     rate: 0.0308,
     step: 1,
-    name: { en: "Saudi Riyal", ar: "ريال سعودي", bn: "সৌদি রিয়াল" },
-    symbol: { en: "SAR", ar: "ر.س", bn: "SAR" },
-  },
-  AED: {
-    code: "AED",
-    rate: 0.03,
-    step: 1,
-    name: { en: "UAE Dirham", ar: "درهم إماراتي", bn: "দিরহাম" },
-    symbol: { en: "AED", ar: "د.إ", bn: "AED" },
-  },
-  BDT: {
-    code: "BDT",
-    rate: 1,
-    step: 1,
-    name: { en: "Bangladeshi Taka", ar: "تاكا بنغلاديشي", bn: "টাকা" },
-    symbol: { en: "BDT", ar: "ت.ب", bn: "৳" },
+    name: {
+      en: "Saudi Riyal",
+      ar: "ريال سعودي",
+      bn: "সৌদি রিয়াল",
+      ur: "سعودی ریال",
+      hi: "सऊदी रियाल",
+    },
+    symbol: { en: "SAR", ar: "ر.س", bn: "SAR", ur: "ر.س", hi: "SAR" },
   },
 };
-
-export const currencyList: CurrencyInfo[] = currencies.map((c) => currencyInfo[c]);
 
 export function isCurrency(value: string | undefined): value is CurrencyCode {
   return !!value && (currencies as readonly string[]).includes(value);
 }
 
-export const defaultCurrencyFor: Record<Locale, CurrencyCode> = {
-  en: "SAR",
-  ar: "SAR",
-  bn: "BDT",
-};
-
-/** Converts an amount held in the base currency into the target currency. */
-export function convert(baseAmount: number, currency: CurrencyCode): number {
-  const info = currencyInfo[currency];
+/** Converts an amount held in the base currency into the display currency. */
+export function convert(baseAmount: number, currency: CurrencyCode = displayCurrency): number {
+  const info = currencyInfo[currency] ?? currencyInfo[displayCurrency];
   const converted = baseAmount * info.rate;
   return Math.round(converted / info.step) * info.step;
 }
@@ -68,13 +67,19 @@ function groupDigits(value: number): string {
 /**
  * Formats an amount held in the base currency for display.
  * The symbol trails the number in right-to-left layouts.
+ *
+ * Orders placed before the shop settled on one currency carry whatever code
+ * they were placed in, so an unknown code falls back to the display currency
+ * rather than throwing.
  */
 export function formatMoney(
   baseAmount: number,
-  currency: CurrencyCode,
+  currency: CurrencyCode | string,
   locale: Locale,
 ): string {
-  const symbol = currencyInfo[currency].symbol[locale];
-  const amount = groupDigits(convert(baseAmount, currency));
-  return locale === "ar" ? `${amount} ${symbol}` : `${symbol} ${amount}`;
+  const info = currencyInfo[currency as CurrencyCode] ?? currencyInfo[displayCurrency];
+  const amount = groupDigits(convert(baseAmount, info.code));
+  return info.code === "SAR" && (locale === "ar" || locale === "ur")
+    ? `${amount} ${info.symbol[locale]}`
+    : `${info.symbol[locale]} ${amount}`;
 }

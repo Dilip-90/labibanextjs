@@ -24,8 +24,8 @@ export const site = {
   /* The WhatsApp line, shown on the floating button and in the footer, so the
      shop never offers two different numbers for the same channel. */
   whatsapp: {
-    display: "+1 (800) 555-0142",
-    href: "https://wa.me/18005550142",
+    display: "+971 55 516 4774",
+    href: "https://wa.me/971555164774",
   },
 };
 

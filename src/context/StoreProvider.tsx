@@ -16,10 +16,10 @@ import {
   getProductById,
   variantStock,
 } from "@/lib/services/products";
-import type { CartItem, Coupon, Order, Product, Size } from "@/types";
+import type { CartItem, Coupon, Product, Size } from "@/types";
 
 /*
- * Cart, wishlist, recently viewed and orders in one provider.
+ * Cart, wishlist and recently viewed in one provider.
  *
  * Stored state is read in the useState/useReducer initialisers, which return
  * the fallback during server rendering. `hydrated` comes from
@@ -150,9 +150,6 @@ interface StoreValue {
   recentlyViewed: string[];
   recordView: (productId: string) => void;
 
-  /* orders */
-  orders: Order[];
-  refreshOrders: () => void;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -170,9 +167,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() =>
     readJSON<string[]>(STORAGE_KEYS.recentlyViewed, []),
-  );
-  const [orders, setOrders] = useState<Order[]>(() =>
-    readJSON<Order[]>(STORAGE_KEYS.orders, []),
   );
   const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -286,12 +280,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
-  /* ---------- Orders ---------- */
-
-  const refreshOrders = useCallback(() => {
-    setOrders(readJSON<Order[]>(STORAGE_KEYS.orders, []));
-  }, []);
-
   const value = useMemo<StoreValue>(() => {
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
     const cartSubtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -316,8 +304,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       isWished,
       recentlyViewed,
       recordView,
-      orders,
-      refreshOrders,
     };
   }, [
     hydrated,
@@ -335,8 +321,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     isWished,
     recentlyViewed,
     recordView,
-    orders,
-    refreshOrders,
   ]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

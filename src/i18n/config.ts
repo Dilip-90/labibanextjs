@@ -1,4 +1,4 @@
-export const locales = ["en", "ar", "bn"] as const;
+export const locales = ["en", "ar", "bn", "ur", "hi"] as const;
 
 export type Locale = (typeof locales)[number];
 
@@ -38,6 +38,22 @@ export const localeInfo: Record<Locale, LocaleInfo> = {
     dir: "ltr",
     htmlLang: "bn",
   },
+  ur: {
+    code: "ur",
+    label: "Urdu",
+    nativeLabel: "اردو",
+    shortLabel: "UR",
+    dir: "rtl",
+    htmlLang: "ur",
+  },
+  hi: {
+    code: "hi",
+    label: "Hindi",
+    nativeLabel: "हिन्दी",
+    shortLabel: "HI",
+    dir: "ltr",
+    htmlLang: "hi",
+  },
 };
 
 export const localeList: LocaleInfo[] = locales.map((code) => localeInfo[code]);
@@ -70,9 +86,18 @@ export function switchLocalePath(pathname: string, next: Locale): string {
   return href(next, pathname);
 }
 
-/** Localised value shape used across the catalogue data. */
-export type Localized = Record<Locale, string>;
+/**
+ * Localised value shape used across the catalogue data.
+ *
+ * English is the only language required. Catalogue copy is the shop's own
+ * content, filled in per language from the admin side, so a row that has not
+ * been translated yet reads in English rather than coming out blank. `pick`
+ * does that fallback, which is why the extra languages are optional here.
+ */
+export type Localized = { en: string } & Partial<Record<Locale, string>>;
 
 export function pick(value: Localized | string, locale: Locale): string {
-  return typeof value === "string" ? value : value[locale] || value[defaultLocale];
+  if (typeof value === "string") return value;
+  const chosen = value[locale];
+  return chosen && chosen.trim() ? chosen : value.en;
 }

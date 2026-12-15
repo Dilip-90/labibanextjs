@@ -10,7 +10,7 @@ const nextConfig = {
       { source: "/", destination: "/en", permanent: false },
       {
         source:
-          "/:path((?!(?:en|ar|bn|_next|images|favicon\\.ico|robots\\.txt|sitemap\\.xml)(?:/|$)).*)",
+          "/:path((?!(?:en|ar|bn|ur|hi|api|_next|images|favicon\\.ico|robots\\.txt|sitemap\\.xml)(?:/|$)).*)",
         destination: "/en/:path",
         permanent: false,
       },

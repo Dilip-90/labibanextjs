@@ -16,6 +16,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Reveal";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { getCategories, getProductsByCategory } from "@/lib/services/products";
+import { pick } from "@/i18n/config";
 
 /*
  * One mark per range. This is presentation, not catalogue data, which is why
@@ -32,22 +33,25 @@ const MARKS: Record<string, LucideIcon> = {
   loungewear: Sun,
 };
 
-/* Built once at module scope: the catalogue is static, so the counts are too. */
-const tiles = getCategories().flatMap((category) =>
-  category.subcategories.map((sub) => ({
-    key: `${category.slug}/${sub.slug}`,
-    href: `/category/${category.slug}/${sub.slug}`,
-    name: sub.name,
-    count: getProductsByCategory(category.slug, sub.slug).length,
-    Mark: MARKS[sub.slug] ?? Tag,
-  })),
-);
+/* One tile per range, each carrying how many styles are actually in it. */
+function buildTiles() {
+  return getCategories().flatMap((category) =>
+    category.subcategories.map((sub) => ({
+      key: `${category.slug}/${sub.slug}`,
+      href: `/category/${category.slug}/${sub.slug}`,
+      name: sub.name,
+      count: getProductsByCategory(category.slug, sub.slug).length,
+      Mark: MARKS[sub.slug] ?? Tag,
+    })),
+  );
+}
 
 export default function TopCategories() {
   const { t, locale, path, f } = useI18n();
+  const tiles = buildTiles();
 
   return (
-    <section className="bg-gold-50/60 py-section-sm">
+    <section className="bg-gold-50/60 py-section">
       <div className="container-lx">
         <SectionHeading
           title={t.home.topCategoriesTitle}
@@ -65,7 +69,7 @@ export default function TopCategories() {
                   <tile.Mark className="h-7 w-7" strokeWidth={1.5} aria-hidden />
                 </span>
                 <span className="font-display text-[1.05rem] font-medium leading-snug text-ink-900">
-                  {tile.name[locale]}
+                  {pick(tile.name, locale)}
                 </span>
                 <span className="font-label text-[0.8rem] text-ink-600">
                   {tile.count === 1

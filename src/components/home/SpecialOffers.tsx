@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SPECIAL_OFFERS_ID } from "@/components/layout/TodayOfferLink";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Reveal";
 import { useI18n } from "@/i18n/LocaleProvider";
 import {
@@ -25,7 +26,11 @@ export default function SpecialOffers({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-gold-50/60 py-section">
+    <section
+      id={SPECIAL_OFFERS_ID}
+      /* Clears the sticky header so the heading is not hidden on arrival. */
+      className="scroll-mt-[150px] bg-gold-50/60 py-section lg:scroll-mt-[190px]"
+    >
       <div className="container-lx">
         <SectionHeading
           eyebrow={t.nav.onSale}

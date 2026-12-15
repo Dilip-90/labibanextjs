@@ -98,7 +98,12 @@ const config: Config = {
         inset: "inset 0 0 0 1px rgba(194,148,51,0.28)",
       },
       spacing: {
-        section: "clamp(4rem, 8vw, 7.5rem)",
+        /* One rhythm for every section on the site. `section` is the padding a
+           section puts above and below its own content, so two stacked
+           sections are always separated by twice it and the page keeps an even
+           beat from the hero to the footer. `section-sm` is for blocks nested
+           inside a section, not for sections themselves. */
+        section: "clamp(3.5rem, 6vw, 5.5rem)",
         "section-sm": "clamp(2.75rem, 5vw, 4.5rem)",
       },
       transitionTimingFunction: {

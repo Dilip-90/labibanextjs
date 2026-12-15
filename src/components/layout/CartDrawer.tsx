@@ -11,6 +11,7 @@ import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/services/orders";
 import { EASE_PREMIUM } from "@/lib/utils";
+import { pick } from "@/i18n/config";
 
 export default function CartDrawer() {
   const { t, f, locale, path, money } = useI18n();
@@ -111,7 +112,7 @@ export default function CartDrawer() {
                         >
                           <Image
                             src={item.image}
-                            alt={item.name[locale]}
+                            alt={pick(item.name, locale)}
                             fill
                             sizes="80px"
                             className="object-cover"
@@ -124,10 +125,10 @@ export default function CartDrawer() {
                             onClick={() => setCartOpen(false)}
                             className="font-display text-[1.02rem] leading-snug text-ink-900 transition-colors hover:text-gold-700"
                           >
-                            {item.name[locale]}
+                            {pick(item.name, locale)}
                           </Link>
                           <p className="mt-1 font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
-                            {item.size} · {item.colorName[locale]}
+                            {item.size} · {pick(item.colorName, locale)}
                           </p>
 
                           <div className="mt-auto flex items-end justify-between gap-2 pt-3">

@@ -3,8 +3,10 @@ import type { Dictionary } from "./types";
 import en from "./dictionaries/en";
 import ar from "./dictionaries/ar";
 import bn from "./dictionaries/bn";
+import ur from "./dictionaries/ur";
+import hi from "./dictionaries/hi";
 
-const dictionaries: Record<Locale, Dictionary> = { en, ar, bn };
+const dictionaries: Record<Locale, Dictionary> = { en, ar, bn, ur, hi };
 
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale] ?? en;

@@ -2,25 +2,17 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useMemo,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { dirOf, href as localeHref, type Locale } from "./config";
 import {
   convert,
-  defaultCurrencyFor,
+  displayCurrency,
   formatMoney,
   type CurrencyCode,
 } from "./currency";
-import {
-  getCurrencyServerSnapshot,
-  getCurrencySnapshot,
-  setStoredCurrency,
-  subscribeCurrency,
-} from "./currencyStore";
 import { getDictionary, format } from "./index";
 import type { Dictionary } from "./types";
 
@@ -32,11 +24,15 @@ type LocaleContextValue = {
   f: (template: string, values: Record<string, string | number>) => string;
   /** Prefixes an in-app path with the active locale. */
   path: (path?: string) => string;
+  /*
+   * The shop prices in one currency, so there is nothing to choose and nothing
+   * to store. This stays on the context because every price on the site reads
+   * it, and because a second currency would land here again.
+   */
   currency: CurrencyCode;
-  setCurrency: (code: CurrencyCode) => void;
   /** Formats an amount held in the base currency for display. */
   money: (baseAmount: number) => string;
-  /** Converts an amount held in the base currency into the active currency. */
+  /** Converts an amount held in the base currency into the display currency. */
   toCurrency: (baseAmount: number) => number;
 };
 
@@ -49,18 +45,6 @@ export function LocaleProvider({
   locale: Locale;
   children: ReactNode;
 }) {
-  const stored = useSyncExternalStore(
-    subscribeCurrency,
-    getCurrencySnapshot,
-    getCurrencyServerSnapshot,
-  );
-
-  const currency = stored ?? defaultCurrencyFor[locale];
-
-  const setCurrency = useCallback((code: CurrencyCode) => {
-    setStoredCurrency(code);
-  }, []);
-
   const value = useMemo<LocaleContextValue>(
     () => ({
       locale,
@@ -68,12 +52,11 @@ export function LocaleProvider({
       t: getDictionary(locale),
       f: format,
       path: (p = "/") => localeHref(locale, p),
-      currency,
-      setCurrency,
-      money: (baseAmount: number) => formatMoney(baseAmount, currency, locale),
-      toCurrency: (baseAmount: number) => convert(baseAmount, currency),
+      currency: displayCurrency,
+      money: (baseAmount: number) => formatMoney(baseAmount, displayCurrency, locale),
+      toCurrency: (baseAmount: number) => convert(baseAmount, displayCurrency),
     }),
-    [locale, currency, setCurrency],
+    [locale],
   );
 
   return (

@@ -14,7 +14,6 @@ import type {
   PaymentMethod,
   PaymentMethodId,
 } from "@/types";
-import { readJSON, writeJSON, STORAGE_KEYS } from "./storage";
 
 /** Subtotal above which standard delivery is free, in the base currency. */
 export const FREE_SHIPPING_THRESHOLD = 3000;
@@ -42,6 +41,10 @@ export const deliveryMethods: DeliveryMethod[] = [
   },
 ];
 
+/*
+ * One way to pay. There is no payment gateway and none is planned here, so
+ * card and online options have been taken out rather than offered and refused.
+ */
 export const paymentMethods: PaymentMethod[] = [
   {
     id: "cod",
@@ -50,15 +53,6 @@ export const paymentMethods: PaymentMethod[] = [
       en: "Pay the courier when your order arrives.",
       ar: "ادفع لمندوب التوصيل عند وصول طلبك.",
       bn: "অর্ডার পৌঁছালে ডেলিভারি কর্মীকে পরিশোধ করুন।",
-    },
-  },
-  {
-    id: "online",
-    name: { en: "Card / online payment", ar: "بطاقة / دفع إلكتروني", bn: "কার্ড / অনলাইন পেমেন্ট" },
-    description: {
-      en: "Demonstration option only — no gateway is connected.",
-      ar: "خيار للعرض التوضيحي فقط — لا توجد بوابة دفع متصلة.",
-      bn: "শুধু প্রদর্শনীর জন্য — কোনো গেটওয়ে সংযুক্ত নয়।",
     },
   },
 ];
@@ -150,27 +144,48 @@ export function calculateTotals(
 
 /* ---------- Orders ---------- */
 
-export function generateOrderNumber(date = new Date()): string {
-  const stamp = [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("");
-  const sequence = String(Math.floor(1000 + Math.random() * 9000));
-  return `LF-${stamp}-${sequence}`;
+/*
+ * Orders live in the shop's database. They are placed and read through the
+ * storefront's own endpoint, which attaches the session cookie; see
+ * src/app/api/shop/[...path]/route.ts.
+ *
+ * Prices are not sent. The server reads each variant's price and stock from
+ * the catalogue and works the totals out itself, so what is charged cannot be
+ * changed from the browser. calculateTotals() above is what the customer is
+ * shown while they shop; the two agree, and the server's figure is the one
+ * that is stored.
+ */
+
+const SHOP_API = "/api/shop";
+
+/**
+ * The email an order was placed under, so a guest can still see their
+ * confirmation after a refresh. Kept for the tab's lifetime only, and it is
+ * the address the customer just typed, not a credential.
+ */
+const GUEST_EMAIL_KEY = "lf.order.email";
+
+function rememberOrderEmail(orderNumber: string, email: string): void {
+  try {
+    sessionStorage.setItem(`${GUEST_EMAIL_KEY}.${orderNumber.toUpperCase()}`, email);
+  } catch {
+    /* Storage can be refused; the signed-in path does not need this. */
+  }
 }
 
-export function getOrders(): Order[] {
-  return readJSON<Order[]>(STORAGE_KEYS.orders, []);
+function recallOrderEmail(orderNumber: string): string | null {
+  try {
+    return sessionStorage.getItem(`${GUEST_EMAIL_KEY}.${orderNumber.toUpperCase()}`);
+  } catch {
+    return null;
+  }
 }
 
-export function getOrderById(orderNumber: string): Order | undefined {
-  return getOrders().find(
-    (o) => o.orderNumber.toUpperCase() === orderNumber.toUpperCase(),
-  );
-}
+export type PlaceOrderResult =
+  | { ok: true; order: Order }
+  | { ok: false; reason: "out-of-stock" | "rejected" | "unavailable"; message: string };
 
-export function createOrder(input: {
+export async function placeOrder(input: {
   items: CartItem[];
   customer: Customer;
   address: Address;
@@ -179,56 +194,158 @@ export function createOrder(input: {
   couponCode?: string;
   currency: CurrencyCode;
   locale: Locale;
-  accountEmail?: string;
-}): Order {
-  const placedAt = new Date();
-  const orderNumber = generateOrderNumber(placedAt);
+}): Promise<PlaceOrderResult> {
+  let response: Response;
 
-  const order: Order = {
-    id: orderNumber,
-    orderNumber,
-    placedAt: placedAt.toISOString(),
-    items: input.items,
-    customer: input.customer,
-    address: input.address,
-    deliveryMethod: input.deliveryMethod,
-    paymentMethod: input.paymentMethod,
-    couponCode: input.couponCode,
-    totals: calculateTotals(input.items, {
-      deliveryMethod: input.deliveryMethod,
-      couponCode: input.couponCode,
-    }),
-    currency: input.currency,
-    locale: input.locale,
-    accountEmail: input.accountEmail,
+  try {
+    response = await fetch(`${SHOP_API}/orders`, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({
+        /* Only what identifies the variant and how many: never a price. */
+        items: input.items.map((item) => ({
+          productId: item.productId,
+          size: item.size,
+          colorSlug: item.colorSlug,
+          quantity: item.quantity,
+        })),
+        customer: input.customer,
+        address: input.address,
+        deliveryMethod: input.deliveryMethod,
+        paymentMethod: input.paymentMethod,
+        couponCode: input.couponCode,
+        currency: input.currency,
+        locale: input.locale,
+      }),
+    });
+  } catch {
+    return {
+      ok: false,
+      reason: "unavailable",
+      message: "The shop could not be reached. Your basket has been kept.",
+    };
+  }
+
+  let payload: { data?: Order; error?: { message?: string; details?: { reason?: string } } } = {};
+
+  try {
+    payload = await response.json();
+  } catch {
+    /* Handled by the status check below. */
+  }
+
+  if (!response.ok || !payload.data) {
+    const reason = payload.error?.details?.reason;
+
+    return {
+      ok: false,
+      reason: reason === "out-of-stock" ? "out-of-stock" : "rejected",
+      message: payload.error?.message ?? "The order could not be placed.",
+    };
+  }
+
+  rememberOrderEmail(payload.data.orderNumber, input.customer.email);
+
+  return { ok: true, order: payload.data };
+}
+
+/**
+ * One order by its number. The session reads its own orders; a guest is
+ * recognised by the email the order was placed under.
+ */
+export async function fetchOrder(orderNumber: string): Promise<Order | null> {
+  const number = encodeURIComponent(orderNumber.toUpperCase());
+
+  const read = async (query: string): Promise<Response | null> => {
+    try {
+      return await fetch(`${SHOP_API}/orders/${number}${query}`, {
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+    } catch {
+      return null;
+    }
   };
 
-  writeJSON(STORAGE_KEYS.orders, [order, ...getOrders()].slice(0, 25));
-  return order;
+  let response = await read("");
+
+  /* Not this session's order: fall back to the address it was placed under. */
+  if (response !== null && response.status === 403) {
+    const email = recallOrderEmail(orderNumber);
+
+    if (email) {
+      response = await read(`?email=${encodeURIComponent(email)}`);
+    }
+  }
+
+  if (response === null || !response.ok) return null;
+
+  try {
+    const payload = (await response.json()) as { data?: Order };
+
+    return payload.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Every order on the signed-in account, newest first. */
+export async function fetchMyOrders(): Promise<Order[]> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${SHOP_API}/orders/mine`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    return [];
+  }
+
+  if (!response.ok) return [];
+
+  try {
+    const payload = (await response.json()) as { data?: Order[] };
+
+    return payload.data ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** Cancels an order the signed-in customer placed. Returns the updated order. */
+export async function cancelOrder(orderNumber: string): Promise<Order | null> {
+  try {
+    const response = await fetch(`${SHOP_API}/orders/${encodeURIComponent(orderNumber)}`, {
+      method: "PATCH",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({ status: "cancelled" }),
+    });
+
+    if (!response.ok) return null;
+
+    const payload = (await response.json()) as { data?: Order };
+
+    return payload.data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /* ---------- Order progress ---------- */
 
 /**
- * Where an order has reached, worked out from how long ago it was placed.
- * Deterministic for a given moment, so it needs no stored state — but it does
- * depend on the current time, so only render it after hydration.
+ * Where the order has reached. The shop records every status change, so this
+ * reads the stored status rather than guessing from the elapsed time — and it
+ * no longer depends on the current clock, so it is safe to render anywhere.
  */
-export function orderStatus(order: Order, now: Date = new Date()): OrderStatus {
-  const hours = (now.getTime() - Date.parse(order.placedAt)) / 3_600_000;
-  if (Number.isNaN(hours) || hours < 0) return "placed";
-
-  // Express moves through the same steps at roughly twice the pace.
-  const pace = order.deliveryMethod === "express" ? 0.5 : 1;
-  const at = (days: number) => days * 24 * pace;
-
-  if (hours >= at(5)) return "delivered";
-  if (hours >= at(2)) return "shipped";
-  if (hours >= at(1)) return "packed";
-  if (hours >= at(0.25)) return "confirmed";
-  return "placed";
+export function orderStatus(order: Order): OrderStatus {
+  return order.status;
 }
 
+/** The steps of a fulfilled order. `cancelled` is not one of them. */
 export const ORDER_STAGES: OrderStatus[] = [
   "placed",
   "confirmed",
@@ -239,14 +356,6 @@ export const ORDER_STAGES: OrderStatus[] = [
 
 export const orderStageIndex = (status: OrderStatus) =>
   ORDER_STAGES.indexOf(status);
-
-/** Orders belonging to one account, newest first. */
-export function getOrdersForAccount(email: string): Order[] {
-  const target = email.trim().toLowerCase();
-  return getOrders()
-    .filter((o) => (o.accountEmail ?? "").toLowerCase() === target)
-    .sort((a, b) => Date.parse(b.placedAt) - Date.parse(a.placedAt));
-}
 
 export const orderItemCount = (order: Order) =>
   order.items.reduce((sum, item) => sum + item.quantity, 0);

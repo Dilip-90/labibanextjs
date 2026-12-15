@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/LocaleProvider";
 import { FREE_SHIPPING_THRESHOLD, deliveryMethods } from "@/lib/services/orders";
 import { getCategoryBySlug, getSubcategory } from "@/lib/services/products";
 import type { Product } from "@/types";
+import { pick } from "@/i18n/config";
 
 type TabKey = "description" | "information" | "shipping";
 
@@ -26,20 +27,20 @@ export default function ProductTabs({ product }: { product: Product }) {
 
   const rows: { label: string; value: string }[] = [
     { label: t.product.sku, value: product.sku },
-    { label: t.product.fabric, value: product.fabric[locale] },
-    { label: t.product.fit, value: product.fit[locale] },
+    { label: t.product.fabric, value: pick(product.fabric, locale) },
+    { label: t.product.fit, value: pick(product.fit, locale) },
     { label: t.product.sizesAvailable, value: product.sizes.join(", ") },
     {
       label: t.product.coloursAvailable,
-      value: product.colors.map((c) => c.name[locale]).join(", "),
+      value: product.colors.map((c) => pick(c.name, locale)).join(", "),
     },
     ...(category
-      ? [{ label: t.shop.category, value: category.name[locale] }]
+      ? [{ label: t.shop.category, value: pick(category.name, locale) }]
       : []),
     ...(subcategory
-      ? [{ label: t.shop.subcategory, value: subcategory.name[locale] }]
+      ? [{ label: t.shop.subcategory, value: pick(subcategory.name, locale) }]
       : []),
-    { label: t.product.care, value: product.care[locale] },
+    { label: t.product.care, value: pick(product.care, locale) },
   ];
 
   return (
@@ -73,7 +74,7 @@ export default function ProductTabs({ product }: { product: Product }) {
             aria-labelledby="tab-description"
             className="max-w-3xl"
           >
-            <p className="body-lg">{product.description[locale]}</p>
+            <p className="body-lg">{pick(product.description, locale)}</p>
           </div>
         )}
 
@@ -118,9 +119,9 @@ export default function ProductTabs({ product }: { product: Product }) {
                   key={method.id}
                   className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink-100 pb-2 text-[0.95rem]"
                 >
-                  <span className="text-ink-800">{method.name[locale]}</span>
+                  <span className="text-ink-800">{pick(method.name, locale)}</span>
                   <span className="text-ink-500">
-                    {method.description[locale]} · {money(method.fee)}
+                    {pick(method.description, locale)} · {money(method.fee)}
                   </span>
                 </li>
               ))}

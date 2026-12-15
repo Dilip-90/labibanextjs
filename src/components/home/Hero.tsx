@@ -9,8 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { getCategories } from "@/lib/services/products";
 import { EASE_PREMIUM, cn } from "@/lib/utils";
-
-const categories = getCategories();
+import { pick } from "@/i18n/config";
 
 /*
  * The artwork is built from the project's own photography by
@@ -156,15 +155,16 @@ type Entry = {
 function CategorySidebar() {
   const { t, locale, path } = useI18n();
   const [open, setOpen] = useState<string | null>(null);
+  const categories = getCategories();
 
   const entries: Entry[] = [
     ...categories.map((category) => ({
       key: category.slug,
-      label: category.name[locale],
+      label: pick(category.name, locale),
       to: `/category/${category.slug}`,
       children: category.subcategories.map((sub) => ({
         slug: sub.slug,
-        label: sub.name[locale],
+        label: pick(sub.name, locale),
         to: `/category/${category.slug}/${sub.slug}`,
       })),
     })),

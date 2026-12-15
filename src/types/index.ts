@@ -66,6 +66,20 @@ export type Category = {
   subcategories: SubCategory[];
 };
 
+/**
+ * The whole catalogue as one value: what the API serves and what every
+ * catalogue read in the app is answered from.
+ */
+export type Catalogue = {
+  categories: Category[];
+  colors: ProductColor[];
+  sizes: Size[];
+  products: Product[];
+  priceBounds: { min: number; max: number };
+  /** The currency the stored amounts are held in. */
+  currency: string;
+};
+
 /* ---------- Cart & wishlist ---------- */
 
 export type CartItem = {
@@ -114,7 +128,11 @@ export type Address = {
 
 export type DeliveryMethodId = "standard" | "express";
 
-export type PaymentMethodId = "cod" | "online";
+/*
+ * Cash on delivery is the only way to pay. No gateway is connected, so an
+ * online option would be a button that cannot do anything.
+ */
+export type PaymentMethodId = "cod";
 
 export type DeliveryMethod = {
   id: DeliveryMethodId;
@@ -143,12 +161,24 @@ export type OrderStatus =
   | "confirmed"
   | "packed"
   | "shipped"
-  | "delivered";
+  | "delivered"
+  | "cancelled";
+
+/** One step an order has passed through, as the shop recorded it. */
+export type OrderEvent = {
+  status: OrderStatus;
+  note: string | null;
+  at: string;
+};
 
 export type Order = {
   id: string;
   orderNumber: string;
   placedAt: string;
+  /** Where the order has reached, as stored by the shop. */
+  status: OrderStatus;
+  /** Every status it has passed through, oldest first. */
+  history: OrderEvent[];
   items: CartItem[];
   customer: Customer;
   address: Address;

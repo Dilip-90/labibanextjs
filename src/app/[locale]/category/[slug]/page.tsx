@@ -10,8 +10,12 @@ import {
   getCategoryBySlug,
   getProductsByCategory,
 } from "@/lib/services/products";
+import { ensureCatalogue } from "@/lib/catalogue/server";
+import { pick } from "@/i18n/config";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await ensureCatalogue();
+
   return locales.flatMap((locale) =>
     getCategories().map((category) => ({ locale, slug: category.slug })),
   );
@@ -23,13 +27,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params;
+  await ensureCatalogue();
+
   const locale = resolveLocale(rawLocale);
   const category = getCategoryBySlug(slug);
   if (!category) return {};
 
   return {
-    title: category.name[locale],
-    description: category.description[locale],
+    title: pick(category.name, locale),
+    description: pick(category.description, locale),
     alternates: { canonical: `/${locale}/category/${slug}` },
   };
 }
@@ -40,6 +46,8 @@ export default async function CategoryPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale: rawLocale, slug } = await params;
+  await ensureCatalogue();
+
   const locale = resolveLocale(rawLocale);
   const t = getDictionary(locale);
 
@@ -52,8 +60,8 @@ export default async function CategoryPage({
     <>
       <CategoryHero
         eyebrow={t.nav.shop}
-        title={category.name[locale]}
-        text={category.description[locale]}
+        title={pick(category.name, locale)}
+        text={pick(category.description, locale)}
         image={category.image}
         productCount={
           products.length === 1
@@ -63,7 +71,7 @@ export default async function CategoryPage({
         crumbs={[
           { label: t.common.home, to: "/" },
           { label: t.shop.title, to: "/shop" },
-          { label: category.name[locale] },
+          { label: pick(category.name, locale) },
         ]}
       />
 
@@ -79,7 +87,7 @@ export default async function CategoryPage({
               href={href(locale, `/category/${category.slug}/${sub.slug}`)}
               className="tab tab-pill shrink-0 hover:border-gold-400 hover:bg-gold-50 hover:text-gold-700"
             >
-              {sub.name[locale]}
+              {pick(sub.name, locale)}
             </Link>
           ))}
         </div>

@@ -6,20 +6,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { localeList, switchLocalePath, type Locale } from "@/i18n/config";
-import { currencyList, type CurrencyCode } from "@/i18n/currency";
 import { cn } from "@/lib/utils";
 
 function Dropdown({
   label,
   trigger,
   children,
-  onDark,
+  onBrand,
   align = "end",
 }: {
   label: string;
   trigger: ReactNode;
   children: (close: () => void) => ReactNode;
-  onDark?: boolean;
+  /** Sitting on the brand gold rather than on the ivory field. */
+  onBrand?: boolean;
   align?: "start" | "end";
 }) {
   const [open, setOpen] = useState(false);
@@ -51,8 +51,8 @@ function Dropdown({
         aria-label={label}
         className={cn(
           "flex items-center gap-1.5 font-label text-[0.8rem] uppercase tracking-wider2 transition-colors",
-          onDark
-            ? "text-ivory/90 hover:text-gold-300"
+          onBrand
+            ? "text-ink-900/90 hover:text-ink-900"
             : "text-ink-600 hover:text-gold-600",
         )}
       >
@@ -113,7 +113,7 @@ function MenuRow({
   );
 }
 
-export function LanguageSwitcher({ onDark }: { onDark?: boolean }) {
+export function LanguageSwitcher({ onBrand }: { onBrand?: boolean }) {
   const { locale, t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
@@ -128,7 +128,7 @@ export function LanguageSwitcher({ onDark }: { onDark?: boolean }) {
   return (
     <Dropdown
       label={t.nav.language}
-      onDark={onDark}
+      onBrand={onBrand}
       trigger={
         <span className="flex items-center gap-1.5">
           <Globe className="h-3.5 w-3.5" aria-hidden />
@@ -147,33 +147,6 @@ export function LanguageSwitcher({ onDark }: { onDark?: boolean }) {
             }}
           >
             <span lang={item.htmlLang}>{item.nativeLabel}</span>
-          </MenuRow>
-        ))
-      }
-    </Dropdown>
-  );
-}
-
-export function CurrencySwitcher({ onDark }: { onDark?: boolean }) {
-  const { currency, setCurrency, locale, t } = useI18n();
-
-  return (
-    <Dropdown
-      label={t.nav.currency}
-      onDark={onDark}
-      trigger={<span>{currency}</span>}
-    >
-      {(close) =>
-        currencyList.map((item) => (
-          <MenuRow
-            key={item.code}
-            active={item.code === currency}
-            onClick={() => {
-              close();
-              setCurrency(item.code as CurrencyCode);
-            }}
-          >
-            {item.code} · {item.name[locale]}
           </MenuRow>
         ))
       }

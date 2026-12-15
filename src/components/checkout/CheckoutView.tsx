@@ -12,13 +12,15 @@ import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { countries } from "@/data/regions";
 import { defaultAddress, toCheckoutAddress } from "@/lib/services/accounts";
+import { cacheOrder, refreshMyOrders } from "@/lib/services/orderStore";
 import {
   calculateTotals,
-  createOrder,
   deliveryMethods,
   paymentMethods,
+  placeOrder as submitOrder,
 } from "@/lib/services/orders";
 import type { AccountProfile, DeliveryMethodId, PaymentMethodId } from "@/types";
+import { pick } from "@/i18n/config";
 
 type FormState = {
   firstName: string;
@@ -156,11 +158,12 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
     return true;
   };
 
-  const placeOrder = () => {
+  const placeOrder = async () => {
     if (!validate()) return;
     setPlacing(true);
+    setSummaryError(null);
 
-    const order = createOrder({
+    const result = await submitOrder({
       items,
       customer: {
         firstName: form.firstName.trim(),
@@ -183,11 +186,29 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
       couponCode: coupon?.code,
       currency,
       locale,
-      accountEmail: account?.email,
     });
 
+    /*
+     * The shop prices the order and holds the stock, so it can refuse one —
+     * a size that sold out while the basket sat open, for instance. Keep the
+     * basket and say so rather than clearing it and losing the customer's work.
+     */
+    if (!result.ok) {
+      setPlacing(false);
+      setSummaryError(result.message);
+      return;
+    }
+
+    /*
+     * Hand the order straight to the store so the confirmation page can show
+     * it without a second round trip, and let the account's order list know
+     * there is a new one.
+     */
+    cacheOrder(result.order);
+    refreshMyOrders();
+
     clearCart();
-    router.push(path(`/order-confirmation/${order.orderNumber}`));
+    router.push(path(`/order-confirmation/${result.order.orderNumber}`));
   };
 
   return (
@@ -197,7 +218,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            placeOrder();
+            void placeOrder();
           }}
         >
           {/* Contact */}
@@ -290,7 +311,7 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
                 error={errors.country}
                 options={countries.map((country) => ({
                   value: country.code,
-                  label: country.name[locale],
+                  label: pick(country.name, locale),
                 }))}
                 onChange={(event) => set("country")(event.target.value)}
               />
@@ -318,8 +339,8 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
                   name="delivery"
                   checked={delivery === method.id}
                   onChange={() => setDelivery(method.id)}
-                  title={method.name[locale]}
-                  description={method.description[locale]}
+                  title={pick(method.name, locale)}
+                  description={pick(method.description, locale)}
                   meta={
                     method.id === "standard" && totals.shipping === 0
                       ? t.cart.freeShipping
@@ -342,8 +363,8 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
                   name="payment"
                   checked={payment === method.id}
                   onChange={() => setPayment(method.id)}
-                  title={method.name[locale]}
-                  description={method.description[locale]}
+                  title={pick(method.name, locale)}
+                  description={pick(method.description, locale)}
                 />
               ))}
             </div>
@@ -397,10 +418,10 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.95rem] text-ink-900">
-                      {item.name[locale]}
+                      {pick(item.name, locale)}
                     </span>
                     <span className="mt-1 block font-label text-[0.82rem] font-semibold uppercase tracking-wider2 text-ink-600">
-                      {item.size} · {item.colorName[locale]} × {item.quantity}
+                      {item.size} · {pick(item.colorName, locale)} × {item.quantity}
                     </span>
                   </span>
                   <span className="shrink-0 font-label text-[0.9rem] text-ink-900">

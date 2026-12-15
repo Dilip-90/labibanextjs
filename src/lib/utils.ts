@@ -8,6 +8,8 @@ const DATE_LOCALE: Record<Locale, string> = {
   en: "en-GB",
   ar: "ar-EG",
   bn: "bn-BD",
+  ur: "ur-PK",
+  hi: "hi-IN",
 };
 
 export function formatDate(iso: string, locale: Locale = "en") {
