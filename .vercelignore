@@ -5,3 +5,15 @@ out
 *.tsbuildinfo
 AGENTS.md
 .vercel
+
+# The PHP service and the SQL dumps belong on the shop's own host, not on
+# Vercel, which runs neither PHP nor MySQL. The storefront does not need them:
+# with no catalogue API answering it renders from the catalogue bundled with
+# the build.
+api
+database
+
+# Local secrets. Never upload these.
+.env
+.env.local
+.env.*.local
