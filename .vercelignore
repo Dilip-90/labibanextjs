@@ -10,8 +10,12 @@ AGENTS.md
 # Vercel, which runs neither PHP nor MySQL. The storefront does not need them:
 # with no catalogue API answering it renders from the catalogue bundled with
 # the build.
-api
-database
+#
+# Both are anchored with a leading slash. Written bare, `api` would match every
+# directory of that name at any depth and take the app's own /src/app/api route
+# with it.
+/api
+/database
 
 # Local secrets. Never upload these.
 .env
