@@ -106,9 +106,10 @@ export default function FeaturedTabs({ products }: { products: Product[] }) {
         key={active ?? "all"}
         className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-9 sm:gap-x-6"
       >
-        {shown.map((product) => (
+        {shown.map((product, index) => (
           <StaggerItem
             key={product.id}
+            index={index}
             /* Tailwind only inserts the spaces CSS `calc` needs around `+`, not
                  around `-`, so the minus is spaced with underscores here. */
             className="w-[calc(50%_-_0.5rem)] sm:w-[calc(50%_-_0.75rem)] lg:w-[calc(25%_-_1.125rem)]"

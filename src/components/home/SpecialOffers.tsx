@@ -52,8 +52,8 @@ export default function SpecialOffers({ products }: { products: Product[] }) {
         />
 
         <StaggerGroup className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:grid-cols-4">
-          {products.map((product) => (
-            <StaggerItem key={product.id}>
+          {products.map((product, index) => (
+            <StaggerItem key={product.id} index={index}>
               <ProductCard
                 product={product}
                 sizes="(min-width: 1024px) 23vw, (min-width: 640px) 45vw, 50vw"

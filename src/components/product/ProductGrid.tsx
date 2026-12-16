@@ -31,7 +31,7 @@ export default function ProductGrid({
       )}
     >
       {products.map((product, index) => (
-        <StaggerItem key={product.id}>
+        <StaggerItem key={product.id} index={index}>
           <ProductCard product={product} priority={index < priorityCount} />
         </StaggerItem>
       ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Variants } from "motion/react";
+import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import {
@@ -70,26 +70,24 @@ export function Reveal({
   );
 }
 
-export const staggerParent: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
-};
+/** The gap between one item appearing and the next. */
+const STAGGER_STEP = 0.09;
+/** Beyond this many places the wait stops growing, so a long grid still
+    finishes its entrance rather than trailing off for several seconds. */
+const STAGGER_CAP = 8;
 
-const staggerParentStill: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0, delayChildren: 0 } },
-};
-
-export const staggerChild: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-};
-
-const staggerChildStill: Variants = {
-  hidden: { opacity: 0, y: 0 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE } },
-};
-
+/*
+ * A plain wrapper. The reveal belongs to each item, not to the group.
+ *
+ * The group used to hold the animation and hand it down through variants,
+ * triggered by `whileInView` with `once`. That works for the items present
+ * when the group first scrolls into view and for no others: items added
+ * afterwards — the next page of results, a narrowed set of filters, another
+ * tab of the catalogue — mounted into the group's `hidden` state and waited
+ * for a trigger that, being `once`, had already been spent. They stayed at
+ * nought opacity: laid out, measured, carrying their images, and invisible.
+ * Clicking through to page two of the shop left an empty column behind.
+ */
 export function StaggerGroup({
   children,
   className,
@@ -97,35 +95,33 @@ export function StaggerGroup({
   children: ReactNode;
   className?: string;
 }) {
-  const still = useReducedMotion();
-
-  return (
-    <motion.div
-      className={className}
-      variants={still ? staggerParentStill : staggerParent}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: "-70px" }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerItem({
   children,
   className,
+  index = 0,
 }: {
   children: ReactNode;
   className?: string;
+  /** Its place in the group, which sets how long it waits its turn. */
+  index?: number;
 }) {
-  /* Reads the same store as its group, so the two always agree. */
+  /* Reads the same store as everything else that moves on the page. */
   const still = useReducedMotion();
 
   return (
     <motion.div
-      variants={still ? staggerChildStill : staggerChild}
       className={className}
+      initial={{ opacity: 0, y: still ? 0 : 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-70px" }}
+      transition={{
+        duration: still ? 0.2 : 0.7,
+        delay: still ? 0 : 0.05 + Math.min(index, STAGGER_CAP) * STAGGER_STEP,
+        ease: EASE,
+      }}
     >
       {children}
     </motion.div>

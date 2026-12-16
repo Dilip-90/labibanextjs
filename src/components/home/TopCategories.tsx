@@ -59,8 +59,8 @@ export default function TopCategories() {
         />
 
         <StaggerGroup className="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-          {tiles.map((tile) => (
-            <StaggerItem key={tile.key}>
+          {tiles.map((tile, index) => (
+            <StaggerItem key={tile.key} index={index}>
               <Link
                 href={path(tile.href)}
                 className="card card-hover group flex h-full flex-col items-center gap-3 px-3 py-7 text-center"
