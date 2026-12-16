@@ -268,6 +268,11 @@ export function sortProducts(list: Product[], sort: SortKey): Product[] {
       return out.sort((a, b) => effectivePrice(b) - effectivePrice(a));
     case "best-selling":
       return out.sort((a, b) => b.reviewCount - a.reviewCount);
+    /* Best average first. Where two pieces average the same, the one more
+       people rated goes first: four and a half stars from forty shoppers is a
+       surer thing than the same from three. */
+    case "rating":
+      return out.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
     default:
       return out.sort(
         (a, b) =>

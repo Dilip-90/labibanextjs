@@ -98,23 +98,36 @@ export default function CatalogueBrowser({
     onSubmitSearch: goToResults,
   };
 
-  const countLabel =
-    results.length === 1
-      ? t.shop.resultsOne
-      : f(t.shop.resultsMany, { count: results.length });
+  /*
+   * Which of the results are on screen, not merely how many there are. With
+   * four pages of a catalogue behind it, "showing 1-9 of 28" answers the
+   * question "where am I" that a bare total leaves open.
+   */
+  const first = mode === "load-more" ? 1 : (paged.page - 1) * PRODUCTS_PER_PAGE + 1;
+  const countLabel = (() => {
+    /* Nothing matched: a range would be a sentence about no products. */
+    if (results.length === 0) return f(t.shop.resultsMany, { count: 0 });
+    if (results.length === 1) return t.shop.showingOne;
+    const last = first + visible.length - 1;
+    /* A last page holding a single piece was reading "28-28 of 28", a range
+       with one end. One number says it. */
+    if (first === last) return f(t.shop.showingSingle, { from: first, total: results.length });
+    return f(t.shop.showing, { from: first, to: last, total: results.length });
+  })();
 
   return (
     <div className="container-lx py-section-sm">
       <div className="flex gap-10">
-        {/* Desktop filter rail */}
+        {/* Desktop filter rail. It stands at its full height and travels with
+            the page. Pinned inside a capped box it carried its own scrollbar —
+            and a second one across the foot, since a box that scrolls on one
+            axis scrolls on both — while the cap hid the lower filters behind a
+            bar of their own. The rail is taller than any viewport now that the
+            rating rows and the top-rated list are in it, so it is read by
+            scrolling the page, like the grid beside it. */}
         <aside className="hidden w-64 shrink-0 lg:block">
-          {/* 11rem clears the sticky header, whose foot sits at 166px once the
-              page has scrolled. At the old 7rem the top of the rail — now the
-              search box — slid underneath it. */}
-          <div className="sticky top-44 max-h-[calc(100vh_-_13rem)] overflow-y-auto pe-1">
-            <ProductFilterPanel {...panelProps} />
-            <TopRatedProducts />
-          </div>
+          <ProductFilterPanel {...panelProps} />
+          <TopRatedProducts />
         </aside>
 
         <div className="min-w-0 flex-1">
@@ -122,7 +135,9 @@ export default function CatalogueBrowser({
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-100 pb-4">
             <div className="flex items-center gap-3">
               <FilterToggleButton onClick={() => setDrawerOpen(true)} />
-              <p className="font-label text-[0.8125rem] uppercase tracking-wider2 text-ink-500">
+              {/* Set as a sentence, not as the small caps the bare total wore.
+                  A whole line of uppercase reads slower than it saves. */}
+              <p className="font-label text-[0.8125rem] text-ink-500">
                 {countLabel}
               </p>
             </div>
@@ -185,14 +200,7 @@ export default function CatalogueBrowser({
 
               {mode === "load-more" ? (
                 shown < results.length && (
-                  <div className="mt-12 flex flex-col items-center gap-3">
-                    <p className="font-label text-[0.81rem] text-ink-500">
-                      {f(t.shop.showing, {
-                        from: 1,
-                        to: visible.length,
-                        total: results.length,
-                      })}
-                    </p>
+                  <div className="mt-12 flex justify-center">
                     <Button
                       variant="outline"
                       onClick={() => setShown((value) => value + PRODUCTS_PER_PAGE)}
@@ -202,24 +210,22 @@ export default function CatalogueBrowser({
                   </div>
                 )
               ) : (
-                <>
-                  <p className="mt-10 text-center font-label text-[0.81rem] text-ink-500">
-                    {f(t.shop.showing, {
-                      from: (paged.page - 1) * PRODUCTS_PER_PAGE + 1,
-                      to: (paged.page - 1) * PRODUCTS_PER_PAGE + visible.length,
-                      total: results.length,
-                    })}
-                  </p>
-                  <Pagination
-                    page={paged.page}
-                    pageCount={paged.pageCount}
-                    onChange={(next) => {
-                      setPage(next);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="mt-5"
-                  />
-                </>
+                /* The count that used to sit here now leads the toolbar, where
+                   it is read before the grid rather than after it. Repeating it
+                   above the page numbers would say the same thing twice. */
+                <Pagination
+                  page={paged.page}
+                  pageCount={paged.pageCount}
+                  onChange={(next) => {
+                    setPage(next);
+                    /* To the head of the grid, not the top of the document.
+                       Scrolling to 0 put the visitor back above the hero,
+                       having to travel down again to the products they just
+                       asked for. */
+                    goToResults();
+                  }}
+                  className="mt-10"
+                />
               )}
             </>
           )}

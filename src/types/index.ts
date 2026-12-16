@@ -295,7 +295,8 @@ export type SortKey =
   | "newest"
   | "price-asc"
   | "price-desc"
-  | "best-selling";
+  | "best-selling"
+  | "rating";
 
 export type ProductFilterState = {
   query: string;

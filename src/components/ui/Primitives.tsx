@@ -287,12 +287,32 @@ export function Pagination({
   const { t, f } = useI18n();
   if (pageCount <= 1) return null;
 
+  /* The first page, the last, and the current one with a neighbour either
+     side; everything else collapses into an ellipsis. */
   const pages: (number | "gap")[] = [];
   for (let index = 1; index <= pageCount; index += 1) {
     if (index === 1 || index === pageCount || Math.abs(index - page) <= 1) {
       pages.push(index);
     } else if (pages[pages.length - 1] !== "gap") {
       pages.push("gap");
+    }
+  }
+
+  /* An ellipsis standing in for a single page saves no room — it is as wide as
+     the number it hides — and costs the reader the one click that would have
+     got them there. Four pages were being shown as "1 2 … 4", with no way to
+     reach page 3 but to pass through another. Where a gap spans one page, put
+     the page back. */
+  for (let index = 0; index < pages.length; index += 1) {
+    const before = pages[index - 1];
+    const after = pages[index + 1];
+    if (
+      pages[index] === "gap" &&
+      typeof before === "number" &&
+      typeof after === "number" &&
+      after - before === 2
+    ) {
+      pages[index] = before + 1;
     }
   }
 

@@ -18,6 +18,7 @@ const SORT_KEYS: SortKey[] = [
   "price-asc",
   "price-desc",
   "best-selling",
+  "rating",
 ];
 
 export async function generateMetadata({
