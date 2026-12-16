@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import AuthView from "@/components/account/AuthView";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { LoadingState } from "@/components/ui/Primitives";
 import { getDictionary } from "@/i18n";
 import { resolveLocale } from "@/i18n/config";
 
@@ -34,11 +32,7 @@ export default async function Page({
         title={t.meta.loginTitle}
         crumbs={[{ label: t.common.home, to: "/" }, { label: t.nav.login }]}
       />
-      {/* AuthView reads the return path out of the query string, which Next
-          requires to sit behind a boundary. */}
-      <Suspense fallback={<div className="container-lx py-section-sm"><LoadingState /></div>}>
-        <AuthView />
-      </Suspense>
+      <AuthView />
     </>
   );
 }

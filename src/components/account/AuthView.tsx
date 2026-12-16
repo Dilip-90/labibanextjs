@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
@@ -46,9 +46,16 @@ export default function AuthView() {
    * checkout, the wishlist, the order history — name themselves here, so the
    * visitor lands back where they were going instead of on the dashboard.
    * Anything that is not a path on this site is ignored.
+   *
+   * Read when the form is submitted rather than with `useSearchParams`, which
+   * would take this page out of static rendering and leave a visitor looking
+   * at a loading state until the client bundle arrived. The address cannot
+   * change while the form is on screen, so the later read is the same read.
    */
-  const target = internalPath(useSearchParams().get(RETURN_TO)) ?? "/account";
-  const done = () => router.push(path(target));
+  const done = () => {
+    const query = new URLSearchParams(window.location.search);
+    router.push(path(internalPath(query.get(RETURN_TO)) ?? "/account"));
+  };
 
   const [mode, setMode] = useState<Mode>("signIn");
 
