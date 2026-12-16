@@ -305,6 +305,12 @@ export type ProductFilterState = {
   colors: string[];
   minPrice: number;
   maxPrice: number;
+  /**
+   * The star row the visitor picked, 1-5, or 0 for any. A product belongs to
+   * the row its rating rounds to, so the number beside a row is exactly how
+   * many products choosing it will show.
+   */
+  rating: number;
   inStockOnly: boolean;
   onSaleOnly: boolean;
   sort: SortKey;

@@ -250,6 +250,7 @@ export const defaultFilterState = (): ProductFilterState => {
     colors: [],
     minPrice: min,
     maxPrice: max,
+    rating: 0,
     inStockOnly: false,
     onSaleOnly: false,
     sort: "featured",
@@ -310,6 +311,9 @@ export function filterProducts(
     return price >= filters.minPrice && price <= filters.maxPrice;
   });
 
+  if (filters.rating)
+    out = out.filter((p) => Math.round(p.rating) === filters.rating);
+
   if (filters.inStockOnly) out = out.filter((p) => isInStock(p));
   if (filters.onSaleOnly) out = out.filter((p) => Boolean(p.salePrice));
 
@@ -321,6 +325,10 @@ export function buildFacets(source: Product[]) {
   const sizes = new Map<string, number>();
   const colors = new Map<string, number>();
   const subcategories = new Map<string, number>();
+  /* Every row, including the empty ones: the rail shows all five and greys out
+     the ones nothing falls into, so the shape of the box does not change as
+     the catalogue does. */
+  const ratings = new Map<number, number>([[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]]);
 
   for (const p of source) {
     for (const s of p.sizes) sizes.set(s, (sizes.get(s) ?? 0) + 1);
@@ -329,6 +337,19 @@ export function buildFacets(source: Product[]) {
       p.subcategorySlug,
       (subcategories.get(p.subcategorySlug) ?? 0) + 1,
     );
+
+    const star = Math.min(5, Math.max(1, Math.round(p.rating)));
+    ratings.set(star, (ratings.get(star) ?? 0) + 1);
   }
-  return { sizes, colors, subcategories };
+  return { sizes, colors, subcategories, ratings };
+}
+
+/**
+ * The best-rated pieces, for the rail beside the grid. Reviews break a tie, so
+ * a lone five-star review does not outrank a piece a hundred people liked.
+ */
+export function topRatedProducts(limit = 6, source: Product[] = getProducts()): Product[] {
+  return [...source]
+    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
+    .slice(0, limit);
 }

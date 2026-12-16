@@ -490,6 +490,49 @@
            transition-all duration-250 ease-premium;
   }
   .field:focus { @apply border-gold-500 outline-none ring-2 ring-gold-200/70; }
+  /* ===== Price range ===================================== */
+  /* Two range inputs over one drawn track, so the pair reads as a single
+     control. The inputs contribute nothing but their thumbs; the bar and the
+     filled span belong to the wrapper.
+ 
+     Held left to right in every language. A price scale that mirrors with the
+     text would put the larger figure where the eye expects the smaller one,
+     and the two number fields beside it say which end is which. */
+  .range-dual {
+    @apply relative h-6 w-full;
+  }
+  .range-dual-track {
+    @apply absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-ink-100;
+  }
+  .range-dual-fill {
+    @apply absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gold-500;
+  }
+  .range-dual input[type="range"] {
+    @apply absolute inset-x-0 top-1/2 m-0 h-6 w-full -translate-y-1/2 bg-transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    /* The track must not swallow the other input's thumb. */
+    pointer-events: none;
+  }
+  .range-dual input[type="range"]:focus { outline: none; }
+  .range-dual input[type="range"]::-webkit-slider-thumb {
+    @apply h-[18px] w-[18px] cursor-pointer rounded-full border-2 border-white bg-gold-600;
+    -webkit-appearance: none;
+    pointer-events: auto;
+    box-shadow: 0 1px 3px rgb(20 17 14 / 0.25);
+  }
+  .range-dual input[type="range"]::-moz-range-thumb {
+    @apply h-[18px] w-[18px] cursor-pointer rounded-full border-2 border-white bg-gold-600;
+    pointer-events: auto;
+    box-shadow: 0 1px 3px rgb(20 17 14 / 0.25);
+  }
+  .range-dual input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgb(222 194 123 / 0.9);
+  }
+  .range-dual input[type="range"]:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px rgb(222 194 123 / 0.9);
+  }
+
   .field-dark {
     @apply bg-transparent border-ivory/35 text-ivory placeholder:text-ivory/60;
   }

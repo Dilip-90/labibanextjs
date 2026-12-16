@@ -112,6 +112,11 @@ const ar: Dictionary = {
 
   shop: {
     title: "جميع المنتجات",
+    searchProducts: "ابحث عن منتجات",
+    rating: "متوسط التقييم",
+    stars: "{count} نجوم",
+    starsOne: "نجمة واحدة",
+    topRated: "الأعلى تقييماً",
     text: "التشكيلة الكاملة، مع إمكانية التصفية حسب الفئة والمقاس واللون والسعر.",
     filters: "التصفية",
     showFilters: "إظهار التصفية",

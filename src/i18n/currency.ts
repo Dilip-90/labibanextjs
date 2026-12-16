@@ -58,6 +58,17 @@ export function convert(baseAmount: number, currency: CurrencyCode = displayCurr
   return Math.round(converted / info.step) * info.step;
 }
 
+/**
+ * The other way: a figure the visitor typed or dragged, in the currency on
+ * screen, back into the base the catalogue is held in. The price filter works
+ * in base amounts, so what it reads from a slider has to come back here before
+ * it is compared with a product.
+ */
+export function toBase(displayAmount: number, currency: CurrencyCode = displayCurrency): number {
+  const info = currencyInfo[currency] ?? currencyInfo[displayCurrency];
+  return info.rate ? displayAmount / info.rate : displayAmount;
+}
+
 function groupDigits(value: number): string {
   return Math.round(value)
     .toString()

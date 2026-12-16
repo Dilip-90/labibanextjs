@@ -110,6 +110,11 @@ const en = {
 
   shop: {
     title: "All Products",
+    searchProducts: "Search products",
+    rating: "Average Rating",
+    stars: "{count} stars",
+    starsOne: "1 star",
+    topRated: "Top Rated Products",
     text: "The complete catalogue, filterable by category, size, colour and price.",
     filters: "Filters",
     showFilters: "Show filters",

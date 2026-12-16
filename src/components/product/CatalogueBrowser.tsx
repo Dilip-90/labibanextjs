@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState, Pagination } from "@/components/ui/Primitives";
 import ProductGrid from "@/components/product/ProductGrid";
 import ProductSorting from "@/components/product/ProductSorting";
+import TopRatedProducts from "@/components/product/TopRatedProducts";
 import {
   ActiveFilterChips,
   FilterDrawer,
@@ -23,6 +24,9 @@ import {
 import { PRODUCTS_PER_PAGE } from "@/lib/site";
 import type { Product, ProductFilterState, SortKey } from "@/types";
 import { paginate } from "@/lib/utils";
+
+/** The grid's own anchor, for the rail's search button to scroll to. */
+const RESULTS_ID = "shop-results";
 
 export default function CatalogueBrowser({
   products,
@@ -70,6 +74,19 @@ export default function CatalogueBrowser({
   const visible =
     mode === "load-more" ? results.slice(0, shown) : paged.pageItems;
 
+  /*
+   * Submitting the rail's search takes the visitor to the grid. On a phone the
+   * rail is a drawer sitting over the results, so it has to close first or the
+   * scroll lands behind it.
+   */
+  const goToResults = () => {
+    setDrawerOpen(false);
+    const results = document.getElementById(RESULTS_ID);
+    if (!results) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    results.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
+
   const panelProps = {
     filters,
     onChange: patch,
@@ -78,6 +95,7 @@ export default function CatalogueBrowser({
     facets,
     lockedCategory,
     lockedSubcategory,
+    onSubmitSearch: goToResults,
   };
 
   const countLabel =
@@ -90,8 +108,12 @@ export default function CatalogueBrowser({
       <div className="flex gap-10">
         {/* Desktop filter rail */}
         <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-28">
+          {/* 11rem clears the sticky header, whose foot sits at 166px once the
+              page has scrolled. At the old 7rem the top of the rail — now the
+              search box — slid underneath it. */}
+          <div className="sticky top-44 max-h-[calc(100vh_-_13rem)] overflow-y-auto pe-1">
             <ProductFilterPanel {...panelProps} />
+            <TopRatedProducts />
           </div>
         </aside>
 
@@ -110,8 +132,9 @@ export default function CatalogueBrowser({
             />
           </div>
 
-          {/* Search field */}
-          <div className="mt-5">
+          {/* Search field. The rail carries one too, which is the one wide
+              screens see; this is its counterpart where the rail is a drawer. */}
+          <div className="mt-5 lg:hidden">
             <label className="relative block max-w-sm">
               <span className="sr-only">{t.nav.search}</span>
               <Search
@@ -127,6 +150,8 @@ export default function CatalogueBrowser({
               />
             </label>
           </div>
+
+          <div id={RESULTS_ID} className="scroll-mt-[150px] lg:scroll-mt-[190px]" />
 
           <div className="mt-5">
             <ActiveFilterChips

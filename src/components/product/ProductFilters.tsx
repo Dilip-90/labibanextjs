@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import { useEffect } from "react";
 import { ColorSwatch } from "@/components/product/Selectors";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { getCategories, getColors, getSizes } from "@/lib/services/products";
+import { convert, toBase } from "@/i18n/currency";
 import type { ProductFilterState, Size } from "@/types";
 import { EASE_PREMIUM, cn } from "@/lib/utils";
 import { pick } from "@/i18n/config";
@@ -21,7 +22,12 @@ type PanelProps = {
     sizes: Map<string, number>;
     colors: Map<string, number>;
     subcategories: Map<string, number>;
+    ratings: Map<number, number>;
   };
+  /** Called when the rail's search is submitted, to show the visitor the grid. */
+  onSubmitSearch?: () => void;
+  /** Set inside the drawer, which already carries a "Filters" header of its own. */
+  hideHeading?: boolean;
   /** Set on category pages, where the category itself is not a filter. */
   lockedCategory?: string;
   lockedSubcategory?: string;
@@ -71,6 +77,208 @@ function CheckRow({
   );
 }
 
+/*
+ * Search, at the head of the rail. The grid narrows as the visitor types, so
+ * the button is not what applies the search; it dismisses a phone keyboard and
+ * takes them to the results, which on a small screen are behind the drawer the
+ * rail is sitting in.
+ */
+function PanelSearch({
+  value,
+  onChange,
+  onSubmit,
+}: {
+  value: string;
+  onChange: (query: string) => void;
+  onSubmit?: () => void;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <form
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        (event.currentTarget.querySelector("input") as HTMLInputElement | null)?.blur();
+        onSubmit?.();
+      }}
+      className="flex items-stretch gap-2 pb-5"
+    >
+      <label className="relative min-w-0 flex-1">
+        <span className="sr-only">{t.shop.searchProducts}</span>
+        <Search
+          className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+          aria-hidden
+        />
+        <input
+          type="search"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={t.shop.searchProducts}
+          className="field h-12 ps-9"
+        />
+      </label>
+      <button
+        type="submit"
+        aria-label={t.nav.search}
+        className="grid w-12 shrink-0 place-items-center rounded-xs bg-gold-500 text-ink-900 transition-colors hover:bg-ink-900 hover:text-ivory"
+      >
+        <ArrowRight className="flip-rtl h-4 w-4" aria-hidden />
+      </button>
+    </form>
+  );
+}
+
+/*
+ * The price range. Two inputs over one track: the lower one can never pass the
+ * upper, because each clamps itself against the other rather than swapping,
+ * which would pull the handle out from under the pointer mid-drag.
+ *
+ * Figures are in the currency on screen. The catalogue is priced in the base
+ * currency, so what comes off a handle goes back through `toBase` before it
+ * reaches the filter.
+ */
+function PriceRange({
+  bounds,
+  minPrice,
+  maxPrice,
+  onChange,
+}: {
+  bounds: { min: number; max: number };
+  minPrice: number;
+  maxPrice: number;
+  onChange: (patch: FilterPatch) => void;
+}) {
+  const { t } = useI18n();
+
+  const low = convert(bounds.min);
+  const high = convert(bounds.max);
+  const from = convert(minPrice);
+  const to = convert(maxPrice);
+  const span = Math.max(1, high - low);
+  const leftPct = ((from - low) / span) * 100;
+  const rightPct = ((to - low) / span) * 100;
+
+  const setFrom = (value: number) =>
+    onChange({ minPrice: toBase(Math.max(low, Math.min(value, to))) });
+  const setTo = (value: number) =>
+    onChange({ maxPrice: toBase(Math.min(high, Math.max(value, from))) });
+
+  return (
+    <>
+      <div className="range-dual" dir="ltr">
+        <span className="range-dual-track" aria-hidden />
+        <span
+          className="range-dual-fill"
+          style={{ left: `${leftPct}%`, width: `${Math.max(0, rightPct - leftPct)}%` }}
+          aria-hidden
+        />
+        <input
+          type="range"
+          min={low}
+          max={high}
+          value={from}
+          onChange={(event) => setFrom(Number(event.target.value))}
+          aria-label={t.shop.minPrice}
+        />
+        <input
+          type="range"
+          min={low}
+          max={high}
+          value={to}
+          onChange={(event) => setTo(Number(event.target.value))}
+          aria-label={t.shop.maxPrice}
+        />
+      </div>
+
+      <div className="mt-4 flex items-center gap-3">
+        <label className="flex-1">
+          <span className="sr-only">{t.shop.minPrice}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            value={from}
+            min={low}
+            max={to}
+            onChange={(event) => setFrom(Number(event.target.value) || 0)}
+            className="field h-12"
+            aria-label={t.shop.minPrice}
+          />
+        </label>
+        <span aria-hidden className="text-ink-400">
+          –
+        </span>
+        <label className="flex-1">
+          <span className="sr-only">{t.shop.maxPrice}</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            value={to}
+            min={from}
+            max={high}
+            onChange={(event) => setTo(Number(event.target.value) || 0)}
+            className="field h-12"
+            aria-label={t.shop.maxPrice}
+          />
+        </label>
+      </div>
+    </>
+  );
+}
+
+/*
+ * One star row. Rows nothing falls into stay in place, greyed and unclickable,
+ * so the box keeps its shape and the visitor can see at a glance that nothing
+ * down there is rated that low.
+ */
+function RatingRow({
+  stars,
+  count,
+  active,
+  onToggle,
+}: {
+  stars: number;
+  count: number;
+  active: boolean;
+  onToggle: () => void;
+}) {
+  const { t, f } = useI18n();
+  const label = stars === 1 ? t.shop.starsOne : f(t.shop.stars, { count: stars });
+
+  return (
+    <button
+      type="button"
+      disabled={count === 0}
+      aria-pressed={active}
+      onClick={onToggle}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xs px-2 py-1.5 text-start transition-colors",
+        count === 0
+          ? "cursor-not-allowed opacity-45"
+          : active
+            ? "bg-gold-50"
+            : "hover:bg-gold-50",
+      )}
+    >
+      <span className="flex items-center gap-[2px]" role="img" aria-label={label}>
+        {[1, 2, 3, 4, 5].map((index) => (
+          <Star
+            key={index}
+            className={cn(
+              "h-3.5 w-3.5",
+              index <= stars ? "fill-gold-400 text-gold-400" : "text-ink-200",
+            )}
+            aria-hidden
+          />
+        ))}
+      </span>
+      <span className="font-label text-[0.8rem] tabular-nums text-ink-400">
+        ({count})
+      </span>
+    </button>
+  );
+}
+
 export function ProductFilterPanel({
   filters,
   onChange,
@@ -79,6 +287,8 @@ export function ProductFilterPanel({
   facets,
   lockedCategory,
   lockedSubcategory,
+  onSubmitSearch,
+  hideHeading = false,
 }: PanelProps) {
   const { t, locale, money } = useI18n();
   const categories = getCategories();
@@ -95,10 +305,23 @@ export function ProductFilterPanel({
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 pb-4">
-        <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
-          {t.shop.filters}
-        </h2>
+      <PanelSearch
+        value={filters.query}
+        onChange={(query) => onChange({ query })}
+        onSubmit={onSubmitSearch}
+      />
+
+      <div
+        className={cn(
+          "flex items-center gap-3 border-t border-ink-100 pb-4 pt-5",
+          hideHeading ? "justify-end" : "justify-between",
+        )}
+      >
+        {!hideHeading && (
+          <h2 className="font-label text-[0.86rem] uppercase tracking-wider2 text-ink-800">
+            {t.shop.filters}
+          </h2>
+        )}
         <button
           type="button"
           onClick={onClear}
@@ -144,52 +367,13 @@ export function ProductFilterPanel({
       )}
 
       <Group title={t.shop.price}>
-        <div className="flex items-center gap-3">
-          <label className="flex-1">
-            <span className="sr-only">{t.shop.minPrice}</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              value={filters.minPrice}
-              min={bounds.min}
-              max={filters.maxPrice}
-              onChange={(event) =>
-                onChange({
-                  minPrice: Math.min(
-                    Math.max(bounds.min, Number(event.target.value) || 0),
-                    filters.maxPrice,
-                  ),
-                })
-              }
-              className="field h-12"
-              aria-label={t.shop.minPrice}
-            />
-          </label>
-          <span aria-hidden className="text-ink-400">
-            –
-          </span>
-          <label className="flex-1">
-            <span className="sr-only">{t.shop.maxPrice}</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              value={filters.maxPrice}
-              min={filters.minPrice}
-              max={bounds.max}
-              onChange={(event) =>
-                onChange({
-                  maxPrice: Math.max(
-                    Math.min(bounds.max, Number(event.target.value) || 0),
-                    filters.minPrice,
-                  ),
-                })
-              }
-              className="field h-12"
-              aria-label={t.shop.maxPrice}
-            />
-          </label>
-        </div>
-        <p className="body-sm mt-2 text-[0.81rem]">
+        <PriceRange
+          bounds={bounds}
+          minPrice={filters.minPrice}
+          maxPrice={filters.maxPrice}
+          onChange={onChange}
+        />
+        <p className="body-sm mt-2.5 text-[0.81rem]">
           {money(filters.minPrice)} – {money(filters.maxPrice)}
         </p>
       </Group>
@@ -214,6 +398,9 @@ export function ProductFilterPanel({
                 )}
               >
                 {size}
+                <span className="ms-1.5 font-normal tabular-nums text-ink-400">
+                  {facets.sizes.get(size) ?? 0}
+                </span>
               </button>
             );
           })}
@@ -230,6 +417,22 @@ export function ProductFilterPanel({
               selected={filters.colors.includes(color.slug)}
               onSelect={() =>
                 onChange({ colors: toggleIn(filters.colors, color.slug) })
+              }
+            />
+          ))}
+        </div>
+      </Group>
+
+      <Group title={t.shop.rating}>
+        <div className="-mx-2">
+          {[5, 4, 3, 2, 1].map((stars) => (
+            <RatingRow
+              key={stars}
+              stars={stars}
+              count={facets.ratings.get(stars) ?? 0}
+              active={filters.rating === stars}
+              onToggle={() =>
+                onChange({ rating: filters.rating === stars ? 0 : stars })
               }
             />
           ))}
@@ -265,7 +468,7 @@ export function ActiveFilterChips({
   onClear: () => void;
   bounds: { min: number; max: number };
 }) {
-  const { t, locale, money } = useI18n();
+  const { t, f, locale, money } = useI18n();
   const categories = getCategories();
 
   const chips: { key: string; label: string; clear: () => void }[] = [];
@@ -313,6 +516,16 @@ export function ActiveFilterChips({
       clear: () => onChange({ colors: filters.colors.filter((c) => c !== slug) }),
     });
   });
+
+  if (filters.rating) {
+    chips.push({
+      key: `rating-${filters.rating}`,
+      label: `${t.shop.rating}: ${
+        filters.rating === 1 ? t.shop.starsOne : f(t.shop.stars, { count: filters.rating })
+      }`,
+      clear: () => onChange({ rating: 0 }),
+    });
+  }
 
   if (filters.inStockOnly) {
     chips.push({
@@ -443,7 +656,7 @@ export function FilterDrawer({
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-5">
-              <ProductFilterPanel {...panel} />
+              <ProductFilterPanel {...panel} hideHeading />
             </div>
 
             <div className="border-t border-ink-100 px-5 py-4">

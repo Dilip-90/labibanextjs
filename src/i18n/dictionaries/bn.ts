@@ -112,6 +112,11 @@ const bn: Dictionary = {
 
   shop: {
     title: "সব পণ্য",
+    searchProducts: "পণ্য খুঁজুন",
+    rating: "গড় রেটিং",
+    stars: "{count} স্টার",
+    starsOne: "১ স্টার",
+    topRated: "সর্বোচ্চ রেটিং পাওয়া পণ্য",
     text: "সম্পূর্ণ সংগ্রহ — ক্যাটাগরি, সাইজ, রং ও দাম অনুযায়ী ছেঁকে দেখুন।",
     filters: "ফিল্টার",
     showFilters: "ফিল্টার দেখুন",
