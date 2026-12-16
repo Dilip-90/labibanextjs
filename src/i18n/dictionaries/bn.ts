@@ -239,6 +239,8 @@ const bn: Dictionary = {
 
   wishlist: {
     title: "পছন্দের তালিকা",
+    signInRequired: "অনুগ্রহ করে সাইন ইন করুন",
+    signInRequiredText: "আপনার সেভ করা পোশাক দেখতে সাইন ইন করুন।",
     empty: "আপনার পছন্দের তালিকা খালি",
     emptyText: "যে পণ্যে আবার ফিরতে চান সেগুলো সেভ করুন।",
     shopNow: "এখনই দেখুন",

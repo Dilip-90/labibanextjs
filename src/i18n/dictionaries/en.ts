@@ -237,6 +237,8 @@ const en = {
 
   wishlist: {
     title: "Wishlist",
+    signInRequired: "Please sign in",
+    signInRequiredText: "Sign in to see the pieces you have saved.",
     empty: "Your wishlist is empty",
     emptyText: "Save pieces you want to come back to.",
     shopNow: "Shop now",

@@ -239,6 +239,8 @@ const ar: Dictionary = {
 
   wishlist: {
     title: "المفضلة",
+    signInRequired: "يرجى تسجيل الدخول",
+    signInRequiredText: "سجّل الدخول لعرض القطع التي حفظتها.",
     empty: "قائمة مفضلتك فارغة",
     emptyText: "احفظ القطع التي ترغب في العودة إليها.",
     shopNow: "تسوق الآن",

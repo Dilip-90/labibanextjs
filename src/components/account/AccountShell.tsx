@@ -1,9 +1,9 @@
 "use client";
 
-import { Heart, KeyRound, LayoutGrid, LogOut, MapPin, Package, UserRound } from "lucide-react";
+import { Heart, KeyRound, LayoutGrid, LogOut, MapPin, Package } from "lucide-react";
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/Button";
-import { EmptyState, LoadingState } from "@/components/ui/Primitives";
+import { SignInRequired } from "@/components/account/SignInRequired";
+import { LoadingState } from "@/components/ui/Primitives";
 import { useAuth } from "@/context/AuthProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
@@ -34,18 +34,10 @@ export function AccountShell({
 
   if (!signedIn) {
     return (
-      <div className="container-lx">
-        <EmptyState
-          icon={<UserRound className="h-6 w-6" aria-hidden />}
-          title={t.account.signInRequired}
-          text={t.account.signInRequiredText}
-          action={
-            <ButtonLink href={path("/login")} variant="primary">
-              {t.account.signInCta}
-            </ButtonLink>
-          }
-        />
-      </div>
+      <SignInRequired
+        title={t.account.signInRequired}
+        text={t.account.signInRequiredText}
+      />
     );
   }
 

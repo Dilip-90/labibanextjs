@@ -13,6 +13,8 @@ import {
   QuantitySelector,
 } from "@/components/ui/Primitives";
 import { ColorSelector, SizeSelector } from "@/components/product/Selectors";
+import { SignInRequired } from "@/components/account/SignInRequired";
+import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import {
@@ -28,15 +30,30 @@ import { pick } from "@/i18n/config";
 export default function WishlistView() {
   const { t, f, locale, path } = useI18n();
   const { wishlist, removeFromWishlist, clearWishlist, hydrated } = useStore();
+  const { ready, signedIn } = useAuth();
   const [moving, setMoving] = useState<Product | null>(null);
 
   const products = useMemo(() => getProductsByIds(wishlist), [wishlist]);
 
-  if (!hydrated) {
+  /* `ready` as well as `hydrated`: until the session has been checked there is
+     no telling a signed-in visitor from a guest, and guessing either way would
+     flash the wrong page. */
+  if (!hydrated || !ready) {
     return (
       <div className="container-lx py-section-sm">
         <ProductGridSkeleton count={3} />
       </div>
+    );
+  }
+
+  /* The wishlist belongs to a customer, so a guest is asked to sign in rather
+     than shown the list. */
+  if (!signedIn) {
+    return (
+      <SignInRequired
+        title={t.wishlist.signInRequired}
+        text={t.wishlist.signInRequiredText}
+      />
     );
   }
 
