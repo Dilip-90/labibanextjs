@@ -68,10 +68,20 @@ export default function AuthView() {
               role="tab"
               aria-selected={mode === value}
               onClick={() => setMode(value)}
+              /* The chosen tab carries the brand gold, like the submit below
+                 it, so the page reads as one piece rather than ink above and
+                 gold beneath. Ink lettering on gold, which is the pairing the
+                 header bar and the footer already use.
+ 
+                 The lettering is set through the `aria-selected` variant, not
+                 a plain `text-` class: `.tab[aria-selected="true"]` in the
+                 stylesheet turns the chosen tab gold-700, which would win on
+                 specificity and leave gold-700 sitting on gold-500 at barely
+                 2:1. */
               className={cn(
                 "tab h-14 px-4",
                 mode === value
-                  ? "bg-ink-900 text-ivory hover:text-ivory"
+                  ? "bg-gold-500 aria-selected:text-ink-900"
                   : "text-ink-700 hover:bg-gold-50 hover:text-gold-700",
               )}
             >
@@ -189,7 +199,7 @@ function SignInForm({
           </ButtonLink>
         </div>
 
-        <Button type="submit" variant="primary" fullWidth loading={busy}>
+        <Button type="submit" variant="gold" fullWidth loading={busy}>
           {t.auth.signInCta}
         </Button>
       </form>
@@ -359,7 +369,7 @@ function RegisterForm({
           required
         />
 
-        <Button type="submit" variant="primary" fullWidth loading={busy}>
+        <Button type="submit" variant="gold" fullWidth loading={busy}>
           {t.auth.registerCta}
         </Button>
       </form>

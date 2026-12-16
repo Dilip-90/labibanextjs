@@ -69,6 +69,16 @@ async function forward(request: Request, { params }: Params, method: string) {
     return NextResponse.json({ data: { account: null } }, { status: 200 });
   }
 
+  /*
+   * "My orders" with no session, for the same reason. The order store reloads
+   * the list when it is cleared on sign-out, and a subscriber still on screen
+   * can ask for it in the moment between the session going and the page
+   * changing. Nobody signed in has no orders; that is an answer too.
+   */
+  if (method === "GET" && path === "orders/mine" && !token) {
+    return NextResponse.json({ data: [] }, { status: 200 });
+  }
+
   const search = new URL(request.url).search;
   const headers: Record<string, string> = { Accept: "application/json" };
 
