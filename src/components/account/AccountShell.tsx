@@ -14,6 +14,14 @@ import { cn } from "@/lib/utils";
  * server-rendered markup and the first client render agree.
  */
 
+/** Where each page of the account area lives, for the sign-in return path. */
+const PAGE_OF = {
+  overview: "/account",
+  orders: "/account/orders",
+  profile: "/account/profile",
+  password: "/account/password",
+} as const;
+
 export function AccountShell({
   active,
   children,
@@ -37,6 +45,7 @@ export function AccountShell({
       <SignInRequired
         title={t.account.signInRequired}
         text={t.account.signInRequiredText}
+        next={PAGE_OF[active]}
       />
     );
   }

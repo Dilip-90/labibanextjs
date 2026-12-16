@@ -3,7 +3,7 @@
 import { Info, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input, RadioCard, Select } from "@/components/ui/Field";
 import { EmptyState, ProductGridSkeleton } from "@/components/ui/Primitives";
@@ -19,6 +19,7 @@ import {
   paymentMethods,
   placeOrder as submitOrder,
 } from "@/lib/services/orders";
+import { returnToQuery } from "@/lib/returnTo";
 import type { AccountProfile, DeliveryMethodId, PaymentMethodId } from "@/types";
 import { pick } from "@/i18n/config";
 
@@ -479,11 +480,30 @@ function CheckoutForm({ account }: { account: AccountProfile | null }) {
 
 export default function CheckoutView() {
   const { hydrated } = useStore();
-  const { ready, account } = useAuth();
+  const { ready, signedIn, account } = useAuth();
+  const { path } = useI18n();
+  const router = useRouter();
+
+  /*
+   * An order belongs to a customer, so checkout is for signed-in visitors.
+   * Whoever arrives without a session — from the cart, from Buy now, from a
+   * typed address — is sent to sign in, and the sign-in page brings them back
+   * here afterwards.
+   *
+   * `replace` rather than `push`: checkout never becomes a history entry a
+   * guest can step back into, so Back from the sign-in page returns to the
+   * page they were shopping on.
+   */
+  useEffect(() => {
+    if (ready && !signedIn) {
+      router.replace(path(`/login${returnToQuery("/checkout")}`));
+    }
+  }, [ready, signedIn, router, path]);
 
   // Wait for both stores so the form can be pre-filled in its initial state
-  // rather than patched in an effect after the first paint.
-  if (!hydrated || !ready) {
+  // rather than patched in an effect after the first paint. A guest keeps
+  // waiting too, so the form never flashes up before the redirect lands.
+  if (!hydrated || !ready || !signedIn) {
     return (
       <div className="container-lx py-section-sm">
         <ProductGridSkeleton count={3} />

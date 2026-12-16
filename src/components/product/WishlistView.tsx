@@ -53,6 +53,7 @@ export default function WishlistView() {
       <SignInRequired
         title={t.wishlist.signInRequired}
         text={t.wishlist.signInRequiredText}
+        next="/wishlist"
       />
     );
   }

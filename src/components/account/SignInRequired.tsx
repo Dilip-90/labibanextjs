@@ -4,6 +4,7 @@ import { UserRound } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Primitives";
 import { useI18n } from "@/i18n/LocaleProvider";
+import { returnToQuery } from "@/lib/returnTo";
 
 /*
  * What a visitor sees in place of a page that belongs to an account: the
@@ -12,8 +13,18 @@ import { useI18n } from "@/i18n/LocaleProvider";
  *
  * It does not redirect. A visitor who followed a link deserves to be told why
  * the page is not showing, and to choose for themselves whether to sign in.
+ * `next` is the page they were trying to reach, so signing in brings them back
+ * to it rather than leaving them on the dashboard.
  */
-export function SignInRequired({ title, text }: { title: string; text: string }) {
+export function SignInRequired({
+  title,
+  text,
+  next,
+}: {
+  title: string;
+  text: string;
+  next?: string;
+}) {
   const { t, path } = useI18n();
 
   return (
@@ -23,7 +34,7 @@ export function SignInRequired({ title, text }: { title: string; text: string })
         title={title}
         text={text}
         action={
-          <ButtonLink href={path("/login")} variant="primary">
+          <ButtonLink href={path(`/login${next ? returnToQuery(next) : ""}`)} variant="primary">
             {t.account.signInCta}
           </ButtonLink>
         }

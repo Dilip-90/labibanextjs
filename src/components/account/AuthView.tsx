@@ -1,13 +1,14 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { useAuth } from "@/context/AuthProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import { MIN_PASSWORD_LENGTH } from "@/lib/services/accounts";
+import { RETURN_TO, internalPath } from "@/lib/returnTo";
 import { cn } from "@/lib/utils";
 import type { AuthFailure } from "@/types";
 
@@ -39,6 +40,15 @@ export default function AuthView() {
   const { t, path } = useI18n();
   const { signIn, register } = useAuth();
   const router = useRouter();
+
+  /*
+   * Where to go once the visitor is in. Pages that ask for a sign-in first —
+   * checkout, the wishlist, the order history — name themselves here, so the
+   * visitor lands back where they were going instead of on the dashboard.
+   * Anything that is not a path on this site is ignored.
+   */
+  const target = internalPath(useSearchParams().get(RETURN_TO)) ?? "/account";
+  const done = () => router.push(path(target));
 
   const [mode, setMode] = useState<Mode>("signIn");
 
@@ -74,14 +84,14 @@ export default function AuthView() {
         {mode === "signIn" ? (
           <SignInForm
             key="signIn"
-            onDone={() => router.push(path("/account"))}
+            onDone={done}
             onSwitch={() => setMode("register")}
             signIn={signIn}
           />
         ) : (
           <RegisterForm
             key="register"
-            onDone={() => router.push(path("/account"))}
+            onDone={done}
             onSwitch={() => setMode("signIn")}
             register={register}
           />
