@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Heart, ShieldCheck, Truck } from "lucide-react";
+import { Check, Heart, Scale, ShieldCheck, Truck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +13,7 @@ import {
 import ProductImageGallery from "@/components/product/ProductImageGallery";
 import { ColorSelector, SizeSelector } from "@/components/product/Selectors";
 import ProductTabs from "@/components/product/ProductTabs";
+import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import {
@@ -26,13 +27,25 @@ import {
 } from "@/lib/services/products";
 import { FREE_SHIPPING_THRESHOLD, deliveryMethods } from "@/lib/services/orders";
 import type { Product, Size } from "@/types";
+import { returnToQuery } from "@/lib/returnTo";
 import { cn } from "@/lib/utils";
 import { pick } from "@/i18n/config";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const { t, f, locale, path, money } = useI18n();
-  const { addToCart, isWished, toggleWishlist, recordView, hydrated } = useStore();
+  const {
+    addToCart,
+    isWished,
+    toggleWishlist,
+    recordView,
+    hydrated,
+    isCompared,
+    toggleCompare,
+    compareFull,
+    maxCompare,
+  } = useStore();
   const router = useRouter();
+  const { ready, signedIn } = useAuth();
 
   const [color, setColor] = useState<string | null>(
     product.colors[0]?.slug ?? null,
@@ -69,6 +82,19 @@ export default function ProductDetail({ product }: { product: Product }) {
   const inStock = isInStock(product);
   const discount = discountPercent(product);
   const wished = hydrated && isWished(product.id);
+  const compared = hydrated && isCompared(product.id);
+  const compareFilled = hydrated && signedIn && !compared && compareFull;
+
+  /* The same gate the card keeps: comparing belongs to an account, and a
+     guest is brought back to this page once signed in. */
+  const onCompare = () => {
+    if (!ready) return;
+    if (!signedIn) {
+      router.push(path(`/login${returnToQuery(window.location.pathname)}`));
+      return;
+    }
+    toggleCompare(product.id);
+  };
 
   const category = getCategoryBySlug(product.categorySlug);
   const subcategory = getSubcategory(
@@ -272,6 +298,30 @@ export default function ProductDetail({ product }: { product: Product }) {
                 </span>
                 <span className="sr-only hidden sm:inline">
                   {wished ? t.product.inWishlist : t.product.addToWishlist}
+                </span>
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onCompare}
+                aria-pressed={compared}
+                disabled={compareFilled}
+                title={
+                  compareFilled
+                    ? f(t.product.compareFull, { count: maxCompare })
+                    : undefined
+                }
+                className="sm:w-auto sm:px-5"
+              >
+                <Scale
+                  className={cn("h-4 w-4", compared && "text-gold-700")}
+                  aria-hidden
+                />
+                <span className="sm:hidden">
+                  {compared ? t.product.removeFromCompare : t.product.addToCompare}
+                </span>
+                <span className="sr-only hidden sm:inline">
+                  {compared ? t.product.removeFromCompare : t.product.addToCompare}
                 </span>
               </Button>
             </div>

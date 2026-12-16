@@ -36,6 +36,7 @@ export function removeKey(key: string): void {
 export const STORAGE_KEYS = {
   cart: "labiba.cart.v2",
   wishlist: "labiba.wishlist.v2",
+  compare: "labiba.compare.v1",
   recentlyViewed: "labiba.recently-viewed.v1",
   checkout: "labiba.checkout-draft.v1",
 } as const;

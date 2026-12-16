@@ -30,6 +30,12 @@ import type { CartItem, Coupon, Product, Size } from "@/types";
 
 const MAX_QTY = 20;
 const MAX_RECENT = 8;
+/*
+ * Four columns is as much as a comparison can hold and still be read: past
+ * that the table stops fitting on a laptop and the figures no longer line up
+ * side by side, which is the whole point of it.
+ */
+const MAX_COMPARE = 4;
 
 export const cartKey = (productId: string, size: string, colorSlug: string) =>
   `${productId}:${size}:${colorSlug}`;
@@ -146,6 +152,17 @@ interface StoreValue {
   clearWishlist: () => void;
   isWished: (productId: string) => boolean;
 
+  /* compare */
+  compare: string[];
+  compareCount: number;
+  /** True once no further product can be added. */
+  compareFull: boolean;
+  maxCompare: number;
+  toggleCompare: (productId: string) => void;
+  removeFromCompare: (productId: string) => void;
+  clearCompare: () => void;
+  isCompared: (productId: string) => boolean;
+
   /* recently viewed */
   recentlyViewed: string[];
   recordView: (productId: string) => void;
@@ -165,6 +182,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>(() =>
     readJSON<string[]>(STORAGE_KEYS.wishlist, []),
   );
+  /* Products that have since left the catalogue are dropped on the way in,
+     so a withdrawn piece cannot sit in the list holding one of the four
+     places open to a real one. */
+  const [compare, setCompare] = useState<string[]>(() =>
+    readJSON<string[]>(STORAGE_KEYS.compare, [])
+      .filter((id) => getProductById(id))
+      .slice(0, MAX_COMPARE),
+  );
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>(() =>
     readJSON<string[]>(STORAGE_KEYS.recentlyViewed, []),
   );
@@ -179,6 +204,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     writeJSON(STORAGE_KEYS.wishlist, wishlist);
   }, [wishlist]);
+
+  useEffect(() => {
+    writeJSON(STORAGE_KEYS.compare, compare);
+  }, [compare]);
 
   useEffect(() => {
     writeJSON(STORAGE_KEYS.recentlyViewed, recentlyViewed);
@@ -267,6 +296,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [wishlist],
   );
 
+  /* ---------- Compare ---------- */
+
+  const toggleCompare = useCallback((productId: string) => {
+    setCompare((prev) => {
+      if (prev.includes(productId)) return prev.filter((id) => id !== productId);
+      /* Silently refusing a fifth would be a button that does nothing, so the
+         card disables the control once the list is full and says why. */
+      if (prev.length >= MAX_COMPARE) return prev;
+      return [...prev, productId];
+    });
+  }, []);
+
+  const removeFromCompare = useCallback((productId: string) => {
+    setCompare((prev) => prev.filter((id) => id !== productId));
+  }, []);
+
+  const clearCompare = useCallback(() => setCompare([]), []);
+
+  const isCompared = useCallback(
+    (productId: string) => compare.includes(productId),
+    [compare],
+  );
+
   /* ---------- Recently viewed ---------- */
 
   const recordView = useCallback((productId: string) => {
@@ -302,6 +354,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       removeFromWishlist,
       clearWishlist,
       isWished,
+      compare,
+      compareCount: compare.length,
+      compareFull: compare.length >= MAX_COMPARE,
+      maxCompare: MAX_COMPARE,
+      toggleCompare,
+      removeFromCompare,
+      clearCompare,
+      isCompared,
       recentlyViewed,
       recordView,
     };
@@ -319,6 +379,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     removeFromWishlist,
     clearWishlist,
     isWished,
+    compare,
+    toggleCompare,
+    removeFromCompare,
+    clearCompare,
+    isCompared,
     recentlyViewed,
     recordView,
   ]);

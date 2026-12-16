@@ -1,12 +1,14 @@
 "use client";
 
-import { Check, Eye, Heart, Link2 } from "lucide-react";
+import { Check, Eye, Heart, Link2, Scale } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { PriceDisplay } from "@/components/ui/Primitives";
 import { ColorSwatch } from "@/components/product/Selectors";
 import QuickViewModal from "@/components/product/QuickViewModal";
+import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
 import {
@@ -15,6 +17,7 @@ import {
   discountPercent,
   isInStock,
 } from "@/lib/services/products";
+import { returnToQuery } from "@/lib/returnTo";
 import type { Product } from "@/types";
 import { cn } from "@/lib/utils";
 import { pick } from "@/i18n/config";
@@ -28,8 +31,19 @@ export default function ProductCard({
   priority?: boolean;
   sizes?: string;
 }) {
-  const { t, locale, path } = useI18n();
-  const { isWished, toggleWishlist, addToCart, hydrated } = useStore();
+  const { t, f, locale, path } = useI18n();
+  const {
+    isWished,
+    toggleWishlist,
+    addToCart,
+    hydrated,
+    isCompared,
+    toggleCompare,
+    compareFull,
+    maxCompare,
+  } = useStore();
+  const { ready, signedIn } = useAuth();
+  const router = useRouter();
   const [activeColor, setActiveColor] = useState(0);
   const [quickView, setQuickView] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -38,6 +52,10 @@ export default function ProductCard({
   const inStock = isInStock(product);
   const discount = discountPercent(product);
   const wished = hydrated && isWished(product.id);
+  const compared = hydrated && isCompared(product.id);
+  /* Only a signed-in shopper can fill the list, so only they can find it
+     full. A guest is sent to sign in before any of this matters. */
+  const compareFilled = hydrated && signedIn && !compared && compareFull;
 
   const colorIndex = product.colors[activeColor]?.imageIndex ?? 0;
   const image = product.images[colorIndex] ?? product.images[0];
@@ -71,6 +89,21 @@ export default function ProductCard({
   const onlySize = availableSizes(product);
   const onlyColor = availableColors(product);
   const oneChoice = onlySize.length === 1 && onlyColor.length === 1;
+
+  /*
+   * Comparing belongs to an account, so a guest is taken to sign in first and
+   * brought back to the page they were reading - with the piece still in
+   * front of them, one click from the comparison - rather than to an empty
+   * comparison page.
+   */
+  const onCompare = () => {
+    if (!ready) return;
+    if (!signedIn) {
+      router.push(path(`/login${returnToQuery(window.location.pathname)}`));
+      return;
+    }
+    toggleCompare(product.id);
+  };
 
   const addOrChoose = () => {
     if (!inStock) return;
@@ -141,6 +174,22 @@ export default function ProductCard({
               className={wished ? "text-berry-500" : "hover:text-berry-500"}
             >
               <Heart className={cn("h-4 w-4", wished && "fill-current")} aria-hidden />
+            </CardAction>
+
+            <CardAction
+              label={
+                compared
+                  ? t.product.removeFromCompare
+                  : compareFilled
+                    ? f(t.product.compareFull, { count: maxCompare })
+                    : t.product.addToCompare
+              }
+              pressed={compared}
+              disabled={compareFilled}
+              onClick={onCompare}
+              className={compared ? "text-gold-700" : "hover:text-gold-700"}
+            >
+              <Scale className="h-4 w-4" aria-hidden />
             </CardAction>
 
             <CardAction
@@ -229,12 +278,14 @@ export default function ProductCard({
 function CardAction({
   label,
   pressed,
+  disabled,
   onClick,
   className,
   children,
 }: {
   label: string;
   pressed?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   className?: string;
   children: React.ReactNode;
@@ -243,11 +294,12 @@ function CardAction({
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       title={label}
       aria-pressed={pressed}
       className={cn(
-        "grid h-11 w-11 place-items-center rounded-xs bg-ivory/95 text-ink-700 shadow-subtle transition-colors duration-250 hover:bg-ivory sm:h-10 sm:w-10",
+        "grid h-11 w-11 place-items-center rounded-xs bg-ivory/95 text-ink-700 shadow-subtle transition-colors duration-250 hover:bg-ivory disabled:cursor-not-allowed disabled:text-ink-300 disabled:hover:bg-ivory/95 sm:h-10 sm:w-10",
         className,
       )}
     >

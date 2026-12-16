@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, PhoneCall, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, PhoneCall, Scale, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -31,7 +31,8 @@ import { cn } from "@/lib/utils";
 export default function Header() {
   const { t, path } = useI18n();
   const { signedIn } = useAuth();
-  const { itemCount, wishlistCount, hydrated, setCartOpen } = useStore();
+  const { itemCount, wishlistCount, compareCount, hydrated, setCartOpen } =
+    useStore();
   const pathname = usePathname();
 
   const [scrolled, setScrolled] = useState(false);
@@ -131,6 +132,14 @@ export default function Header() {
                   href={path(signedIn ? "/account" : "/login")}
                 >
                   <UserRound className="h-[1.15rem] w-[1.15rem]" aria-hidden />
+                </IconButton>
+
+                <IconButton
+                  label={t.nav.compare}
+                  href={path("/compare")}
+                  count={hydrated ? compareCount : 0}
+                >
+                  <Scale className="h-[1.15rem] w-[1.15rem]" aria-hidden />
                 </IconButton>
 
                 <IconButton
