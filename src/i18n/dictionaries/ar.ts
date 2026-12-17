@@ -140,6 +140,10 @@ const ar: Dictionary = {
     sortPriceDesc: "السعر: من الأعلى إلى الأقل",
     sortBestSelling: "الأكثر مبيعاً",
     sortRating: "متوسط التقييم",
+    sortDiscount: "أكبر خصم",
+    view: "العرض",
+    viewGrid: "عرض شبكي",
+    viewList: "عرض قائمة",
     resultsOne: "منتج واحد",
     resultsMany: "{count} منتج",
     showing: "عرض {from}–{to} من {total} نتيجة",
@@ -158,6 +162,8 @@ const ar: Dictionary = {
 
   product: {
     sku: "رمز المنتج",
+    keyFeatures: "أبرز المواصفات",
+    percentOff: "خصم {percent}٪",
     inStock: "متوفر",
     outOfStock: "غير متوفر",
     lowStock: "بقي {count} فقط",
@@ -264,6 +270,16 @@ const ar: Dictionary = {
     itemsMany: "{count} قطعة محفوظة",
     chooseOptions: "اختر المقاس واللون",
     chooseOptionsText: "اختر مقاساً ولوناً لنقل هذه القطعة إلى سلتك.",
+  },
+  offers: {
+    title: "عروض اليوم",
+    text: "قطع مخفّضة من كامل التشكيلة، تتجدّد مع استمرار العرض. صفِّ حسب الفئة واللون والمقاس والسعر.",
+    summary: "{count} قطعة مخفّضة، بخصم يصل إلى {percent}٪",
+    summaryOne: "قطعة واحدة مخفّضة، بخصم {percent}٪",
+    summaryText: "تعود الأسعار إلى سابق عهدها عند انتهاء العرض.",
+    empty: "لا توجد عروض حالياً",
+    emptyText: "لا توجد قطع مخفّضة في الوقت الحالي. التشكيلة الكاملة ما زالت تستحق النظر.",
+    shopNow: "تصفّح التشكيلة",
   },
   compare: {
     title: "مقارنة",
@@ -443,6 +459,9 @@ const ar: Dictionary = {
     shopTitle: "جميع المنتجات",
     shopDescription:
       "استعرض تشكيلة لبيبة فاشن الكاملة. صفِّ حسب الفئة والمقاس واللون والسعر.",
+    offersTitle: "عروض اليوم",
+    offersDescription:
+      "كل القطع المخفّضة في تشكيلة لبيبة فاشن، مع إمكانية التصفية حسب الفئة واللون والمقاس والسعر.",
     wishlistTitle: "المفضلة",
     wishlistDescription: "القطع التي حفظتها للعودة إليها.",
     compareTitle: "مقارنة",

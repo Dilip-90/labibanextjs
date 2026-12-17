@@ -1,18 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SPECIAL_OFFERS_ID } from "@/components/layout/TodayOfferLink";
+import { OfferCountdown } from "@/components/ui/OfferCountdown";
 import { StaggerGroup, StaggerItem } from "@/components/ui/Reveal";
 import { useI18n } from "@/i18n/LocaleProvider";
-import {
-  countdownSnapshot,
-  countdownServerSnapshot,
-  subscribeCountdown,
-} from "@/lib/countdown";
 import type { Product } from "@/types";
 
 /*
@@ -39,9 +34,9 @@ export default function SpecialOffers({ products }: { products: Product[] }) {
           align="start"
           action={
             <div className="flex flex-col items-start gap-4 sm:items-end">
-              <Countdown />
+              <OfferCountdown />
               <Link
-                href={path("/shop?availability=on-sale")}
+                href={path("/offers")}
                 className="inline-flex items-center gap-2 font-label text-[0.8125rem] font-semibold uppercase tracking-wider2 text-gold-700 transition-colors hover:text-ink-900"
               >
                 {t.nav.viewAll}
@@ -63,49 +58,5 @@ export default function SpecialOffers({ products }: { products: Product[] }) {
         </StaggerGroup>
       </div>
     </section>
-  );
-}
-
-function Countdown() {
-  const { t } = useI18n();
-  const remaining = useSyncExternalStore(
-    subscribeCountdown,
-    countdownSnapshot,
-    countdownServerSnapshot,
-  );
-
-  const parts: { value: number | null; unit: string }[] = [
-    { value: remaining?.days ?? null, unit: t.home.offersDays },
-    { value: remaining?.hours ?? null, unit: t.home.offersHours },
-    { value: remaining?.minutes ?? null, unit: t.home.offersMinutes },
-    { value: remaining?.seconds ?? null, unit: t.home.offersSeconds },
-  ];
-
-  return (
-    <div className="flex flex-col items-start gap-2 sm:items-end">
-      <p className="font-label text-[0.78rem] font-semibold uppercase tracking-wider2 text-ink-600">
-        {t.home.offersEndsIn}
-      </p>
-      <div
-        className="flex items-center gap-2"
-        role="timer"
-        aria-label={t.home.offersEndsIn}
-      >
-        {parts.map((part) => (
-          <span
-            key={part.unit}
-            className="grid h-[3.6rem] w-[3.6rem] place-items-center rounded-card bg-ink-900"
-          >
-            {/* The label face, not the display serif: its 1 is unambiguous. */}
-            <span className="font-label text-[1.25rem] font-semibold leading-none tabular-nums text-ivory">
-              {part.value === null ? "--" : String(part.value).padStart(2, "0")}
-            </span>
-            <span className="mt-0.5 font-label text-[0.68rem] font-semibold uppercase tracking-label text-gold-300">
-              {part.unit}
-            </span>
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }

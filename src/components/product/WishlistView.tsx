@@ -17,6 +17,7 @@ import { SignInRequired } from "@/components/account/SignInRequired";
 import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
+import { REQUIRE_SIGN_IN } from "@/lib/access";
 import {
   availableColors,
   availableSizes,
@@ -47,8 +48,10 @@ export default function WishlistView() {
   }
 
   /* The wishlist belongs to a customer, so a guest is asked to sign in rather
-     than shown the list. */
-  if (!signedIn) {
+     than shown the list — while the shop asks that of them. The gate is held
+     open for now, so a guest keeps a wishlist of their own in this browser
+     and sees this page; see src/lib/access.ts. */
+  if (REQUIRE_SIGN_IN && !signedIn) {
     return (
       <SignInRequired
         title={t.wishlist.signInRequired}

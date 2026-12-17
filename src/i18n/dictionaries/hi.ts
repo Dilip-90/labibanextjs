@@ -138,6 +138,10 @@ const hi = {
     sortPriceDesc: "कीमत: ज़्यादा से कम",
     sortBestSelling: "सबसे ज़्यादा बिकने वाले",
     sortRating: "औसत रेटिंग",
+    sortDiscount: "सबसे अधिक छूट",
+    view: "दृश्य",
+    viewGrid: "ग्रिड दृश्य",
+    viewList: "सूची दृश्य",
     resultsOne: "1 उत्पाद",
     resultsMany: "{count} उत्पाद",
     showing: "{total} परिणामों में से {from}–{to} दिखाए जा रहे हैं",
@@ -156,6 +160,8 @@ const hi = {
 
   product: {
     sku: "एसकेयू",
+    keyFeatures: "मुख्य विशेषताएँ",
+    percentOff: "{percent}% छूट",
     inStock: "उपलब्ध",
     outOfStock: "उपलब्ध नहीं",
     lowStock: "केवल {count} बचे",
@@ -262,6 +268,16 @@ const hi = {
     itemsMany: "{count} सहेजे गए सामान",
     chooseOptions: "साइज़ और रंग चुनें",
     chooseOptionsText: "इस सामान को कार्ट में भेजने के लिए साइज़ और रंग चुनें।",
+  },
+  offers: {
+    title: "दैनिक ऑफ़र",
+    text: "पूरे कैटलॉग से छूट पर उपलब्ध परिधान, ऑफ़र के दौरान बदलते रहते हैं। श्रेणी, रंग, माप और क़ीमत से छाँटें।",
+    summary: "{count} परिधानों पर छूट, {percent}% तक",
+    summaryOne: "एक परिधान पर {percent}% छूट",
+    summaryText: "ऑफ़र समाप्त होने पर क़ीमतें सामान्य हो जाएँगी।",
+    empty: "अभी कोई ऑफ़र नहीं",
+    emptyText: "इस समय किसी परिधान पर छूट नहीं है। पूरा कैटलॉग फिर भी देखने लायक़ है।",
+    shopNow: "कैटलॉग देखें",
   },
   compare: {
     title: "तुलना",
@@ -441,6 +457,9 @@ const hi = {
     shopTitle: "सभी उत्पाद",
     shopDescription:
       "लबीबा फ़ैशन का पूरा संग्रह देखें। श्रेणी, साइज़, रंग और कीमत से छाँटें।",
+    offersTitle: "दैनिक ऑफ़र",
+    offersDescription:
+      "लबीबा फ़ैशन के कैटलॉग के सभी छूट वाले परिधान, श्रेणी, रंग, माप और क़ीमत से छाँटे जा सकते हैं।",
     wishlistTitle: "विशलिस्ट",
     wishlistDescription: "वे परिधान जो आपने बाद में देखने के लिए सहेजे हैं।",
     compareTitle: "तुलना",

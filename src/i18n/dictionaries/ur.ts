@@ -138,6 +138,10 @@ const ur = {
     sortPriceDesc: "قیمت: زیادہ سے کم",
     sortBestSelling: "سب سے زیادہ فروخت",
     sortRating: "اوسط درجہ بندی",
+    sortDiscount: "سب سے زیادہ رعایت",
+    view: "منظر",
+    viewGrid: "گرڈ منظر",
+    viewList: "فہرست منظر",
     resultsOne: "1 مصنوع",
     resultsMany: "{count} مصنوعات",
     showing: "{total} نتائج میں سے {from}–{to} دکھائے جا رہے ہیں",
@@ -156,6 +160,8 @@ const ur = {
 
   product: {
     sku: "ایس کے یو",
+    keyFeatures: "نمایاں خصوصیات",
+    percentOff: "{percent}% رعایت",
     inStock: "دستیاب",
     outOfStock: "دستیاب نہیں",
     lowStock: "صرف {count} باقی",
@@ -262,6 +268,16 @@ const ur = {
     itemsMany: "{count} محفوظ اشیاء",
     chooseOptions: "سائز اور رنگ منتخب کریں",
     chooseOptionsText: "اس شے کو ٹوکری میں بھیجنے کے لیے سائز اور رنگ منتخب کریں۔",
+  },
+  offers: {
+    title: "روزانہ کی پیشکشیں",
+    text: "پورے کیٹلاگ سے رعایتی ملبوسات، جو پیشکش کے دوران بدلتے رہتے ہیں۔ زمرہ، رنگ، سائز اور قیمت کے مطابق چھانٹیں۔",
+    summary: "{count} ملبوسات پر رعایت، {percent}% تک",
+    summaryOne: "ایک ملبوس پر {percent}% رعایت",
+    summaryText: "پیشکش ختم ہونے پر قیمتیں معمول پر آ جائیں گی۔",
+    empty: "فی الحال کوئی پیشکش نہیں",
+    emptyText: "اس وقت کسی ملبوس پر رعایت نہیں ہے۔ مکمل کیٹلاگ پھر بھی دیکھنے کے قابل ہے۔",
+    shopNow: "کیٹلاگ دیکھیں",
   },
   compare: {
     title: "موازنہ",
@@ -441,6 +457,9 @@ const ur = {
     shopTitle: "تمام مصنوعات",
     shopDescription:
       "لبیبہ فیشن کا پورا مجموعہ دیکھیں۔ زمرے، سائز، رنگ اور قیمت کے مطابق چھانٹیں۔",
+    offersTitle: "روزانہ کی پیشکشیں",
+    offersDescription:
+      "لبیبہ فیشن کے کیٹلاگ میں تمام رعایتی ملبوسات، جنہیں زمرہ، رنگ، سائز اور قیمت کے مطابق چھانٹا جا سکتا ہے۔",
     wishlistTitle: "پسندیدہ فہرست",
     wishlistDescription: "وہ ملبوسات جو آپ نے بعد میں دیکھنے کے لیے محفوظ کیے۔",
     compareTitle: "موازنہ",

@@ -31,6 +31,8 @@ type PanelProps = {
   /** Set on category pages, where the category itself is not a filter. */
   lockedCategory?: string;
   lockedSubcategory?: string;
+  /** Set on the offers page, where being reduced is the page, not a filter. */
+  lockedOnSale?: boolean;
 };
 
 function Group({
@@ -287,6 +289,7 @@ export function ProductFilterPanel({
   facets,
   lockedCategory,
   lockedSubcategory,
+  lockedOnSale = false,
   onSubmitSearch,
   hideHeading = false,
 }: PanelProps) {
@@ -445,11 +448,16 @@ export function ProductFilterPanel({
           checked={filters.inStockOnly}
           onToggle={() => onChange({ inStockOnly: !filters.inStockOnly })}
         />
-        <CheckRow
-          label={t.shop.onSaleOnly}
-          checked={filters.onSaleOnly}
-          onToggle={() => onChange({ onSaleOnly: !filters.onSaleOnly })}
-        />
+        {/* Left out where every piece on the page is already reduced: a row
+            that can only be ticked, and changes nothing when it is, would be
+            a filter in name only. */}
+        {!lockedOnSale && (
+          <CheckRow
+            label={t.shop.onSaleOnly}
+            checked={filters.onSaleOnly}
+            onToggle={() => onChange({ onSaleOnly: !filters.onSaleOnly })}
+          />
+        )}
       </Group>
     </div>
   );
@@ -462,11 +470,14 @@ export function ActiveFilterChips({
   onChange,
   onClear,
   bounds,
+  lockedOnSale = false,
 }: {
   filters: ProductFilterState;
   onChange: (patch: FilterPatch) => void;
   onClear: () => void;
   bounds: { min: number; max: number };
+  /** Set on the offers page; see the panel above. */
+  lockedOnSale?: boolean;
 }) {
   const { t, f, locale, money } = useI18n();
   const categories = getCategories();
@@ -535,7 +546,9 @@ export function ActiveFilterChips({
     });
   }
 
-  if (filters.onSaleOnly) {
+  /* No chip for being reduced where the page is nothing but reduced pieces:
+     taking it off would quietly turn the offers page into the whole shop. */
+  if (filters.onSaleOnly && !lockedOnSale) {
     chips.push({
       key: "on-sale",
       label: t.shop.onSaleOnly,

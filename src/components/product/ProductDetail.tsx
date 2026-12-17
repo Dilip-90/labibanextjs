@@ -27,6 +27,7 @@ import {
 } from "@/lib/services/products";
 import { FREE_SHIPPING_THRESHOLD, deliveryMethods } from "@/lib/services/orders";
 import type { Product, Size } from "@/types";
+import { REQUIRE_SIGN_IN } from "@/lib/access";
 import { returnToQuery } from "@/lib/returnTo";
 import { cn } from "@/lib/utils";
 import { pick } from "@/i18n/config";
@@ -83,15 +84,19 @@ export default function ProductDetail({ product }: { product: Product }) {
   const discount = discountPercent(product);
   const wished = hydrated && isWished(product.id);
   const compared = hydrated && isCompared(product.id);
-  const compareFilled = hydrated && signedIn && !compared && compareFull;
+  const mayCompare = !REQUIRE_SIGN_IN || signedIn;
+  const compareFilled = hydrated && mayCompare && !compared && compareFull;
 
-  /* The same gate the card keeps: comparing belongs to an account, and a
-     guest is brought back to this page once signed in. */
+  /* The same gate the card keeps, held open the same way: with it on,
+     comparing belongs to an account and a guest is brought back to this page
+     once signed in. See src/lib/access.ts. */
   const onCompare = () => {
-    if (!ready) return;
-    if (!signedIn) {
-      router.push(path(`/login${returnToQuery(window.location.pathname)}`));
-      return;
+    if (REQUIRE_SIGN_IN) {
+      if (!ready) return;
+      if (!signedIn) {
+        router.push(path(`/login${returnToQuery(window.location.pathname)}`));
+        return;
+      }
     }
     toggleCompare(product.id);
   };

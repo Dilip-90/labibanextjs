@@ -16,6 +16,7 @@ import QuickViewModal from "@/components/product/QuickViewModal";
 import { useAuth } from "@/context/AuthProvider";
 import { useStore } from "@/context/StoreProvider";
 import { useI18n } from "@/i18n/LocaleProvider";
+import { REQUIRE_SIGN_IN } from "@/lib/access";
 import {
   availableColors,
   availableSizes,
@@ -51,8 +52,10 @@ export default function CompareView() {
     );
   }
 
-  /* Comparing belongs to an account, the same as the wishlist. */
-  if (!signedIn) {
+  /* Comparing belongs to an account, the same as the wishlist — and like the
+     wishlist its gate is held open for now, so a guest can put pieces side by
+     side in this browser; see src/lib/access.ts. */
+  if (REQUIRE_SIGN_IN && !signedIn) {
     return (
       <SignInRequired
         title={t.compare.signInRequired}

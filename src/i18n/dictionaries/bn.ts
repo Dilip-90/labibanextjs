@@ -140,6 +140,10 @@ const bn: Dictionary = {
     sortPriceDesc: "দাম: বেশি থেকে কম",
     sortBestSelling: "সর্বাধিক বিক্রীত",
     sortRating: "গড় রেটিং",
+    sortDiscount: "সবচেয়ে বেশি ছাড়",
+    view: "ভিউ",
+    viewGrid: "গ্রিড ভিউ",
+    viewList: "তালিকা ভিউ",
     resultsOne: "১টি পণ্য",
     resultsMany: "{count}টি পণ্য",
     showing: "{total}টি ফলাফলের মধ্যে {from}–{to} দেখানো হচ্ছে",
@@ -158,6 +162,8 @@ const bn: Dictionary = {
 
   product: {
     sku: "এসকেইউ",
+    keyFeatures: "মূল বৈশিষ্ট্য",
+    percentOff: "{percent}% ছাড়",
     inStock: "স্টকে আছে",
     outOfStock: "স্টকে নেই",
     lowStock: "মাত্র {count}টি বাকি",
@@ -264,6 +270,16 @@ const bn: Dictionary = {
     itemsMany: "{count}টি সেভ করা পণ্য",
     chooseOptions: "সাইজ ও রং বাছুন",
     chooseOptionsText: "কার্টে নিতে একটি সাইজ ও রং বাছুন।",
+  },
+  offers: {
+    title: "দৈনিক অফার",
+    text: "সম্পূর্ণ ক্যাটালগ থেকে ছাড়ে পাওয়া পোশাক, অফার চলাকালীন নিয়মিত বদলায়। ক্যাটাগরি, রঙ, মাপ ও দাম অনুযায়ী ছেঁকে নিন।",
+    summary: "{count}টি পোশাকে ছাড়, {percent}% পর্যন্ত",
+    summaryOne: "একটি পোশাকে ছাড়, {percent}%",
+    summaryText: "অফার শেষ হলে দাম আগের অবস্থায় ফিরে যাবে।",
+    empty: "এখন কোনো অফার নেই",
+    emptyText: "এই মুহূর্তে কোনো পোশাকে ছাড় নেই। সম্পূর্ণ ক্যাটালগটি দেখে নিতে পারেন।",
+    shopNow: "ক্যাটালগ দেখুন",
   },
   compare: {
     title: "তুলনা",
@@ -443,6 +459,9 @@ const bn: Dictionary = {
     shopTitle: "সব পণ্য",
     shopDescription:
       "লাবিবা ফ্যাশনের পুরো সংগ্রহ দেখুন। ক্যাটাগরি, সাইজ, রং ও দাম অনুযায়ী ছেঁকে নিন।",
+    offersTitle: "দৈনিক অফার",
+    offersDescription:
+      "লাবিবা ফ্যাশনের ক্যাটালগে ছাড়ে পাওয়া সব পোশাক — ক্যাটাগরি, রঙ, মাপ ও দাম অনুযায়ী ছেঁকে নিন।",
     wishlistTitle: "পছন্দের তালিকা",
     wishlistDescription: "আপনি যে পণ্যগুলো সেভ করেছেন।",
     compareTitle: "তুলনা",

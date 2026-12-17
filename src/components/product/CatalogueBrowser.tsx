@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, Pagination } from "@/components/ui/Primitives";
 import ProductGrid from "@/components/product/ProductGrid";
+import ProductList from "@/components/product/ProductList";
 import ProductSorting from "@/components/product/ProductSorting";
+import ProductViewSwitch from "@/components/product/ProductViewSwitch";
 import TopRatedProducts from "@/components/product/TopRatedProducts";
 import {
   ActiveFilterChips,
@@ -22,7 +24,7 @@ import {
   priceBounds,
 } from "@/lib/services/products";
 import { PRODUCTS_PER_PAGE } from "@/lib/site";
-import type { Product, ProductFilterState, SortKey } from "@/types";
+import type { Product, ProductFilterState, ProductView, SortKey } from "@/types";
 import { paginate } from "@/lib/utils";
 
 /** The grid's own anchor, for the rail's search button to scroll to. */
@@ -34,12 +36,23 @@ export default function CatalogueBrowser({
   lockedSubcategory,
   initial,
   mode = "pagination",
+  defaultView = "grid",
+  lockedOnSale = false,
 }: {
   products: Product[];
   lockedCategory?: string;
   lockedSubcategory?: string;
   initial?: Partial<ProductFilterState>;
   mode?: "pagination" | "load-more";
+  /** Which layout the results open in. The visitor can still switch. */
+  defaultView?: ProductView;
+  /**
+   * True where every product on the page is already reduced, as on the offers
+   * page. The rail then drops its "on sale only" row, which could only ever
+   * be on, and clearing the filters leaves it on rather than widening the
+   * page to the whole catalogue.
+   */
+  lockedOnSale?: boolean;
 }) {
   const { t, f } = useI18n();
   const bounds = useMemo(() => priceBounds(), []);
@@ -51,6 +64,12 @@ export default function CatalogueBrowser({
   const [page, setPage] = useState(1);
   const [shown, setShown] = useState(PRODUCTS_PER_PAGE);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  /*
+   * Grid or list. Plain state, started from the same value on the server and
+   * in the browser: read from storage here instead and the first paint would
+   * disagree with the markup the server sent.
+   */
+  const [view, setView] = useState<ProductView>(defaultView);
 
   const facets = useMemo(() => buildFacets(products), [products]);
   const results = useMemo(
@@ -95,6 +114,7 @@ export default function CatalogueBrowser({
     facets,
     lockedCategory,
     lockedSubcategory,
+    lockedOnSale,
     onSubmitSearch: goToResults,
   };
 
@@ -141,10 +161,15 @@ export default function CatalogueBrowser({
                 {countLabel}
               </p>
             </div>
-            <ProductSorting
-              value={filters.sort}
-              onChange={(sort: SortKey) => patch({ sort })}
-            />
+            <div className="flex items-center gap-3">
+              <ProductSorting
+                value={filters.sort}
+                onChange={(sort: SortKey) => patch({ sort })}
+              />
+              {/* Changing the layout is not changing the results, so it
+                  leaves the page and the filters where they are. */}
+              <ProductViewSwitch value={view} onChange={setView} />
+            </div>
           </div>
 
           {/* Search field. The rail carries one too, which is the one wide
@@ -174,6 +199,7 @@ export default function CatalogueBrowser({
               onChange={patch}
               onClear={clear}
               bounds={bounds}
+              lockedOnSale={lockedOnSale}
             />
           </div>
 
@@ -191,12 +217,20 @@ export default function CatalogueBrowser({
             />
           ) : (
             <>
-              <ProductGrid
-                products={visible}
-                columns={3}
-                priorityCount={3}
-                className="mt-8"
-              />
+              {view === "list" ? (
+                <ProductList
+                  products={visible}
+                  priorityCount={3}
+                  className="mt-8"
+                />
+              ) : (
+                <ProductGrid
+                  products={visible}
+                  columns={3}
+                  priorityCount={3}
+                  className="mt-8"
+                />
+              )}
 
               {mode === "load-more" ? (
                 shown < results.length && (

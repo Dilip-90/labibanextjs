@@ -19,6 +19,7 @@ import {
   paymentMethods,
   placeOrder as submitOrder,
 } from "@/lib/services/orders";
+import { REQUIRE_SIGN_IN } from "@/lib/access";
 import { returnToQuery } from "@/lib/returnTo";
 import type { AccountProfile, DeliveryMethodId, PaymentMethodId } from "@/types";
 import { pick } from "@/i18n/config";
@@ -493,17 +494,22 @@ export default function CheckoutView() {
    * `replace` rather than `push`: checkout never becomes a history entry a
    * guest can step back into, so Back from the sign-in page returns to the
    * page they were shopping on.
+   *
+   * That gate is held open for now, so a guest reaches the form and can place
+   * an order as a guest; the fields simply start empty, since there is no
+   * account to pre-fill them from. See src/lib/access.ts.
    */
   useEffect(() => {
-    if (ready && !signedIn) {
+    if (REQUIRE_SIGN_IN && ready && !signedIn) {
       router.replace(path(`/login${returnToQuery("/checkout")}`));
     }
   }, [ready, signedIn, router, path]);
 
   // Wait for both stores so the form can be pre-filled in its initial state
-  // rather than patched in an effect after the first paint. A guest keeps
-  // waiting too, so the form never flashes up before the redirect lands.
-  if (!hydrated || !ready || !signedIn) {
+  // rather than patched in an effect after the first paint. While the gate is
+  // on a guest keeps waiting too, so the form never flashes up before the
+  // redirect lands.
+  if (!hydrated || !ready || (REQUIRE_SIGN_IN && !signedIn)) {
     return (
       <div className="container-lx py-section-sm">
         <ProductGridSkeleton count={3} />

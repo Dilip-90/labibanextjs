@@ -138,6 +138,10 @@ const en = {
     sortPriceDesc: "Price: high to low",
     sortBestSelling: "Best selling",
     sortRating: "Average rating",
+    sortDiscount: "Biggest discount",
+    view: "View",
+    viewGrid: "Grid view",
+    viewList: "List view",
     resultsOne: "1 product",
     resultsMany: "{count} products",
     showing: "Showing {from}–{to} of {total} results",
@@ -156,6 +160,8 @@ const en = {
 
   product: {
     sku: "SKU",
+    keyFeatures: "Key Features",
+    percentOff: "{percent}% OFF",
     inStock: "In stock",
     outOfStock: "Out of stock",
     lowStock: "Only {count} left",
@@ -262,6 +268,16 @@ const en = {
     itemsMany: "{count} saved items",
     chooseOptions: "Choose size and colour",
     chooseOptionsText: "Pick a size and colour to move this item to your cart.",
+  },
+  offers: {
+    title: "Daily Offers",
+    text: "Reduced pieces from across the catalogue, refreshed as the promotion runs. Filter by category, colour, size and price.",
+    summary: "{count} pieces reduced, up to {percent}% off",
+    summaryOne: "One piece reduced, {percent}% off",
+    summaryText: "Prices return to normal when the promotion ends.",
+    empty: "No offers running",
+    emptyText: "Nothing is reduced at the moment. The full catalogue is still worth a look.",
+    shopNow: "Browse the catalogue",
   },
   compare: {
     title: "Compare",
@@ -441,6 +457,9 @@ const en = {
     shopTitle: "All Products",
     shopDescription:
       "Browse the full Labiba Fashion catalogue. Filter by category, size, colour and price.",
+    offersTitle: "Daily Offers",
+    offersDescription:
+      "Every reduced piece in the Labiba Fashion catalogue, filterable by category, colour, size and price.",
     wishlistTitle: "Wishlist",
     wishlistDescription: "Pieces you have saved to come back to.",
     compareTitle: "Compare",

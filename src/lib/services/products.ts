@@ -175,11 +175,17 @@ export function getFeaturedFirst(): Product[] {
   return [...featured, ...products.filter((p) => !ids.has(p.id))];
 }
 
-export function getOnSaleProducts(limit = 8): Product[] {
-  return getProducts()
+/**
+ * The reduced pieces, deepest reduction first. Called without a limit it
+ * returns every one of them, which is what the offers page browses; the home
+ * page and the popup ask for the handful they have room for.
+ */
+export function getOnSaleProducts(limit?: number): Product[] {
+  const out = getProducts()
     .filter((p) => p.salePrice)
-    .sort((a, b) => (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0))
-    .slice(0, limit);
+    .sort((a, b) => (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0));
+
+  return limit === undefined ? out : out.slice(0, limit);
 }
 
 export function getRelatedProducts(product: Product, limit = 4): Product[] {
@@ -273,6 +279,15 @@ export function sortProducts(list: Product[], sort: SortKey): Product[] {
        surer thing than the same from three. */
     case "rating":
       return out.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
+    /* Deepest reduction first, which is the order an offers page is read in.
+       A piece at full price counts as nothing off, so it falls to the end
+       rather than landing among the bargains. */
+    case "discount":
+      return out.sort(
+        (a, b) =>
+          (discountPercent(b) ?? 0) - (discountPercent(a) ?? 0) ||
+          effectivePrice(a) - effectivePrice(b),
+      );
     default:
       return out.sort(
         (a, b) =>

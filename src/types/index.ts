@@ -290,13 +290,17 @@ export type NavItem = {
 
 /* ---------- Catalogue browsing ---------- */
 
+/** How the results are laid out: as a grid of tiles or a column of rows. */
+export type ProductView = "grid" | "list";
+
 export type SortKey =
   | "featured"
   | "newest"
   | "price-asc"
   | "price-desc"
   | "best-selling"
-  | "rating";
+  | "rating"
+  | "discount";
 
 export type ProductFilterState = {
   query: string;

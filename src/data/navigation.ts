@@ -31,7 +31,7 @@ export const mobileNav: NavItem[] = primaryNav.flatMap((item) =>
 export const footerShopLinks: NavItem[] = [
   { labelKey: "allProducts", path: "/shop" },
   { labelKey: "newIn", path: "/shop?sort=newest" },
-  { labelKey: "onSale", path: "/shop?availability=on-sale" },
+  { labelKey: "onSale", path: "/offers" },
   { labelKey: "women", path: "/category/women" },
   { labelKey: "men", path: "/category/men" },
 ];

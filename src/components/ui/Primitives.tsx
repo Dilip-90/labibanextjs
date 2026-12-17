@@ -69,12 +69,19 @@ export function PriceDisplay({
   salePrice,
   size = "md",
   showBadge = false,
+  strikeFirst = false,
   className,
 }: {
   price: number;
   salePrice?: number;
   size?: "sm" | "md" | "lg";
   showBadge?: boolean;
+  /**
+   * Put the old price before the new one. The list row reads the reduction
+   * as a story — was this, is now that — where a tile, which has one line
+   * for it, leads with what the shopper will actually pay.
+   */
+  strikeFirst?: boolean;
   className?: string;
 }) {
   const { money, t, f } = useI18n();
@@ -87,27 +94,31 @@ export function PriceDisplay({
     lg: "text-[1.4rem]",
   }[size];
 
+  const now = (
+    <span key="now" className={cn("font-label font-semibold text-ink-900", scale)}>
+      {money(reduced ? salePrice : price)}
+    </span>
+  );
+
+  const was = reduced ? (
+    <span
+      key="was"
+      className={cn(
+        "font-label text-ink-500 line-through",
+        size === "lg" ? "text-[1.05rem]" : "text-[0.875rem]",
+      )}
+    >
+      {money(price)}
+    </span>
+  ) : null;
+
   return (
     <div className={cn("flex flex-wrap items-baseline gap-2", className)}>
-      <span className={cn("font-label font-semibold text-ink-900", scale)}>
-        {money(reduced ? salePrice : price)}
-      </span>
-      {reduced && (
-        <>
-          <span
-            className={cn(
-              "font-label text-ink-500 line-through",
-              size === "lg" ? "text-[1.05rem]" : "text-[0.875rem]",
-            )}
-          >
-            {money(price)}
-          </span>
-          {showBadge && (
-            <span className="badge badge-berry">
-              {f(t.product.save, { percent })}
-            </span>
-          )}
-        </>
+      {strikeFirst && was ? [was, now] : [now, was]}
+      {reduced && showBadge && (
+        <span className="badge badge-berry">
+          {f(t.product.save, { percent })}
+        </span>
       )}
     </div>
   );

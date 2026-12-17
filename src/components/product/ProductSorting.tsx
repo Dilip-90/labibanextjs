@@ -19,6 +19,7 @@ export default function ProductSorting({
     { key: "featured", label: t.shop.sortFeatured },
     { key: "best-selling", label: t.shop.sortBestSelling },
     { key: "rating", label: t.shop.sortRating },
+    { key: "discount", label: t.shop.sortDiscount },
     { key: "newest", label: t.shop.sortNewest },
     { key: "price-asc", label: t.shop.sortPriceAsc },
     { key: "price-desc", label: t.shop.sortPriceDesc },
